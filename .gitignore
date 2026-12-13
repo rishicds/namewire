@@ -1,0 +1,16 @@
+node_modules
+dist
+.next
+coverage
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+# local domainkit state from dogfooding inside the repo
+/domainkit.lock
+/domains.config.ts
+.vercel
+
+# local Claude Code session state
+.claude/handoff-nudge-state.json
