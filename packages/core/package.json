@@ -1,0 +1,40 @@
+{
+  "name": "@domainkit/core",
+  "version": "0.1.0",
+  "description": "The domainkit engine: record model, plan/apply, lockfile, verify. Shared by the CLI, MCP server and web app.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@domainkit/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./node": {
+      "@domainkit/source": "./src/node.ts",
+      "types": "./dist/node.d.mts",
+      "default": "./dist/node.mjs"
+    },
+    "./testing": {
+      "@domainkit/source": "./src/testing.ts",
+      "types": "./dist/testing.d.mts",
+      "default": "./dist/testing.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsdown src/index.ts src/node.ts src/testing.ts --format esm --dts --clean",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "zod": "^4.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rishipaul/domainkit",
+    "directory": "packages/core"
+  }
+}
