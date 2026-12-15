@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest'
+import { createKit, type DomainkitError } from '../src/index.ts'
+import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '../src/testing.ts'
+
+const vercelLike = (opts: Partial<Parameters<typeof fakeTarget>[0]> = {}) =>
+  fakeTarget({
+    id: 'vercel',
+    name: 'Vercel',
+    records: (d) => [{ name: d, type: 'CNAME', content: 'abc.vercel-dns-017.com' }],
+    ...opts,
+  })
+
+function setup(zone: Parameters<typeof memoryProvider>[0], target = vercelLike()) {
+  const provider = memoryProvider(zone, { id: 'cloudflare' })
+  const store = memoryStore()
+  const kit = createKit({
+    providers: [provider],
+    targets: { vercel: target },
+    store,
+    dns: fakeDns(provider),
+    fetch: (async () => new Response(null, { status: 200 })) as unknown as typeof fetch,
+    sleep: async () => {},
+  })
+  return { kit, provider, store, target }
+}
+
+describe('connect: plan → apply → verify', () => {
+  it('takes a new project live on a subdomain, touching nothing else', async () => {
+    const { kit, provider, store, target } = setup({
+      'rishipaul.com': [{ name: '@', type: 'MX', content: 'mx.mail.com' }],
+    })
+    const plan = await kit.plan({
+      domain: 'myproject.rishipaul.com',
+      target: { id: 'vercel', project: 'myproject' },
+    })
+    expect(plan.changes).toHaveLength(1)
+    expect(plan.target?.attach).toBe(true)
+    expect(provider.calls).toHaveLength(0) // planning never writes
+
+    const outcome = await kit.apply(plan.id)
+    expect(target.attachCalls).toEqual(['myproject.rishipaul.com'])
+    expect(outcome.followUp).toBeUndefined()
+    const lock = await store.getLock('myproject.rishipaul.com')
+    expect(lock?.records.map((r) => r.content)).toEqual(['abc.vercel-dns-017.com'])
+    expect(provider.zones.get('rishipaul.com')).toHaveLength(2)
+
+    const result = await kit.verify('myproject.rishipaul.com')
+    expect(result).toMatchObject({ live: true, dns: true, https: true })
+  })
+
+  it('adopts an already-correct domain: zero changes, lockfile written, nothing sent to DNS', async () => {
+    const { kit, provider, store } = setup(
+      { 'shop.com': [{ name: '@', type: 'CNAME', content: 'abc.vercel-dns-017.com' }] },
+      vercelLike({ attached: true }),
+    )
+    const plan = await kit.plan({ domain: 'shop.com', target: { id: 'vercel', project: 'shop' } })
+    expect(plan.changes).toEqual([])
+    expect(plan.target?.attach).toBe(false)
+    await kit.apply(plan.id)
+    expect(provider.calls).toEqual([])
+    expect((await store.getLock('shop.com'))?.records).toHaveLength(1)
+  })
+
+  it('refuses a stale plan when DNS changed after planning', async () => {
+    const { kit, provider } = setup({ 'shop.com': [] })
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    provider.zones.get('shop.com')?.push({ name: 'app.shop.com', type: 'A', content: '6.6.6.6', id: 'x' })
+    await expect(kit.apply(plan.id)).rejects.toMatchObject({ code: 'STALE_PLAN' })
+    expect(provider.calls).toEqual([])
+  })
+
+  it('stops when the domain belongs to another project', async () => {
+    const { kit } = setup({ 'shop.com': [] }, vercelLike({ ownedBy: 'someone-else' }))
+    await expect(
+      kit.plan({ domain: 'shop.com', target: { id: 'vercel', project: 'mine' } }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' })
+  })
+
+  it('returns a follow-up plan when the platform asks for a verification record after attach', async () => {
+    const { kit } = setup(
+      { 'shop.com': [] },
+      vercelLike({
+        afterAttach: () => [
+          { name: '_vercel.shop.com', type: 'TXT', content: 'vc-domain-verify=app.shop.com,123' },
+        ],
+      }),
+    )
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    const { followUp } = await kit.apply(plan.id)
+    expect(followUp?.changes).toEqual([
+      {
+        action: 'create',
+        record: { name: '_vercel.shop.com', type: 'TXT', content: 'vc-domain-verify=app.shop.com,123' },
+      },
+    ])
+    expect(followUp?.target?.attach).toBe(false)
+  })
+
+  it('blocks before apply when CAA forbids the certificate issuer', async () => {
+    const provider = memoryProvider({ 'shop.com': [] }, { id: 'cloudflare' })
+    const kit = createKit({
+      providers: [provider],
+      targets: { vercel: vercelLike() },
+      store: memoryStore(),
+      dns: fakeDns(provider, { 'shop.com': [{ tag: 'issue', value: 'digicert.com' }] }),
+    })
+    const err = (await kit
+      .plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+      .catch((e) => e)) as DomainkitError
+    expect(err.code).toBe('CAA_BLOCKED')
+    expect(err.fix).toContain('CAA 0 issue "letsencrypt.org"')
+  })
+})
+
+describe('disconnect, drift and rollback', () => {
+  it('disconnect removes only managed records', async () => {
+    const { kit, provider, store } = setup({
+      'shop.com': [{ name: 'blog', type: 'CNAME', content: 'ghost.io' }],
+    })
+    await kit.apply((await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })).id)
+    const plan = await kit.planDisconnect('app.shop.com')
+    expect(plan.changes).toHaveLength(1)
+    await kit.apply(plan.id)
+    expect(provider.zones.get('shop.com')?.map((r) => r.name)).toEqual(['blog.shop.com'])
+    expect(await store.getLock('app.shop.com')).toBeUndefined()
+  })
+
+  it('status reports a managed record edited by hand', async () => {
+    const { kit, provider } = setup({ 'shop.com': [] })
+    await kit.apply((await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })).id)
+    const rec = provider.zones.get('shop.com')?.[0]
+    if (rec) rec.content = 'hand-edited.example.com'
+    const [s] = await kit.status('app.shop.com')
+    expect(s?.drift).toHaveLength(1)
+    expect(s?.drift[0]?.found?.content).toBe('hand-edited.example.com')
+  })
+
+  it('restores the snapshot taken before an apply', async () => {
+    const { kit, provider } = setup({ 'shop.com': [{ name: 'app', type: 'A', content: '1.1.1.1' }] })
+    await kit.apply((await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })).id)
+    expect(provider.zones.get('shop.com')?.[0]?.type).toBe('CNAME')
+
+    const restore = await kit.planRestore('app.shop.com')
+    await kit.apply(restore.id)
+    expect(provider.zones.get('shop.com')?.map((r) => `${r.type} ${r.content}`)).toEqual(['A 1.1.1.1'])
+  })
+
+  it('a record broken mid-apply is fully restored by rollback', async () => {
+    const { kit, provider } = setup({
+      'shop.com': [
+        { name: 'app', type: 'A', content: '1.1.1.1' },
+        { name: '@', type: 'MX', content: 'mx.mail.com' },
+      ],
+    })
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    const original = provider.applyChanges
+    provider.applyChanges = async (zone, changes) => {
+      await original(zone, changes.slice(0, 1)) // the delete lands…
+      throw new Error('network dropped') // …then the create never happens
+    }
+    await expect(kit.apply(plan.id)).rejects.toThrow('network dropped')
+    expect(provider.zones.get('shop.com')?.some((r) => r.name === 'app.shop.com')).toBe(false)
+
+    provider.applyChanges = original
+    await kit.apply((await kit.planRestore('app.shop.com')).id)
+    expect(
+      provider.zones
+        .get('shop.com')
+        ?.map((r) => `${r.name} ${r.type} ${r.content}`)
+        .sort(),
+    ).toEqual(['app.shop.com A 1.1.1.1', 'shop.com MX mx.mail.com'])
+  })
+})

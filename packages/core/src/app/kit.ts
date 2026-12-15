@@ -1,0 +1,452 @@
+import { DomainkitError, toDomainkitError } from '../domain/errors.ts'
+import {
+  type Change,
+  diffRecords,
+  diffRemoval,
+  diffRestore,
+  hashRecords,
+  type Plan,
+  type PlanKind,
+  type PlanTarget,
+  planScope,
+} from '../domain/plan.ts'
+import { type DnsRecord, type LiveRecord, normalizeRecord, recordKey, zoneFor } from '../domain/records.ts'
+import { validateRecords } from '../domain/rules.ts'
+import type {
+  DnsLookup,
+  LockEntry,
+  Provider,
+  Quote,
+  Snapshot,
+  Store,
+  Target,
+  TargetStatus,
+} from '../ports.ts'
+import { checkCaa, httpsAnswers, rdapLookup, recordsAnswer } from './checks.ts'
+
+export interface KitDeps {
+  /** Providers the user has credentials for. The kit finds which one manages each domain. */
+  providers: readonly Provider[]
+  /** Targets by id, e.g. `{ vercel, netlify }`. */
+  targets?: Readonly<Record<string, Target>>
+  store: Store
+  /** Needed for verify, status and the CAA check. Without it those checks are skipped. */
+  dns?: DnsLookup
+  fetch?: typeof fetch
+  now?: () => Date
+  sleep?: (ms: number) => Promise<void>
+}
+
+export interface PlanRequest {
+  domain: string
+  /** Where the site runs. Records come from the platform. */
+  target?: { id: string; project: string }
+  /** Records to point the domain with, when there is no target API (paste-records mode, raw server). */
+  records?: readonly DnsRecord[]
+  /** Force a provider instead of searching every connected account. */
+  provider?: string
+}
+
+export interface ApplyOutcome {
+  plan: Plan
+  snapshotId: string
+  /**
+   * Some platforms only reveal a verification record after the domain is attached.
+   * When that happens apply stops and returns a second plan for the user to approve.
+   */
+  followUp?: Plan
+}
+
+export type VerifyStep = 'dns' | 'certificate' | 'https'
+
+export interface VerifyOptions {
+  /** Called as each step starts and passes, so surfaces can show Checking → Securing → Live. */
+  onStep?: (step: VerifyStep, state: 'waiting' | 'done') => void
+  timeoutMs?: number
+}
+
+export interface VerifyResult {
+  live: boolean
+  dns: boolean
+  https: boolean
+  target?: TargetStatus
+}
+
+export interface DomainStatus {
+  domain: string
+  zone: string
+  provider: string
+  target?: { id: string; project: string }
+  /** Managed records that are missing or were edited by hand since domainkit wrote them. */
+  drift: { expected: LiveRecord; found?: LiveRecord }[]
+  dns?: boolean
+  https?: boolean
+  targetStatus?: TargetStatus
+  expiresAt?: string
+}
+
+export interface DoctorResult {
+  provider: string
+  ok: boolean
+  domains?: number
+  error?: { code: string; message: string; fix: string }
+}
+
+export type Kit = ReturnType<typeof createKit>
+
+/**
+ * The engine's whole interface. Every surface (CLI, MCP, web) goes through these
+ * methods, so new and already-connected domains share one code path:
+ * detect → discover → plan → (user says yes) → apply → verify.
+ */
+export function createKit(deps: KitDeps) {
+  const { store } = deps
+  const fetchFn = deps.fetch ?? globalThis.fetch
+  const now = deps.now ?? (() => new Date())
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
+
+  const providerById = (id: string) => {
+    const p = deps.providers.find((x) => x.id === id)
+    if (!p) throw new DomainkitError('NOT_CONFIGURED', `No ${id} account is connected.`)
+    return p
+  }
+  const targetById = (id: string) => {
+    const t = deps.targets?.[id]
+    if (!t) throw new DomainkitError('NOT_CONFIGURED', `No ${id} account is connected.`)
+    return t
+  }
+
+  /** Which connected provider manages this domain, and which of its zones holds it. */
+  async function locate(domain: string, providerId?: string): Promise<{ provider: Provider; zone: string }> {
+    const lock = await store.getLock(domain)
+    if (lock && (!providerId || providerId === lock.provider))
+      return { provider: providerById(lock.provider), zone: lock.zone }
+    const candidates = providerId ? [providerById(providerId)] : deps.providers
+    const errors: unknown[] = []
+    for (const provider of candidates) {
+      try {
+        const zone = zoneFor(
+          domain,
+          (await provider.listDomains()).map((d) => d.name),
+        )
+        if (zone) return { provider, zone }
+      } catch (e) {
+        errors.push(e)
+      }
+    }
+    if (errors.length === candidates.length && errors[0]) throw toDomainkitError(errors[0])
+    throw new DomainkitError('ZONE_NOT_FOUND', `None of your connected accounts manage ${domain}.`)
+  }
+
+  async function readLive(provider: Provider, zone: string) {
+    return (await provider.listRecords(zone)).map((r) => normalizeRecord(r, zone))
+  }
+
+  async function savePlan(input: {
+    kind: PlanKind
+    domain: string
+    zone: string
+    provider: Provider
+    live: LiveRecord[]
+    changes: Change[]
+    adopted?: LiveRecord[]
+    target?: PlanTarget
+    warnings?: string[]
+    scopeExtra?: DnsRecord[]
+  }): Promise<Plan> {
+    const scope = planScope(input.changes, [...(input.adopted ?? []), ...(input.scopeExtra ?? [])])
+    if (input.changes.length > 0 && input.provider.validateChanges) {
+      await input.provider.validateChanges(input.zone, input.changes)
+    }
+    const plan: Plan = {
+      version: 1,
+      id: `plan_${globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`,
+      kind: input.kind,
+      createdAt: now().toISOString(),
+      domain: input.domain,
+      zone: input.zone,
+      provider: input.provider.id,
+      target: input.target,
+      changes: input.changes,
+      adopted: input.adopted ?? [],
+      scope,
+      liveHash: await hashRecords(input.live, scope),
+      warnings: input.warnings ?? [],
+    }
+    await store.savePlan(plan)
+    return plan
+  }
+
+  async function plan(req: PlanRequest): Promise<Plan> {
+    const domain = req.domain.trim().toLowerCase().replace(/\.$/, '')
+    const { provider, zone } = await locate(domain, req.provider)
+    const lock = await store.getLock(domain)
+
+    let desired: DnsRecord[] = [...(req.records ?? [])]
+    let target: PlanTarget | undefined
+    let issuers: readonly string[] = []
+    if (req.target) {
+      const t = targetById(req.target.id)
+      const inspection = await t.inspect(req.target.project, domain, zone)
+      if (inspection.ownedBy && inspection.ownedBy !== req.target.project) {
+        throw new DomainkitError(
+          'CONFLICT',
+          `${domain} is attached to another ${t.name} project: ${inspection.ownedBy}.`,
+          {
+            fix: `Remove it from ${inspection.ownedBy} first, or connect that project instead. domainkit never takes a domain from another project.`,
+          },
+        )
+      }
+      desired = [...desired, ...inspection.records]
+      target = { id: t.id, name: t.name, project: req.target.project, attach: !inspection.attached }
+      issuers = t.certificateIssuers
+    }
+    if (desired.length === 0) {
+      throw new DomainkitError('VALIDATION', `Nothing to point ${domain} at.`, {
+        fix: 'Pass a target (`--target`) or records.',
+      })
+    }
+
+    desired = desired.map((r) => normalizeRecord(r, zone))
+    const live = await readLive(provider, zone)
+    if (deps.dns) await checkCaa(deps.dns, domain, zone, issuers)
+
+    const { records, warnings } = validateRecords(desired, live, {
+      zone,
+      apexFlattening: provider.capabilities.apexFlattening,
+      alias: provider.capabilities.alias,
+      minTtl: provider.capabilities.minTtl,
+    })
+    const { changes, adopted, takeovers } = diffRecords({
+      desired: records,
+      live,
+      managed: lock?.records ?? [],
+    })
+    for (const r of takeovers) {
+      warnings.push(`Replaces ${r.type} ${r.name} → ${r.content}, which was set up outside domainkit.`)
+    }
+    return savePlan({
+      kind: 'connect',
+      domain,
+      zone,
+      provider,
+      live,
+      changes,
+      adopted,
+      target,
+      warnings,
+      scopeExtra: records,
+    })
+  }
+
+  async function planDisconnect(domain: string): Promise<Plan> {
+    const lock = await store.getLock(domain)
+    if (!lock)
+      throw new DomainkitError('ZONE_NOT_FOUND', `domainkit doesn't manage ${domain}.`, {
+        fix: 'Nothing to disconnect.',
+      })
+    const provider = providerById(lock.provider)
+    const live = await readLive(provider, lock.zone)
+    const changes = diffRemoval(lock.records, live)
+    return savePlan({
+      kind: 'disconnect',
+      domain,
+      zone: lock.zone,
+      provider,
+      live,
+      changes,
+      scopeExtra: lock.records,
+    })
+  }
+
+  async function planRestore(domain: string, snapshotId?: string): Promise<Plan> {
+    const { provider, zone } = await locate(domain)
+    const snapshots = await store.listSnapshots(zone)
+    const snapshot = snapshotId ? snapshots.find((s) => s.id === snapshotId) : snapshots[0]
+    if (!snapshot)
+      throw new DomainkitError('PLAN_NOT_FOUND', `No snapshot found for ${zone}.`, {
+        fix: 'Snapshots are taken before every apply.',
+      })
+    const live = await readLive(provider, zone)
+    const under = (r: DnsRecord) => r.name === domain || r.name.endsWith(`.${domain}`)
+    const names = [...new Set([...snapshot.records, ...live].filter(under).map((r) => r.name))]
+    const changes = diffRestore(snapshot.records, live, names)
+    return savePlan({
+      kind: 'restore',
+      domain,
+      zone,
+      provider,
+      live,
+      changes,
+      scopeExtra: snapshot.records.filter(under),
+    })
+  }
+
+  async function apply(planId: string): Promise<ApplyOutcome> {
+    const plan = await store.getPlan(planId)
+    if (!plan) throw new DomainkitError('PLAN_NOT_FOUND', `Plan ${planId} not found.`)
+    const provider = providerById(plan.provider)
+
+    const live = await readLive(provider, plan.zone)
+    if ((await hashRecords(live, plan.scope)) !== plan.liveHash) {
+      throw new DomainkitError('STALE_PLAN', `DNS for ${plan.domain} changed after plan ${plan.id} was made.`)
+    }
+
+    const snapshot: Snapshot = {
+      id: now().toISOString().replace(/[:.]/g, '-'),
+      zone: plan.zone,
+      takenAt: now().toISOString(),
+      records: live,
+    }
+    await store.saveSnapshot(snapshot)
+
+    const target = plan.target ? targetById(plan.target.id) : undefined
+    if (target && plan.target?.attach) await target.attach(plan.target.project, plan.domain)
+    if (plan.changes.length > 0) await provider.applyChanges(plan.zone, plan.changes)
+
+    const after = await readLive(provider, plan.zone)
+    if (plan.kind === 'disconnect') {
+      await store.deleteLock(plan.domain)
+      return { plan, snapshotId: snapshot.id }
+    }
+
+    const wanted = new Set([
+      ...plan.adopted.map(recordKey),
+      ...plan.changes.flatMap((c) =>
+        c.action === 'create' ? [recordKey(c.record)] : c.action === 'update' ? [recordKey(c.to)] : [],
+      ),
+    ])
+    const previous = await store.getLock(plan.domain)
+    const keepFromLock =
+      plan.kind === 'restore' ? [] : (previous?.records ?? []).filter((r) => !plan.scope.includes(r.name))
+    await store.putLock({
+      domain: plan.domain,
+      zone: plan.zone,
+      provider: plan.provider,
+      target: plan.target ? { id: plan.target.id, project: plan.target.project } : previous?.target,
+      records: [...keepFromLock, ...after.filter((r) => wanted.has(recordKey(r)))],
+      updatedAt: now().toISOString(),
+    })
+
+    let followUp: Plan | undefined
+    if (target && plan.target) {
+      const inspection = await target.inspect(plan.target.project, plan.domain, plan.zone)
+      const have = new Set(after.map(recordKey))
+      if (inspection.records.some((r) => !have.has(recordKey(normalizeRecord(r, plan.zone))))) {
+        followUp = await planInternal({
+          domain: plan.domain,
+          target: { id: plan.target.id, project: plan.target.project },
+        })
+      }
+    }
+    return { plan, snapshotId: snapshot.id, followUp }
+  }
+  const planInternal = plan
+
+  async function verify(domain: string, opts: VerifyOptions = {}): Promise<VerifyResult> {
+    const lock = await store.getLock(domain)
+    if (!lock)
+      throw new DomainkitError('ZONE_NOT_FOUND', `domainkit doesn't manage ${domain} yet.`, {
+        fix: 'Run `domainkit connect` first.',
+      })
+    const deadline = now().getTime() + (opts.timeoutMs ?? 5 * 60_000)
+    const target = lock.target ? deps.targets?.[lock.target.id] : undefined
+    const result: VerifyResult = { live: false, dns: false, https: false }
+
+    const poll = async (step: VerifyStep, check: () => Promise<boolean>) => {
+      opts.onStep?.(step, 'waiting')
+      for (let delay = 2000; ; delay = Math.min(delay * 1.5, 15_000)) {
+        if (await check().catch(() => false)) {
+          opts.onStep?.(step, 'done')
+          return true
+        }
+        if (now().getTime() + delay > deadline) return false
+        await sleep(delay)
+      }
+    }
+
+    result.dns = deps.dns
+      ? await poll('dns', () => recordsAnswer(deps.dns as DnsLookup, lock.zone, lock.records))
+      : true
+    if (!result.dns) return result
+    if (target && lock.target) {
+      const project = lock.target.project
+      await poll('certificate', async () => {
+        result.target = await target.verify(project, domain)
+        return result.target.state === 'live'
+      })
+    }
+    result.https = await poll('https', () => httpsAnswers(fetchFn, domain))
+    result.live = result.https
+    return result
+  }
+
+  async function status(domain?: string): Promise<DomainStatus[]> {
+    const locks = domain
+      ? [await store.getLock(domain)].filter((l): l is LockEntry => !!l)
+      : await store.listLocks()
+    return Promise.all(
+      locks.map(async (lock) => {
+        const live = await readLive(providerById(lock.provider), lock.zone)
+        const drift = lock.records
+          .filter((r) => !live.some((l) => recordKey(l) === recordKey(r)))
+          .map((expected) => ({
+            expected,
+            found: live.find((l) => l.name === expected.name && l.type === expected.type),
+          }))
+        const s: DomainStatus = {
+          domain: lock.domain,
+          zone: lock.zone,
+          provider: lock.provider,
+          target: lock.target,
+          drift,
+        }
+        const target = lock.target ? deps.targets?.[lock.target.id] : undefined
+        const [dns, https, targetStatus, rdap] = await Promise.all([
+          deps.dns ? recordsAnswer(deps.dns, lock.zone, lock.records).catch(() => false) : undefined,
+          httpsAnswers(fetchFn, lock.domain),
+          target && lock.target
+            ? target.verify(lock.target.project, lock.domain).catch(() => undefined)
+            : undefined,
+          rdapLookup(lock.zone, fetchFn).catch(() => null),
+        ])
+        return { ...s, dns, https, targetStatus, expiresAt: rdap?.expiresAt }
+      }),
+    )
+  }
+
+  async function doctor(): Promise<DoctorResult[]> {
+    return Promise.all(
+      deps.providers.map(async (p) => {
+        try {
+          return { provider: p.id, ok: true, domains: (await p.listDomains()).length }
+        } catch (e) {
+          const err = toDomainkitError(e)
+          return { provider: p.id, ok: false, error: { code: err.code, message: err.message, fix: err.fix } }
+        }
+      }),
+    )
+  }
+
+  async function checkAvailability(names: readonly string[]): Promise<Quote[]> {
+    const registrar = deps.providers.find((p) => p.checkAvailability)
+    if (registrar?.checkAvailability) return registrar.checkAvailability(names)
+    // No registrar account yet: the registry itself can say whether a name is taken.
+    return Promise.all(
+      names.map(async (name) => ({ name, available: (await rdapLookup(name, fetchFn)) === null })),
+    )
+  }
+
+  return {
+    locate,
+    plan,
+    planDisconnect,
+    planRestore,
+    apply,
+    verify,
+    status,
+    doctor,
+    checkAvailability,
+    getPlan: (id: string) => store.getPlan(id),
+  }
+}
