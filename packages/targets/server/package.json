@@ -1,0 +1,31 @@
+{
+  "name": "@domainkit/target-server",
+  "version": "0.1.0",
+  "description": "domainkit deploy target for a raw server (VPS, EC2): points A/AAAA at its IP.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@domainkit/source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsdown src/index.ts --format esm --dts --clean",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@domainkit/core": "workspace:*",
+    "zod": "^4.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rishipaul/domainkit",
+    "directory": "packages/targets/server"
+  }
+}
