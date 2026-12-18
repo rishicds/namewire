@@ -1,0 +1,24 @@
+name: New provider or target
+description: Ask for (or offer to build) support for a registrar, DNS host or deploy platform
+labels: [provider]
+body:
+  - type: input
+    id: name
+    attributes: { label: Provider or platform, placeholder: "Namecheap" }
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes: { label: Kind, options: ["Provider (domain / DNS)", "Target (where the site runs)"] }
+    validations: { required: true }
+  - type: input
+    id: docs
+    attributes: { label: Link to its official API docs }
+  - type: textarea
+    id: notes
+    attributes: { label: Auth method, scopes and gotchas you know about }
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Building it
+      options:
+        - label: I'd like to build this (see docs/writing-a-plugin.md)

@@ -1,0 +1,29 @@
+name: Live contract tests
+
+# Runs each adapter against real throwaway zones. Needs DOMAINKIT_LIVE_* secrets.
+on:
+  schedule: [{ cron: "17 3 * * *" }]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm vitest run packages/providers packages/targets
+        env:
+          DOMAINKIT_LIVE_CLOUDFLARE_TOKEN: ${{ secrets.DOMAINKIT_LIVE_CLOUDFLARE_TOKEN }}
+          DOMAINKIT_LIVE_CLOUDFLARE_ZONE: ${{ secrets.DOMAINKIT_LIVE_CLOUDFLARE_ZONE }}
+          DOMAINKIT_LIVE_PORKBUN_API_KEY: ${{ secrets.DOMAINKIT_LIVE_PORKBUN_API_KEY }}
+          DOMAINKIT_LIVE_PORKBUN_SECRET_API_KEY: ${{ secrets.DOMAINKIT_LIVE_PORKBUN_SECRET_API_KEY }}
+          DOMAINKIT_LIVE_PORKBUN_ZONE: ${{ secrets.DOMAINKIT_LIVE_PORKBUN_ZONE }}
+          DOMAINKIT_LIVE_SPACESHIP_API_KEY: ${{ secrets.DOMAINKIT_LIVE_SPACESHIP_API_KEY }}
+          DOMAINKIT_LIVE_SPACESHIP_API_SECRET: ${{ secrets.DOMAINKIT_LIVE_SPACESHIP_API_SECRET }}
+          DOMAINKIT_LIVE_SPACESHIP_ZONE: ${{ secrets.DOMAINKIT_LIVE_SPACESHIP_ZONE }}

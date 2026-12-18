@@ -1,0 +1,25 @@
+name: Bug report
+description: Something domainkit did (or planned) that it shouldn't have
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste API keys or tokens. If this could let someone change a domain without approval, use the Security tab instead."
+  - type: input
+    id: command
+    attributes: { label: Command you ran, placeholder: "domainkit connect --domain app.example.com" }
+    validations: { required: true }
+  - type: textarea
+    id: plan
+    attributes: { label: The plan domainkit showed (or the error), render: text }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected instead }
+    validations: { required: true }
+  - type: input
+    id: setup
+    attributes: { label: Provider and target, placeholder: "Cloudflare → Vercel" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: domainkit, Node and OS versions, placeholder: "0.1.0 · Node 26 · macOS 16" }
