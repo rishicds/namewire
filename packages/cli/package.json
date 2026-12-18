@@ -1,0 +1,56 @@
+{
+  "name": "@domainkit/cli",
+  "version": "0.1.0",
+  "description": "Connect any domain to any website from your terminal. `npx domainkit connect`.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "domainkit": "./dist/bin.mjs"
+  },
+  "exports": {
+    ".": {
+      "@domainkit/source": "./src/runtime.ts",
+      "types": "./dist/runtime.d.mts",
+      "default": "./dist/runtime.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown src/bin.ts src/runtime.ts --format esm --dts --clean",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.0.0",
+    "@domainkit/core": "workspace:*",
+    "@domainkit/mcp": "workspace:*",
+    "@domainkit/provider-cloudflare": "workspace:*",
+    "@domainkit/provider-porkbun": "workspace:*",
+    "@domainkit/provider-spaceship": "workspace:*",
+    "@domainkit/target-fly": "workspace:*",
+    "@domainkit/target-netlify": "workspace:*",
+    "@domainkit/target-server": "workspace:*",
+    "@domainkit/target-vercel": "workspace:*",
+    "@napi-rs/keyring": "^2.1.0",
+    "citty": "^0.2.0",
+    "picocolors": "^1.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "dns",
+    "domain",
+    "custom-domain",
+    "vercel",
+    "cloudflare",
+    "cli",
+    "mcp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rishipaul/domainkit",
+    "directory": "packages/cli"
+  }
+}
