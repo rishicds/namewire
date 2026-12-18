@@ -1,0 +1,202 @@
+/**
+ * domainkit as MCP tools. No new logic: every tool is a thin call into the same Kit the
+ * CLI uses, and returns the same error codes and fixes so the agent can explain them.
+ *
+ * Deliberately absent: nameserver changes, migrations, transfers and registration.
+ * Those stay CLI-only. `apply_plan` is annotated destructive so clients ask the user.
+ */
+import {
+  describePlan,
+  detectTargets,
+  formatChange,
+  type Kit,
+  type Plan,
+  type TargetPlugin,
+  toDomainkitError,
+} from '@domainkit/core'
+import { McpServer } from '@modelcontextprotocol/server'
+import { serveStdio } from '@modelcontextprotocol/server/stdio'
+import { z } from 'zod'
+
+export interface McpOptions {
+  kit: Kit
+  targetPlugins: readonly TargetPlugin[]
+  /** Project folder `detect_project` looks in by default. */
+  cwd: string
+  version: string
+}
+
+type ToolResult = {
+  content: { type: 'text'; text: string }[]
+  structuredContent?: Record<string, unknown>
+  isError?: boolean
+}
+
+/** Run a tool body; failures come back as `isError` results with code + plain-English fix, never as thrown protocol errors. */
+async function tool(
+  body: () => Promise<{ text: string; data: Record<string, unknown> }>,
+): Promise<ToolResult> {
+  try {
+    const { text, data } = await body()
+    return { content: [{ type: 'text', text }], structuredContent: data }
+  } catch (e) {
+    const err = toDomainkitError(e).toJSON()
+    return {
+      content: [{ type: 'text', text: `${err.code}: ${err.message}\nFix: ${err.fix}` }],
+      structuredContent: { error: err },
+      isError: true,
+    }
+  }
+}
+
+/** What the user must see before approving: plain words first, then the exact record changes. */
+export function renderPlanText(plan: Plan): string {
+  const s = describePlan(plan)
+  return [
+    s.headline,
+    ...s.notes,
+    ...(plan.target?.attach
+      ? [`↗ attach ${plan.domain} to ${plan.target.project} on ${plan.target.name}`]
+      : []),
+    ...plan.changes.map(formatChange),
+    ...plan.warnings.map((w) => `! ${w}`),
+    `${s.counts} · provider ${plan.provider} · plan ${plan.id}`,
+    plan.changes.length || plan.target?.attach
+      ? 'Show this plan to the user and get an explicit yes before calling apply_plan with this plan ID.'
+      : 'No DNS changes: applying only records this domain as managed.',
+  ].join('\n')
+}
+
+export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): McpServer {
+  const server = new McpServer({ name: 'domainkit', version }, { capabilities: { tools: {} } })
+
+  server.registerTool(
+    'detect_project',
+    {
+      title: 'Detect project',
+      description:
+        'Find where the project in a folder is deployed (Vercel, Netlify, Fly, a server…) from its files. Read-only.',
+      inputSchema: z.object({
+        dir: z.string().optional().describe('Project folder. Defaults to the server working directory.'),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ dir }) =>
+      tool(async () => {
+        const found = await detectTargets(dir ?? cwd, targetPlugins)
+        const text = found.length
+          ? found
+              .map(
+                (d) =>
+                  `${d.target}: ${d.project || '(unknown project)'} · confidence ${d.confidence} · ${d.reason}`,
+              )
+              .join('\n')
+          : 'No deployment detected. Ask the user where the site runs.'
+        return { text, data: { detections: found } }
+      }),
+  )
+
+  server.registerTool(
+    'plan_connect',
+    {
+      title: 'Plan a domain connection',
+      description:
+        'Build a plan to point a domain at a deployment. Changes nothing. Returns a plan ID and the exact changes, which must be shown to the user before apply_plan.',
+      inputSchema: z.object({
+        domain: z.string().describe('e.g. app.example.com'),
+        target: z.string().describe('Target id from detect_project: vercel, netlify, fly, server'),
+        project: z.string().describe('Project/app/site on the target, or the IP for target "server"'),
+        provider: z
+          .string()
+          .optional()
+          .describe('Force a DNS provider id; by default every connected account is searched'),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ domain, target, project, provider }) =>
+      tool(async () => {
+        const plan = await kit.plan({ domain, target: { id: target, project }, provider })
+        return { text: renderPlanText(plan), data: { plan, summary: describePlan(plan) } }
+      }),
+  )
+
+  server.registerTool(
+    'apply_plan',
+    {
+      title: 'Apply an approved plan',
+      description:
+        'Apply a plan from plan_connect by its ID, only after the user has seen it and said yes. Refused if DNS changed since planning (STALE_PLAN). Takes a snapshot first, then waits for DNS and HTTPS.',
+      inputSchema: z.object({ planId: z.string().regex(/^plan_[a-z0-9]+$/) }),
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+    },
+    async ({ planId }) =>
+      tool(async () => {
+        const outcome = await kit.apply(planId)
+        if (outcome.followUp) {
+          return {
+            text: `Applied. The platform now asks for one more ownership record:\n\n${renderPlanText(outcome.followUp)}`,
+            data: { outcome },
+          }
+        }
+        const verify = await kit.verify(outcome.plan.domain, { timeoutMs: 120_000 })
+        const text = verify.live
+          ? `Live: https://${outcome.plan.domain}`
+          : `Applied (snapshot ${outcome.snapshotId}). Not live yet: ${verify.dns ? 'waiting for HTTPS' : 'waiting for DNS'}. Check again with status.`
+        return { text, data: { outcome, verify } }
+      }),
+  )
+
+  server.registerTool(
+    'status',
+    {
+      title: 'Domain status',
+      description:
+        'For managed domains: does DNS answer, is HTTPS valid, did any managed record drift, when does it expire. Read-only.',
+      inputSchema: z.object({
+        domain: z.string().optional().describe('One domain; default all domains in the lockfile'),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ domain }) =>
+      tool(async () => {
+        const statuses = await kit.status(domain)
+        const text = statuses.length
+          ? statuses
+              .map(
+                (s) =>
+                  `${s.domain}: dns ${s.dns ? 'ok' : 'no'} · https ${s.https ? 'ok' : 'no'} · drift ${s.drift.length} · expires ${s.expiresAt?.slice(0, 10) ?? 'unknown'}`,
+              )
+              .join('\n')
+          : 'domainkit does not manage any domains in this project yet.'
+        return { text, data: { statuses } }
+      }),
+  )
+
+  server.registerTool(
+    'check_availability',
+    {
+      title: 'Check domain availability',
+      description:
+        'Is a domain name available to register, and roughly what it costs. Read-only; never buys anything.',
+      inputSchema: z.object({ names: z.array(z.string()).min(1).max(20) }),
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ names }) =>
+      tool(async () => {
+        const quotes = await kit.checkAvailability(names)
+        const text = quotes
+          .map(
+            (q) =>
+              `${q.name}: ${q.available ? 'available' : 'taken'}${q.price ? ` · ${q.price.amount} ${q.price.currency}/year` : ''}`,
+          )
+          .join('\n')
+        return { text, data: { quotes } }
+      }),
+  )
+
+  return server
+}
+
+export function startMcpServer(opts: McpOptions) {
+  return serveStdio(() => createServer(opts), { onerror: (e) => console.error('[domainkit mcp]', e) })
+}
