@@ -111,7 +111,15 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-6 text-xs text-fg-subtle">
-        <span>© 2026 namewire contributors · MIT</span>
+        <span>
+          © 2026 namewire contributors · MIT · Made by{' '}
+          <a
+            href="https://rishipaul.com"
+            className="text-fg-muted underline underline-offset-4 hover:text-fg"
+          >
+            Rishi
+          </a>
+        </span>
         <span>
           Registrar and platform names are trademarks of their owners. namewire is not affiliated with them.
         </span>
