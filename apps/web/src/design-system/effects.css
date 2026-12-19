@@ -1,73 +1,22 @@
 /*
- * Shared visual effects. Colors come from tokens.css only; motion respects
- * prefers-reduced-motion case by case (no global kill switch).
+ * Shared effects. Colors come from tokens.css only; motion respects
+ * prefers-reduced-motion case by case, plus the global switch in globals.css.
  */
 
-/* Dotted grid background, fading out toward the edges. */
-@utility bg-dots {
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-@utility mask-fade {
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
-}
-@utility mask-fade-x {
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-}
-
-/* Film grain. Pure SVG turbulence, no image request. */
-@utility bg-noise {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Gradient hairline border: put on a positioned element, it draws a 1px ring that
-   fades from the accent to the border color. */
-@utility hairline {
-  position: relative;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      140deg,
-      color-mix(in oklch, var(--accent) 70%, transparent),
-      var(--border) 35%,
-      var(--border) 65%,
-      color-mix(in oklch, var(--accent-2) 60%, transparent)
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    pointer-events: none;
-  }
-}
-
-/* Accent gradient text for the one emphasized word. */
-@utility text-gradient {
-  background: linear-gradient(100deg, var(--accent), var(--accent-2));
-  background-clip: text;
-  color: transparent;
-}
-
-/* ── Mode toggle icons: CSS decides which shows, so SSR never mismatches. ── */
-.mode-icon-dark {
+/* ── Mode toggle icons: CSS decides which shows, so SSR never mismatches. Dark is the default. ── */
+.mode-icon-light {
   display: none;
 }
-:root[data-mode="dark"] .mode-icon-light {
-  display: none;
-}
-:root[data-mode="dark"] .mode-icon-dark {
+:root[data-mode="light"] .mode-icon-light {
   display: inline-block;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-mode="light"]) .mode-icon-light {
-    display: none;
-  }
-  :root:not([data-mode="light"]) .mode-icon-dark {
-    display: inline-block;
-  }
+:root[data-mode="light"] .mode-icon-dark {
+  display: none;
+}
+
+/* The landing page is always Orbit + dark, so its appearance controls would do nothing there. */
+:root:has([data-landing]) .appearance {
+  display: none;
 }
 
 /* ── View transition for the mode switch: JS animates a circular clip on the new snapshot. ── */
@@ -77,41 +26,34 @@
   mix-blend-mode: normal;
 }
 
-/* ── Keyframes ── */
-@keyframes marquee {
-  to {
-    translate: calc(-100% - var(--marquee-gap, 3rem)) 0;
-  }
+/* ── Lottie: the JSON draws in placeholder colors; these classes (set as `cl` in the JSON)
+   repaint it in theme ink, so one file works in every theme and mode. ── */
+.lottie svg {
+  display: block;
 }
+.lottie .s-ink {
+  stroke: var(--fg);
+}
+.lottie .s-dim {
+  stroke: var(--fg-subtle);
+}
+.lottie .s-mint {
+  stroke: var(--accent);
+}
+.lottie .s-violet {
+  stroke: var(--accent-2);
+}
+.lottie .f-mint {
+  fill: var(--accent);
+}
+.lottie .f-ink {
+  fill: var(--fg);
+}
+
+/* ── Keyframes ── */
 @keyframes caret {
   50% {
     opacity: 0;
-  }
-}
-@keyframes ripple {
-  from {
-    scale: 0.4;
-    opacity: 0.7;
-  }
-  to {
-    scale: 2.6;
-    opacity: 0;
-  }
-}
-@keyframes float-y {
-  50% {
-    translate: 0 -6px;
-  }
-}
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    translate: 0 24px;
-  }
-}
-@keyframes fill-line {
-  from {
-    scale: 1 0;
   }
 }
 @keyframes spin {
@@ -119,20 +61,9 @@
     rotate: 1turn;
   }
 }
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
-
-/* Reveal on scroll: progressive enhancement, decorative only (no JS fallback). */
-.reveal {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
+@keyframes typing {
+  from {
+    width: 0;
   }
 }
 
@@ -147,69 +78,34 @@
   }
 }
 
-.ripple-ring {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: ripple 2.4s var(--ease-out-expo) infinite;
-  }
-}
-
 /* Popovers that hang off their trigger. Anchor positioning where supported, a fixed corner otherwise. */
 .popover-anchored {
   position: fixed;
   inset: auto;
-  top: 4.25rem;
+  bottom: 4.25rem;
   right: 1rem;
   margin: 0;
   @supports (anchor-name: --a) {
-    top: calc(anchor(bottom) + 0.5rem);
-    right: anchor(right);
+    bottom: auto;
+    top: auto;
+    position-area: top span-left;
+    position-try-fallbacks: flip-block;
+    margin-block: 0.5rem;
   }
   @media (prefers-reduced-motion: no-preference) {
     transition:
-      opacity var(--duration-fast) ease-out,
-      translate var(--duration-fast) ease-out,
+      opacity var(--duration-fast) var(--ease-out),
+      translate var(--duration-fast) var(--ease-out),
       display var(--duration-fast) allow-discrete,
       overlay var(--duration-fast) allow-discrete;
     &:not(:popover-open) {
       opacity: 0;
-      translate: 0 -4px;
+      translate: 0 4px;
     }
     @starting-style {
       &:popover-open {
         opacity: 0;
-        translate: 0 -4px;
-      }
-    }
-  }
-}
-
-@keyframes typing {
-  from {
-    width: 0;
-  }
-}
-
-/* How-it-works rail: each segment fills, and its dot lights up, as the row crosses the viewport. */
-@keyframes step-dot-on {
-  to {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: var(--accent-fg);
-  }
-}
-.step-row {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      view-timeline: --step;
-      & .step-fill {
-        animation: fill-line linear both;
-        animation-timeline: --step;
-        animation-range: cover 30% cover 70%;
-      }
-      & .step-dot {
-        animation: step-dot-on linear both;
-        animation-timeline: --step;
-        animation-range: cover 25% cover 35%;
+        translate: 0 4px;
       }
     }
   }

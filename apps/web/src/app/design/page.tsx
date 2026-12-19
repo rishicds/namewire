@@ -10,14 +10,20 @@ import {
   CopyButton,
   cn,
   Kbd,
-  Marquee,
+  Lottie,
   ModeToggle,
-  SpotlightCard,
   Tabs,
   Terminal,
   THEMES,
 } from '@/design-system'
+import live from '@/features/connect/live.lottie.json'
 import { FieldDemos, LoadingButtonDemo, StepsDemo } from '@/features/design/interactive-demos'
+import detect from '@/features/landing/lottie/detect.lottie.json'
+import discover from '@/features/landing/lottie/discover.lottie.json'
+import plan from '@/features/landing/lottie/plan.lottie.json'
+import plug from '@/features/landing/lottie/plug.lottie.json'
+import verify from '@/features/landing/lottie/verify.lottie.json'
+import { Satellite } from '@/features/site/satellite'
 
 export const metadata: Metadata = {
   title: 'Design system',
@@ -34,11 +40,17 @@ const COLOR_TOKENS = [
   ['fg', 'Body text'],
   ['fg-muted', 'Secondary text'],
   ['fg-subtle', 'Hints, captions'],
-  ['accent', 'Action, focus, links'],
+  ['accent', 'Mint: live, done, + lines'],
   ['accent-fg', 'Text on accent'],
-  ['accent-2', 'Gradient partner'],
-  ['accent-soft', 'Tinted panels'],
-  ['accent-line', 'Tinted borders'],
+  ['accent-2', 'Violet: focus, panels'],
+  ['accent-line', 'Mint hairline'],
+  ['ring', 'Focus ring'],
+  ['solid-bg', 'Solid button'],
+  ['hairline', 'Ghost button edge'],
+  ['glass-bg', 'Glass fill (pill)'],
+  ['glass-line', 'Glass edge'],
+  ['ink-nav', 'Header links'],
+  ['ink-sub', 'Hero sub-line'],
   ['success', 'Done, healthy'],
   ['warning', 'Needs a look'],
   ['danger', 'Errors'],
@@ -46,28 +58,36 @@ const COLOR_TOKENS = [
 ] as const
 
 const TYPE = [
-  ['text-display-xl', 'Display XL', 'Point any domain'],
   ['text-display', 'Display', 'One engine, three doors'],
   ['text-display-sm', 'Display S', 'Where is your site?'],
   ['text-2xl', '2XL', 'Shows the plan first'],
   ['text-lg', 'LG', 'Nothing else on the domain changes.'],
   ['text-base', 'Base', 'Every change is listed before anything happens.'],
   ['text-sm', 'SM', 'Helper text sits under the control.'],
-  ['text-xs font-mono uppercase tracking-[0.18em]', 'Eyebrow', 'How it works'],
+  ['text-sm font-mono', 'Mono', 'npx namewire connect'],
 ] as const
 
-const RADII = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const
-const SHADOWS = ['xs', 'sm', 'md', 'lg', 'glow'] as const
+const RADII = ['xs', 'sm', 'md', 'lg', 'xl'] as const
+const SHADOWS = ['xs', 'sm', 'md', 'lg'] as const
 const SPACING = [1, 2, 3, 4, 6, 8, 12, 16, 24] as const
 const DURATIONS = [
-  ['--duration-fast', '140ms', 'Hovers, toggles'],
+  ['--duration-fast', '160ms', 'Hovers, toggles'],
   ['--duration-base', '240ms', 'State changes'],
   ['--duration-slow', '480ms', 'Reveals, rails'],
 ] as const
 const EASINGS = [
-  ['--ease-out-expo', 'ease-(--ease-out-expo)', 'Entrances: fast start, soft landing'],
-  ['--ease-in-out-quart', 'ease-(--ease-in-out-quart)', 'Moves between two states'],
-  ['--ease-spring', 'ease-(--ease-spring)', 'Playful confirmations (overshoots)'],
+  ['--ease-out', 'ease-(--ease-out)', 'Everything: fast start, soft landing'],
+  ['--e-reveal', 'ease-[cubic-bezier(.18,.85,.26,1)]', 'Hero headline mask reveal'],
+  ['--e-nav', 'ease-[cubic-bezier(.33,1,.68,1)]', 'Hero header entrance'],
+] as const
+
+const LOTTIES = [
+  ['detect', detect],
+  ['discover', discover],
+  ['plan', plan],
+  ['plug', plug],
+  ['verify', verify],
+  ['live', live],
 ] as const
 
 function Block({
@@ -83,7 +103,7 @@ function Block({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-t`} className="scroll-mt-24 border-t border-border py-16">
-      <h2 id={`${id}-t`} className="text-2xl font-semibold tracking-tight">
+      <h2 id={`${id}-t`} className="text-2xl font-medium">
         {title}
       </h2>
       {lede ? <p className="mt-2 max-w-2xl text-fg-muted">{lede}</p> : null}
@@ -115,25 +135,26 @@ const NAV = [
   ['type', 'Type'],
   ['space', 'Space, radius, shadow'],
   ['motion', 'Motion'],
+  ['illustration', 'Lottie and character'],
   ['components', 'Components'],
 ] as const
 
 export default function DesignPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-16 pb-24">
+    <div className="mx-auto max-w-6xl px-5 pt-[calc(var(--bar-space)+4rem)] pb-24">
       <header className="max-w-3xl">
-        <p className="font-mono text-xs tracking-[0.18em] text-accent uppercase">Design system</p>
-        <h1 className="mt-4 text-display font-semibold">
-          Terminal meets <em className="font-serif font-normal italic">editorial</em>
-        </h1>
+        <p className="text-sm text-fg-subtle">Design system</p>
+        <h1 className="mt-3 text-display font-medium">White ink on a night sky</h1>
         <p className="mt-5 text-lg text-fg-muted">
-          Every color is an OKLCH token in one file. Two modes, four accents, and every component below reads
-          only semantic tokens, so it works in all eight combinations. Try the switcher in the header.
+          Every color is a token in one file. Orbit is the default: a black page, three tiers of white ink,
+          glass and hairlines, with mint and violet from the hero painting as the only color. Dark is the
+          default mode and paper is the light one; every component below reads only semantic tokens, so it
+          works in all six combinations.
         </p>
         <div className="mt-6 flex items-center gap-2">
           <AccentPicker />
           <ModeToggle />
-          <span className="text-sm text-fg-subtle">← same controls as the header</span>
+          <span className="text-sm text-fg-subtle">Same controls as the footer</span>
         </div>
         <nav aria-label="On this page" className="mt-10">
           <ul className="flex flex-wrap gap-2">
@@ -141,7 +162,7 @@ export default function DesignPage() {
               <li key={id}>
                 <a
                   href={`#${id}`}
-                  className="rounded-full border border-border px-3 py-1.5 text-sm text-fg-muted hover:border-border-strong hover:text-fg"
+                  className="inline-flex h-8 items-center rounded-md border border-border px-3 text-sm text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
                 >
                   {label}
                 </a>
@@ -155,7 +176,7 @@ export default function DesignPage() {
         <Block
           id="themes"
           title="Themes"
-          lede="Each card is a nested scope with its own data-theme and data-mode. Same markup, eight looks."
+          lede="Each card is a nested scope with its own data-theme and data-mode. Same markup, six looks."
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {THEMES.flatMap((t) =>
@@ -164,18 +185,18 @@ export default function DesignPage() {
                   key={`${t.id}-${mode}`}
                   data-theme={t.id}
                   data-mode={mode}
-                  className="grid gap-4 rounded-xl border border-border bg-bg p-4 text-fg"
+                  className="grid gap-4 rounded-lg border border-border bg-bg p-4 text-fg"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-medium">{t.label}</span>
                     <span className="font-mono text-xs text-fg-subtle">{mode}</span>
                   </div>
                   <div className="flex gap-1.5">
-                    {['bg-accent', 'bg-accent-2', 'bg-accent-soft', 'bg-surface-2', 'bg-fg'].map((c) => (
+                    {['bg-accent', 'bg-accent-2', 'bg-surface-2', 'bg-solid', 'bg-fg-subtle'].map((c) => (
                       <span key={c} className={cn('size-6 rounded-full ring-1 ring-border', c)} />
                     ))}
                   </div>
-                  <div className="rounded-lg border border-border bg-surface p-3">
+                  <div className="rounded-md border border-border bg-surface p-3">
                     <p className="text-sm">Point shop.com at your site.</p>
                     <p className="text-xs text-fg-muted">Nothing else changes.</p>
                     <div className="mt-3 flex items-center gap-2">
@@ -190,7 +211,7 @@ export default function DesignPage() {
           <CodeBlock
             className="mt-6"
             label="add a theme: tokens.css"
-            code={`[data-theme='tide'] {\n  --accent-h: 230;   /* hue, 0–360 */\n  --accent-c: 0.17;  /* chroma */\n  --accent-2-h: 190;\n  --neutral-h: 230;\n  --neutral-c: 0.01;\n}`}
+            code={`[data-theme='tide'] {\n  --accent-h: 230;    /* hue, 0–360 */\n  --accent-c: 0.12;   /* chroma */\n  --accent-2-h: 190;\n  --accent-2-c: 0.14;\n}`}
           />
         </Block>
 
@@ -221,7 +242,7 @@ export default function DesignPage() {
         <Block
           id="type"
           title="Type"
-          lede="Geist Sans for interface, Geist Mono for anything a machine reads, Instrument Serif italic for one word per headline."
+          lede="Inter v4 with its optical-size axis for everything people read, Geist Mono for anything a machine reads. Weights 400 to 550; size and ink carry the hierarchy."
         >
           <div className="grid gap-6">
             {TYPE.map(([cls, label, sample]) => (
@@ -230,13 +251,13 @@ export default function DesignPage() {
                 className="grid items-baseline gap-2 border-b border-border pb-6 md:grid-cols-[8rem_minmax(0,1fr)]"
               >
                 <span className="font-mono text-xs text-fg-subtle">{label}</span>
-                <span className={cn(cls, cls.startsWith('text-display') && 'font-semibold')}>{sample}</span>
+                <span className={cn(cls, cls.startsWith('text-display') && 'font-medium')}>{sample}</span>
               </div>
             ))}
             <div className="grid items-baseline gap-2 md:grid-cols-[8rem_minmax(0,1fr)]">
-              <span className="font-mono text-xs text-fg-subtle">Serif accent</span>
-              <span className="text-display-sm font-semibold">
-                One <em className="font-serif font-normal italic">yes</em>.
+              <span className="font-mono text-xs text-fg-subtle">Hero (55u)</span>
+              <span className="text-[55px] leading-[56px] font-[545] tracking-[-0.76px] [font-variation-settings:'opsz'_32]">
+                Point any domain
               </span>
             </div>
           </div>
@@ -274,7 +295,7 @@ export default function DesignPage() {
               {SHADOWS.map((s) => (
                 <div key={s} className="grid justify-items-center gap-3">
                   <span
-                    className="block size-20 rounded-lg bg-surface"
+                    className="block size-20 rounded-lg border border-border bg-surface"
                     style={{ boxShadow: `var(--shadow-${s})` }}
                   />
                   <span className="font-mono text-xs text-fg-subtle">{s}</span>
@@ -299,7 +320,7 @@ export default function DesignPage() {
                   </div>
                   <div className="mt-3 h-2 rounded-full bg-surface-2">
                     <span
-                      className="block size-2 rounded-full bg-accent transition-transform ease-(--ease-out-expo) motion-safe:group-hover:translate-x-[calc(min(20rem,60vw))]"
+                      className="block size-2 rounded-full bg-accent transition-transform ease-(--ease-out) motion-safe:group-hover:translate-x-[calc(min(20rem,60vw))]"
                       style={{ transitionDuration: `var(${token})` }}
                     />
                   </div>
@@ -323,6 +344,32 @@ export default function DesignPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </Block>
+
+        <Block
+          id="illustration"
+          title="Lottie and character"
+          lede="Small shape-layer Lottie files with trim paths, drawn in theme ink through classes, so one file works in every theme and mode. They play once when scrolled into view, and show their last frame under reduced motion."
+        >
+          <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_18rem] md:items-center">
+            <ul className="grid grid-cols-3 gap-4 sm:grid-cols-6">
+              {LOTTIES.map(([name, data]) => (
+                <li
+                  key={name}
+                  className="grid justify-items-center gap-3 rounded-lg border border-border bg-surface p-4"
+                >
+                  <Lottie data={data} className="size-12" />
+                  <code className="font-mono text-xs text-fg-subtle">{name}</code>
+                </li>
+              ))}
+            </ul>
+            <figure className="grid gap-3">
+              <Satellite />
+              <figcaption className="text-sm text-fg-subtle">
+                The satellite plugs its wire into the planet, then the port lights up.
+              </figcaption>
+            </figure>
           </div>
         </Block>
 
@@ -379,19 +426,6 @@ export default function DesignPage() {
                 plain
               </Card>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              <p className="font-mono text-xs text-fg-subtle md:col-span-2">
-                SpotlightCard · move your pointer
-              </p>
-              <SpotlightCard className="p-8">
-                <p className="font-medium">Shows the plan first</p>
-                <p className="mt-1 text-sm text-fg-muted">The glow follows the pointer via CSS variables.</p>
-              </SpotlightCard>
-              <SpotlightCard className="p-8">
-                <p className="font-medium">Never touches records it didn’t create</p>
-                <p className="mt-1 text-sm text-fg-muted">Gradient ring appears on hover.</p>
-              </SpotlightCard>
-            </div>
             <div className="grid gap-3">
               <p className="font-mono text-xs text-fg-subtle">Tabs · arrow keys, Home, End</p>
               <Tabs
@@ -429,16 +463,6 @@ export default function DesignPage() {
             <div className="grid gap-3">
               <p className="font-mono text-xs text-fg-subtle">Steps · progress rail (click a done step)</p>
               <StepsDemo />
-            </div>
-            <div className="grid gap-3">
-              <p className="font-mono text-xs text-fg-subtle">Marquee · pauses on hover, focus and button</p>
-              <Marquee label="demo list" duration={20}>
-                {['Cloudflare', 'Porkbun', 'Spaceship', 'Vercel', 'Netlify', 'Fly.io'].map((n) => (
-                  <span key={n} className="text-lg font-semibold text-fg-subtle">
-                    {n}
-                  </span>
-                ))}
-              </Marquee>
             </div>
           </div>
         </Block>

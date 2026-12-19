@@ -53,9 +53,9 @@ function Choice(props: {
   return (
     <label
       className={cn(
-        'flex cursor-pointer gap-3 rounded-lg border bg-surface p-4 transition-[border-color,box-shadow] duration-(--duration-fast)',
+        'flex cursor-pointer gap-3 rounded-lg border p-4 transition-[border-color,background-color] duration-(--duration-fast)',
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-        props.checked ? 'border-accent shadow-glow' : 'border-border hover:border-border-strong',
+        props.checked ? 'border-accent bg-surface-2' : 'border-border bg-surface hover:border-border-strong',
       )}
     >
       <input
@@ -261,7 +261,7 @@ function FindDomain({ state, dispatch }: { state: WizardState; dispatch: Dispatc
       </div>
 
       {picked ? (
-        <div className="grid max-w-xl gap-4 rounded-xl border border-accent-line bg-accent-soft p-5">
+        <div className="grid max-w-xl gap-4 rounded-lg border border-border-strong bg-surface p-5">
           <div>
             <p className="font-medium">Buy {picked} at Cloudflare</p>
             <p className="mt-1 text-sm text-fg-muted">{BUY_AT.cloudflare.why}</p>
@@ -290,7 +290,7 @@ function FindDomain({ state, dispatch }: { state: WizardState; dispatch: Dispatc
           <p className="text-sm text-fg-muted">
             You pay there, never here. Come back to this tab when you’re done; we’ll keep your place.
           </p>
-          <div className="flex flex-wrap items-center gap-3 border-t border-accent-line pt-4">
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             <Button
               variant={confirmed ? 'secondary' : 'outline'}
               onClick={() => dispatch({ type: 'chooseDomain', domain: picked, companyId: boughtAt })}

@@ -5,7 +5,7 @@ import { useId } from 'react'
 import { cn } from '../cn'
 
 const field =
-  'w-full rounded-md border border-border-strong bg-surface text-fg placeholder:text-fg-subtle shadow-xs transition-[border-color,box-shadow] duration-(--duration-fast) focus-visible:border-accent focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/20 disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-danger/20'
+  'w-full rounded-md border border-border-strong bg-surface text-fg placeholder:text-fg-subtle transition-[border-color,box-shadow] duration-(--duration-fast) focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 aria-invalid:border-danger'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Icon or text inside the left edge. */

@@ -2,7 +2,9 @@
 
 import { Check, ExternalLink, LoaderCircle, Mail } from 'lucide-react'
 import { motion } from 'motion/react'
-import { buttonStyles, cn } from '@/design-system'
+import { buttonStyles, cn, Lottie } from '@/design-system'
+import { Satellite } from '@/features/site/satellite'
+import liveDrawing from './live.lottie.json'
 import type { Phase, WizardState } from './machine'
 
 const PHASES: { id: Exclude<Phase, 'idle'>; label: string; doing: string; done: string }[] = [
@@ -32,76 +34,65 @@ export function StepLive({ state, onRestart }: { state: WizardState; onRestart: 
         {announce}
       </p>
 
-      <ol className="grid gap-0">
-        {PHASES.map((p, i) => {
-          const status = i < current || live ? 'done' : i === current ? 'doing' : 'todo'
-          return (
-            <li key={p.id} className="relative flex gap-4 pb-8 last:pb-0">
-              {i < PHASES.length - 1 ? (
-                <span
-                  aria-hidden
-                  className="absolute top-10 bottom-1 left-[19px] w-0.5 overflow-hidden rounded-full bg-border"
-                >
-                  <motion.span
-                    className="block h-full w-full origin-top bg-accent"
-                    initial={false}
-                    animate={{ scaleY: status === 'done' ? 1 : 0 }}
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                  />
-                </span>
-              ) : null}
-              <span
-                className={cn(
-                  'relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-(--duration-base)',
-                  status === 'done' && 'border-accent bg-accent text-accent-fg',
-                  status === 'doing' && 'border-accent text-accent',
-                  status === 'todo' && 'border-border text-fg-subtle',
-                )}
-              >
-                {status === 'done' ? (
-                  <motion.span
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: 'spring', bounce: 0.5, duration: 0.5 }}
+      <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_14rem]">
+        <ol className="grid gap-0">
+          {PHASES.map((p, i) => {
+            const status = i < current || live ? 'done' : i === current ? 'doing' : 'todo'
+            return (
+              <li key={p.id} className="relative flex gap-4 pb-8 last:pb-0">
+                {i < PHASES.length - 1 ? (
+                  <span
+                    aria-hidden
+                    className="absolute top-10 bottom-1 left-[19px] w-0.5 overflow-hidden rounded-full bg-border"
                   >
-                    <Check aria-hidden className="size-5" strokeWidth={3} />
-                  </motion.span>
-                ) : status === 'doing' ? (
-                  <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
-                ) : (
-                  <span className="font-mono text-sm">{i + 1}</span>
-                )}
-              </span>
-              <div className="pt-1.5">
-                <p className={cn('font-medium', status === 'todo' && 'text-fg-subtle')}>{p.label}</p>
-                <p className="text-sm text-fg-muted">
-                  {status === 'done' ? p.done : status === 'doing' ? p.doing : '\u00a0'}
-                </p>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
+                    <motion.span
+                      className="block h-full w-full origin-top bg-accent"
+                      initial={false}
+                      animate={{ scaleY: status === 'done' ? 1 : 0 }}
+                      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                    />
+                  </span>
+                ) : null}
+                <span
+                  className={cn(
+                    'relative flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-(--duration-base)',
+                    status === 'done' && 'border-accent bg-accent text-accent-fg',
+                    status === 'doing' && 'border-accent text-accent',
+                    status === 'todo' && 'border-border text-fg-subtle',
+                  )}
+                >
+                  {status === 'done' ? (
+                    <Check aria-hidden className="size-5" strokeWidth={2.5} />
+                  ) : status === 'doing' ? (
+                    <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
+                  ) : (
+                    <span className="font-mono text-sm">{i + 1}</span>
+                  )}
+                </span>
+                <div className="pt-1.5">
+                  <p className={cn('font-medium', status === 'todo' && 'text-fg-subtle')}>{p.label}</p>
+                  <p className="text-sm text-fg-muted">
+                    {status === 'done' ? p.done : status === 'doing' ? p.doing : '\u00a0'}
+                  </p>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+        {/* The satellite reaches for the planet while we check, and lights it once the site is live. */}
+        <Satellite connected={live} className="max-sm:hidden" />
+      </div>
 
       {live ? (
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative isolate overflow-hidden rounded-2xl border border-accent-line bg-accent-soft p-8 text-center"
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="grid justify-items-center rounded-xl border border-accent-line bg-surface p-8 text-center"
         >
-          {/* Propagation ripple: the domain's "signal" spreading out. */}
-          <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 grid place-items-center">
-            {[0, 0.6, 1.2].map((d) => (
-              <span
-                key={d}
-                className="ripple-ring absolute size-40 rounded-full border border-accent"
-                style={{ animationDelay: `${d}s` }}
-              />
-            ))}
-          </span>
-          <p className="font-mono text-sm text-accent">● live</p>
-          <p className="mt-2 font-serif text-4xl tracking-tight italic sm:text-5xl">{state.domain}</p>
+          <Lottie data={liveDrawing} className="size-16" />
+          <p className="mt-4 text-sm text-accent">Live</p>
+          <p className="mt-1 text-3xl font-medium break-all sm:text-4xl">{state.domain}</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <a
               href={`https://${state.domain}`}
@@ -115,7 +106,7 @@ export function StepLive({ state, onRestart }: { state: WizardState; onRestart: 
             <button
               type="button"
               onClick={onRestart}
-              className={buttonStyles({ variant: 'ghost', size: 'lg' })}
+              className={buttonStyles({ variant: 'outline', size: 'lg' })}
             >
               Connect another
             </button>

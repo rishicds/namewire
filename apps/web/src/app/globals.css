@@ -7,15 +7,15 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
+    font-feature-settings:
+      "kern" 1,
+      "calt" 1;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    scroll-padding-top: 5rem;
-    @media (prefers-reduced-motion: no-preference) {
-      scroll-behavior: smooth;
-    }
+    text-rendering: geometricPrecision;
   }
 
   body {
+    margin: 0;
     min-height: 100dvh;
     overflow-x: clip;
   }
@@ -25,10 +25,12 @@
     color: var(--accent-fg);
   }
 
+  a:focus-visible,
+  button:focus-visible,
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 2px;
-    border-radius: var(--radius-xs);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   h1,
@@ -38,5 +40,26 @@
   }
   p {
     text-wrap: pretty;
+  }
+}
+
+/* Lenis owns smooth scrolling (src/features/site/smooth-scroll.tsx). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion switch must beat every component rule */
+    transition: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: the reduced-motion switch must beat every component rule */
+    animation: none !important;
   }
 }

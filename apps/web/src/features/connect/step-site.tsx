@@ -30,7 +30,7 @@ export function StepSite({ state, dispatch }: { state: WizardState; dispatch: (a
       ) : null}
       {platform?.kind === 'server' ? <ServerMode state={state} dispatch={dispatch} /> : null}
       {platform?.kind === 'api' ? (
-        <div className="flex gap-3 rounded-lg border border-accent-line bg-accent-soft p-4 text-sm">
+        <div className="flex gap-3 rounded-lg border border-border bg-surface p-4 text-sm">
           <Zap aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
           <p>
             <strong className="font-medium">{platform.name} connects in one click.</strong>{' '}
@@ -56,18 +56,16 @@ function PlatformTile({
   return (
     <label
       className={cn(
-        'group relative flex cursor-pointer flex-col gap-3 rounded-lg border bg-surface p-3.5 transition-[border-color,box-shadow,background-color] duration-(--duration-fast)',
+        'group relative flex cursor-pointer flex-col gap-3 rounded-lg border p-4 transition-[border-color,background-color] duration-(--duration-fast)',
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring',
-        selected
-          ? 'border-accent shadow-glow'
-          : 'border-border hover:border-border-strong hover:bg-surface-2/50',
+        selected ? 'border-accent bg-surface-2' : 'border-border bg-surface hover:border-border-strong',
       )}
     >
       <input type="radio" name="platform" className="sr-only" checked={selected} onChange={onSelect} />
       <span
         aria-hidden
         className={cn(
-          'flex size-9 items-center justify-center rounded-md font-mono text-sm font-semibold transition-colors',
+          'flex size-9 items-center justify-center rounded-md font-mono text-sm font-medium transition-colors',
           selected ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-fg-muted',
         )}
       >

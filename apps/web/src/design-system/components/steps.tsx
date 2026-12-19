@@ -28,17 +28,11 @@ export function Steps({ items, current, onSelect, orientation = 'vertical', clas
             className={cn(
               'relative flex size-7 shrink-0 items-center justify-center rounded-full border font-mono text-xs transition-[background-color,border-color,color] duration-(--duration-base)',
               state === 'done' && 'border-accent bg-accent text-accent-fg',
-              state === 'current' && 'border-accent bg-accent-soft text-accent',
+              state === 'current' && 'border-fg text-fg',
               state === 'todo' && 'border-border-strong text-fg-subtle',
             )}
           >
             {state === 'done' ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : i + 1}
-            {state === 'current' ? (
-              <span
-                aria-hidden
-                className="absolute inset-0 rounded-full border border-accent opacity-60 motion-safe:animate-ping"
-              />
-            ) : null}
           </span>
         )
         const text = (
@@ -63,7 +57,7 @@ export function Steps({ items, current, onSelect, orientation = 'vertical', clas
               <span aria-hidden className="absolute top-8 bottom-1 left-3.5 w-px bg-border">
                 <span
                   className={cn(
-                    'block h-full w-full origin-top bg-accent transition-transform duration-(--duration-slow) ease-(--ease-out-expo)',
+                    'block h-full w-full origin-top bg-accent transition-transform duration-(--duration-slow) ease-(--ease-out)',
                     state === 'done' ? 'scale-y-100' : 'scale-y-0',
                   )}
                 />

@@ -5,20 +5,20 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium select-none transition-[background-color,color,box-shadow,translate,opacity] duration-(--duration-fast) ease-out disabled:pointer-events-none disabled:opacity-50 active:translate-y-px [&_svg]:size-[1.1em] [&_svg]:shrink-0'
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none transition-[background-color,color,border-color,scale] duration-(--duration-fast) ease-(--ease-out) disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-[1.1em] [&_svg]:shrink-0'
 
+/** The Orbit pair: a solid white button and a hairline ghost. Both invert on paper. */
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    'bg-accent text-accent-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.25),0_1px_2px_oklch(0_0_0/0.2)] hover:shadow-glow hover:brightness-105',
-  secondary: 'bg-fg text-bg hover:opacity-90',
-  outline: 'border border-border-strong bg-surface/60 text-fg backdrop-blur hover:bg-surface-2',
-  ghost: 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+  primary: 'bg-solid text-ink-dark hover:bg-solid-hover',
+  outline: 'border border-hairline text-fg hover:bg-glass-hover',
+  secondary: 'border border-glass-line bg-glass text-fg hover:bg-glass-hover',
+  ghost: 'text-fg-muted hover:bg-glass-hover hover:text-fg',
 }
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 rounded-sm px-3 text-sm',
-  md: 'h-10 rounded-md px-4 text-sm',
-  lg: 'h-12 rounded-lg px-6 text-base',
+  sm: 'h-8 px-3 text-sm',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-12 px-5 text-base',
 }
 
 /** Class recipe for anything that should look like a button (links included). */

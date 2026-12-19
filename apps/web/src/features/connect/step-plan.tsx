@@ -38,8 +38,8 @@ export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: 
   return (
     <div className="grid max-w-2xl gap-6">
       <Card variant="hairline" className="grid gap-6 p-6 sm:p-8">
-        <p className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
-          <span className="italic">{summary.headline.replace(/\.$/, '')}</span>.
+        <p className="text-2xl leading-tight font-medium sm:text-3xl">
+          {summary.headline.replace(/\.$/, '')}
         </p>
         <ul className="grid gap-2">
           {summary.notes.map((n) => (

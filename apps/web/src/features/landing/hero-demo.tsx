@@ -81,7 +81,12 @@ function Tick() {
 }
 
 export function HeroDemo() {
-  const reduce = useReducedMotion()
+  // The server can't know the preference; render the animated version first, then switch after
+  // hydration so both renders match.
+  const prefersReduced = useReducedMotion()
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  const reduce = mounted && prefersReduced
   const [frame, setFrame] = useState(0)
   const [paused, setPaused] = useState(false)
   const shown = reduce ? LAST : frame
@@ -160,7 +165,7 @@ function WebPanel({ frame }: { frame: number }) {
     <div
       role="img"
       aria-label="The same connection in the namewire web app: point priyasbakes.com at your Lovable site"
-      className="overflow-hidden rounded-xl border border-border bg-surface shadow-lg"
+      className="overflow-hidden rounded-lg border border-border bg-surface"
     >
       <div className="flex h-10 items-center gap-3 border-b border-border bg-bg-subtle px-4">
         <span className="flex gap-1.5">
@@ -168,14 +173,14 @@ function WebPanel({ frame }: { frame: number }) {
           <span className="size-2.5 rounded-full bg-border-strong" />
           <span className="size-2.5 rounded-full bg-border-strong" />
         </span>
-        <span className="flex h-6 flex-1 items-center justify-center gap-1.5 rounded-md bg-surface font-mono text-[0.7rem] text-fg-subtle">
+        <span className="flex h-6 flex-1 items-center justify-center gap-1.5 rounded-sm bg-surface-2 font-mono text-xs text-fg-subtle">
           <Lock aria-hidden className="size-3" /> namewire.app/connect
         </span>
       </div>
       {/* Three stacked layers in one grid cell: CSS cross-fades between them, height never changes. */}
       <div className="grid min-h-[21.5rem] items-center p-6 sm:min-h-[19.5rem]">
         <Layer active={frame < 3} className="grid gap-3">
-          <span className="font-mono text-xs text-accent">Step 1 of 5</span>
+          <span className="font-mono text-xs text-fg-subtle">Step 1 of 5</span>
           <span className="text-lg font-semibold">Where is your site?</span>
           <div className="grid grid-cols-3 gap-2">
             {['Vercel', 'Lovable', 'Bolt'].map((n) => (
@@ -184,7 +189,7 @@ function WebPanel({ frame }: { frame: number }) {
                 className={cn(
                   'rounded-md border px-2 py-2.5 text-center text-xs transition-colors duration-300',
                   n === 'Lovable' && frame >= 1
-                    ? 'border-accent bg-accent-soft text-fg'
+                    ? 'border-accent bg-surface-2 text-fg'
                     : 'border-border text-fg-muted',
                 )}
               >
@@ -202,15 +207,15 @@ function WebPanel({ frame }: { frame: number }) {
           </span>
         </Layer>
         <Layer active={frame >= 3 && phase === null} className="grid gap-4">
-          <span className="font-mono text-xs text-accent">Step 4 of 5</span>
-          <p className="font-serif text-2xl leading-tight italic sm:text-[1.7rem]">
-            Point priyasbakes.com at your Lovable site.
+          <span className="font-mono text-xs text-fg-subtle">Step 4 of 5</span>
+          <p className="text-2xl leading-tight font-medium sm:text-[1.7rem]">
+            Point priyasbakes.com at your Lovable site
           </p>
           <p className="text-sm text-fg-muted">Nothing else on the domain changes.</p>
           <span
             className={cn(
-              'inline-flex h-10 w-fit items-center rounded-md bg-accent px-5 text-sm font-medium text-accent-fg transition-transform duration-150',
-              frame === 5 && 'scale-95 shadow-glow',
+              'inline-flex h-10 w-fit items-center rounded-md bg-solid px-5 text-sm font-medium text-ink-dark transition-transform duration-150',
+              frame === 5 && 'scale-[0.97]',
             )}
           >
             Connect
@@ -234,9 +239,7 @@ function WebPanel({ frame }: { frame: number }) {
                   )}
                 >
                   {done ? <Check aria-hidden className="size-3.5" strokeWidth={3} /> : null}
-                  {doing ? (
-                    <span className="size-2 rounded-full bg-accent motion-safe:animate-pulse" />
-                  ) : null}
+                  {doing ? <span className="size-2 rounded-full bg-accent" /> : null}
                 </span>
                 <span className={cn('text-sm', done || doing ? 'text-fg' : 'text-fg-subtle')}>
                   {p === 'checking' ? 'Checking' : p === 'securing' ? 'Securing (HTTPS)' : 'Live'}
@@ -248,13 +251,9 @@ function WebPanel({ frame }: { frame: number }) {
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative mt-1 overflow-hidden rounded-lg border border-accent-line bg-accent-soft px-4 py-3"
+              className="mt-1 rounded-md border border-accent-line bg-accent-soft px-4 py-3"
             >
-              <span
-                aria-hidden
-                className="ripple-ring absolute top-1/2 left-6 size-10 -translate-y-1/2 rounded-full border border-accent"
-              />
-              <span className="relative font-mono text-sm">
+              <span className="font-mono text-sm">
                 <span className="text-accent">●</span> priyasbakes.com is live
               </span>
             </motion.div>
@@ -278,7 +277,7 @@ function Layer({
     <div
       aria-hidden={!active}
       className={cn(
-        'col-start-1 row-start-1 transition-[opacity,translate] duration-300 ease-(--ease-out-expo)',
+        'col-start-1 row-start-1 transition-[opacity,translate] duration-300 ease-(--ease-out)',
         active ? 'opacity-100' : 'pointer-events-none opacity-0 motion-safe:translate-y-2',
         className,
       )}

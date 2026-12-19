@@ -1,15 +1,17 @@
 /*
  * namewire design tokens — the ONLY file that defines colors.
  *
- * Three layers:
- *   1. Theme primitives   (per [data-theme]): hue + chroma knobs, nothing else.
+ * Four layers:
+ *   1. Theme primitives   (per [data-theme]): hue + chroma knobs for the two color moments.
  *   2. Semantic tokens    (:root and every [data-theme]/[data-mode] scope): what a color is FOR.
  *                         Each one is a light-dark() pair, so light/dark follows `color-scheme`.
- *   3. Tailwind mapping   (@theme inline): exposes semantic tokens as utilities (bg-surface, text-fg…).
+ *   3. Orbit ink + scale  the hero/header values, exact from the Orbit spec (dark side of each pair).
+ *   4. Tailwind mapping   (@theme inline): exposes semantic tokens as utilities (bg-surface, text-fg…).
  *
- * Mode:  no attribute → follows the OS (color-scheme: light dark).
- *        [data-mode="light" | "dark"] pins it. Set before paint by the inline script in theme.ts.
- * Theme: [data-theme="signal" | "aurora" | "ember" | "mono"]. Missing = signal.
+ * Mode:  dark is the default (the Orbit look). [data-mode="light"] switches the app pages to paper;
+ *        [data-mode="dark"] pins dark on a scope. Set before paint by the inline script in theme.ts.
+ * Theme: [data-theme="orbit" | "ember" | "mono"]. Missing = orbit.
+ * The landing page ([data-landing]) is always Orbit + dark, whatever the stored settings.
  *
  * Semantic tokens are re-declared on every themed scope (not just :root) so a nested
  * <div data-theme="ember" data-mode="light"> previews that theme in isolation (/design uses this).
@@ -17,48 +19,40 @@
 
 /* ── 1. Theme primitives ─────────────────────────────────────────────────── */
 
+/* Orbit: the mint of the planet's flames and the violet of its clouds. */
 :root,
-[data-theme="signal"] {
-  --accent-h: 152;
-  --accent-c: 0.19;
-  --accent-2-h: 196;
-  --neutral-h: 230;
-  --neutral-c: 0.012;
-}
-
-[data-theme="aurora"] {
-  --accent-h: 292;
-  --accent-c: 0.2;
-  --accent-2-h: 178;
-  --neutral-h: 285;
-  --neutral-c: 0.016;
+[data-theme="orbit"],
+:root:has([data-landing]) {
+  --accent-h: 166;
+  --accent-c: 0.09;
+  --accent-2-h: 285;
+  --accent-2-c: 0.16;
 }
 
 [data-theme="ember"] {
-  --accent-h: 48;
-  --accent-c: 0.19;
-  --accent-2-h: 18;
-  --neutral-h: 50;
-  --neutral-c: 0.012;
+  --accent-h: 62;
+  --accent-c: 0.12;
+  --accent-2-h: 30;
+  --accent-2-c: 0.15;
 }
 
 [data-theme="mono"] {
   --accent-h: 0;
   --accent-c: 0;
   --accent-2-h: 0;
-  --neutral-h: 0;
-  --neutral-c: 0;
+  --accent-2-c: 0;
 }
 
 /* ── Mode ─────────────────────────────────────────────────────────────────── */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 [data-mode="light"] {
   color-scheme: light;
 }
-[data-mode="dark"] {
+[data-mode="dark"],
+:root:has([data-landing]) {
   color-scheme: dark;
 }
 
@@ -67,98 +61,142 @@
 :root,
 [data-theme],
 [data-mode] {
-  /* Surfaces */
-  --bg: light-dark(
-    oklch(0.985 var(--neutral-c) var(--neutral-h)),
-    oklch(0.145 var(--neutral-c) var(--neutral-h))
-  );
-  --bg-subtle: light-dark(
-    oklch(0.965 var(--neutral-c) var(--neutral-h)),
-    oklch(0.17 var(--neutral-c) var(--neutral-h))
-  );
-  --surface: light-dark(oklch(1 0 0), oklch(0.185 var(--neutral-c) var(--neutral-h)));
-  --surface-2: light-dark(
-    oklch(0.955 var(--neutral-c) var(--neutral-h)),
-    oklch(0.225 var(--neutral-c) var(--neutral-h))
-  );
-  --border: light-dark(
-    oklch(0.9 var(--neutral-c) var(--neutral-h)),
-    oklch(0.28 var(--neutral-c) var(--neutral-h))
-  );
-  --border-strong: light-dark(
-    oklch(0.8 var(--neutral-c) var(--neutral-h)),
-    oklch(0.38 var(--neutral-c) var(--neutral-h))
-  );
+  /* Surfaces: pure black page, surfaces are steps of white over it. */
+  --bg: light-dark(oklch(1 0 0), oklch(0 0 0));
+  --bg-subtle: light-dark(oklch(0.975 0 0), oklch(0.12 0 0));
+  --surface: light-dark(oklch(0.985 0 0), oklch(0.15 0 0));
+  --surface-2: light-dark(oklch(0.95 0 0), oklch(0.21 0 0));
+  --border: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
+  --border-strong: light-dark(oklch(0 0 0 / 0.2), oklch(1 0 0 / 0.2));
 
-  /* Text (fg ≥ 15:1, muted ≥ 7:1, subtle ≥ 4.5:1 on --bg in both modes) */
-  --fg: light-dark(
-    oklch(0.2 var(--neutral-c) var(--neutral-h)),
-    oklch(0.97 var(--neutral-c) var(--neutral-h))
-  );
-  --fg-muted: light-dark(
-    oklch(0.42 var(--neutral-c) var(--neutral-h)),
-    oklch(0.78 var(--neutral-c) var(--neutral-h))
-  );
-  --fg-subtle: light-dark(
-    oklch(0.52 var(--neutral-c) var(--neutral-h)),
-    oklch(0.66 var(--neutral-c) var(--neutral-h))
-  );
+  /* Text: three ink tiers. fg ≥ 15:1, muted ≥ 7:1, subtle ≥ 4.5:1 on --bg and --surface. */
+  --fg: light-dark(oklch(0.16 0 0), oklch(1 0 0));
+  --fg-muted: light-dark(oklch(0 0 0 / 0.68), oklch(1 0 0 / 0.66));
+  --fg-subtle: light-dark(oklch(0 0 0 / 0.56), oklch(1 0 0 / 0.5));
 
-  /* Accent: --accent is safe as text on --bg and as a fill under --accent-fg (AA both ways). */
+  /* Accent (mint) marks live, done and the + lines of a plan. Accent-2 (violet) marks focus. */
   --accent: light-dark(
-    oklch(0.5 var(--accent-c) var(--accent-h)),
-    oklch(0.84 var(--accent-c) var(--accent-h))
+    oklch(0.5 calc(var(--accent-c) * 1.1) var(--accent-h)),
+    oklch(0.9 var(--accent-c) var(--accent-h))
   );
-  --accent-fg: light-dark(oklch(0.99 0 0), oklch(0.17 0.02 var(--accent-h)));
+  --accent-fg: light-dark(oklch(1 0 0), oklch(0 0 0));
   --accent-2: light-dark(
-    oklch(0.52 var(--accent-c) var(--accent-2-h)),
-    oklch(0.8 var(--accent-c) var(--accent-2-h))
+    oklch(0.5 var(--accent-2-c) var(--accent-2-h)),
+    oklch(0.72 var(--accent-2-c) var(--accent-2-h))
   );
-  --accent-soft: light-dark(
-    oklch(0.95 calc(var(--accent-c) * 0.3) var(--accent-h)),
-    oklch(0.26 calc(var(--accent-c) * 0.35) var(--accent-h))
-  );
-  --accent-line: light-dark(
-    oklch(0.78 calc(var(--accent-c) * 0.6) var(--accent-h)),
-    oklch(0.45 calc(var(--accent-c) * 0.6) var(--accent-h))
-  );
+  --accent-soft: color-mix(in oklch, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in oklch, var(--accent) 38%, transparent);
 
-  /* Status */
-  --success: light-dark(oklch(0.5 0.15 150), oklch(0.82 0.17 150));
-  --warning: light-dark(oklch(0.55 0.14 75), oklch(0.85 0.15 85));
-  --danger: light-dark(oklch(0.52 0.2 25), oklch(0.75 0.17 25));
+  /* Status, toned to sit next to the ink. */
+  --success: var(--accent);
+  --warning: light-dark(oklch(0.52 0.12 70), oklch(0.84 0.11 80));
+  --danger: light-dark(oklch(0.52 0.18 25), oklch(0.74 0.14 25));
 
-  /* Effects */
-  --ring: var(--accent);
-  --grid-dot: light-dark(oklch(0.2 var(--neutral-c) var(--neutral-h) / 0.11), oklch(0.97 0 0 / 0.08));
-  --glow: light-dark(
-    oklch(0.7 var(--accent-c) var(--accent-h) / 0.18),
-    oklch(0.75 var(--accent-c) var(--accent-h) / 0.16)
-  );
+  /* Focus ring: the Orbit violet (#9b8cff), darkened on paper to keep 3:1. */
+  --ring: light-dark(#5b47d6, #9b8cff);
 
   /* Terminal: always dark, whatever the page mode. */
-  --term-bg: oklch(0.16 var(--neutral-c) var(--neutral-h));
-  --term-bar: oklch(0.21 var(--neutral-c) var(--neutral-h));
-  --term-fg: oklch(0.93 0.005 var(--neutral-h));
-  --term-dim: oklch(0.68 0.01 var(--neutral-h));
-  --term-accent: oklch(0.84 var(--accent-c) var(--accent-h));
-  --term-add: oklch(0.82 0.17 150);
-  --term-del: oklch(0.75 0.17 25);
-  --term-warn: oklch(0.85 0.15 85);
+  --term-bg: oklch(0.13 0 0);
+  --term-bar: oklch(0.17 0 0);
+  --term-fg: oklch(0.95 0 0);
+  --term-dim: oklch(0.7 0 0);
+  --term-accent: oklch(0.8 calc(var(--accent-2-c) * 0.7) var(--accent-2-h));
+  --term-add: oklch(0.9 var(--accent-c) var(--accent-h));
+  --term-del: oklch(0.74 0.14 25);
+  --term-warn: oklch(0.84 0.11 80);
 }
 
-/* Mono has no hue, so its accent is the ink itself. */
+/* Mono has no hue, so its accents are the ink itself. */
 [data-theme="mono"] {
-  --accent: light-dark(oklch(0.22 0 0), oklch(0.96 0 0));
-  --accent-fg: light-dark(oklch(0.99 0 0), oklch(0.16 0 0));
-  --accent-2: light-dark(oklch(0.45 0 0), oklch(0.75 0 0));
-  --accent-soft: light-dark(oklch(0.94 0 0), oklch(0.26 0 0));
-  --accent-line: light-dark(oklch(0.75 0 0), oklch(0.45 0 0));
-  --term-accent: oklch(0.96 0 0);
-  --glow: light-dark(oklch(0.5 0 0 / 0.12), oklch(1 0 0 / 0.1));
+  --accent: light-dark(oklch(0.2 0 0), oklch(0.96 0 0));
+  --accent-2: light-dark(oklch(0.4 0 0), oklch(0.8 0 0));
+  --term-add: oklch(0.96 0 0);
+  --term-accent: oklch(0.8 0 0);
 }
 
-/* ── 3. Tailwind mapping (utilities) ──────────────────────────────────────── */
+/* ── 3. Orbit ink and scale ───────────────────────────────────────────────── */
+
+/* Ink for the header bar and hero. The dark side of each pair is the Orbit spec value, exact. */
+:root,
+[data-mode] {
+  --space: #000000;
+  --ink: light-dark(#0a0a0b, #ffffff);
+  --ink-mark: light-dark(rgba(0, 0, 0, 0.92), rgba(255, 255, 255, 0.98));
+  --ink-nav: light-dark(rgba(0, 0, 0, 0.78), rgba(255, 255, 255, 0.91));
+  --ink-sub: light-dark(rgba(0, 0, 0, 0.6), rgba(255, 255, 255, 0.5));
+  --ink-pill: light-dark(rgba(0, 0, 0, 0.8), rgba(255, 255, 255, 0.88));
+  --ink-arrow: light-dark(rgba(0, 0, 0, 0.85), rgba(255, 255, 255, 0.95));
+  --ink-dark: light-dark(#ffffff, #000000);
+  --hairline: light-dark(rgba(0, 0, 0, 0.9), rgba(255, 255, 255, 0.98));
+  --glass-bg: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.12));
+  --glass-line: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.15));
+  --glass-hover: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.1));
+  --glass-hover-soft: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+  --pill-hover: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.17));
+  --menu-line: light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.35));
+  --solid-bg: light-dark(#0a0a0b, #ffffff);
+  --solid-hover: light-dark(#2a2a2d, #e9e9ea);
+  --sheet-bg: light-dark(rgba(250, 250, 251, 0.9), rgba(18, 18, 20, 0.88));
+  --sheet-shadow: rgba(0, 0, 0, 0.55);
+  --veil: rgba(0, 0, 0, 0.06);
+  --veil-wide: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.82) 0%,
+    rgba(0, 0, 0, 0.72) 55%,
+    rgba(0, 0, 0, 0.18) 100%
+  );
+}
+
+/* --u is one pixel of the 1563×1006 reference render. Only the header bar and hero use it. */
+:root {
+  --u: max(min(calc(100vw / 1563), calc(100vh / 460)), 0.8px);
+  --r-btn: calc(10 * var(--u));
+  /* Room the absolute header bar takes at the top of every page (7.5u + 36.2u + 7.5u). */
+  --bar-space: calc(51.2 * var(--u));
+}
+@supports (height: 100dvh) {
+  :root {
+    --u: max(min(calc(100vw / 1563), calc(100dvh / 460)), 0.8px);
+  }
+}
+@supports not (width: max(1px, 1vw)) {
+  :root {
+    --u: calc(100vw / 1563);
+  }
+}
+@media (max-width: 1023px) {
+  :root {
+    --u: calc(100vw / 900);
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --u: calc(100vw / 486);
+  }
+}
+@media (max-width: 380px) {
+  :root {
+    --u: calc(100vw / 470);
+  }
+}
+@media (max-width: 1023px) and (max-height: 520px) {
+  :root {
+    --u: min(calc(100vw / 900), calc(100vh / 470));
+  }
+}
+
+/* Entrance timing for the hero intro. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --e-reveal: cubic-bezier(0.18, 0.85, 0.26, 1);
+    --e-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --e-nav: cubic-bezier(0.33, 1, 0.68, 1);
+    --rise: calc(10 * var(--u));
+    --rise-lg: calc(13 * var(--u));
+  }
+}
+
+/* ── 4. Tailwind mapping (utilities) ──────────────────────────────────────── */
 
 @theme inline {
   --color-bg: var(--bg);
@@ -179,6 +217,13 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-ring: var(--ring);
+  --color-hairline: var(--hairline);
+  --color-glass: var(--glass-bg);
+  --color-glass-line: var(--glass-line);
+  --color-glass-hover: var(--glass-hover);
+  --color-solid: var(--solid-bg);
+  --color-solid-hover: var(--solid-hover);
+  --color-ink-dark: var(--ink-dark);
   --color-term-bg: var(--term-bg);
   --color-term-bar: var(--term-bar);
   --color-term-fg: var(--term-fg);
@@ -188,69 +233,35 @@
   --color-term-del: var(--term-del);
   --color-term-warn: var(--term-warn);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "InterVar", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 }
 
 @theme {
-  /* Type scale: fluid display sizes on top of Tailwind's text-xs…text-9xl. */
-  --text-display-sm: clamp(2rem, 1.4rem + 2.2vw, 3rem);
-  --text-display-sm--line-height: 1.05;
-  --text-display-sm--letter-spacing: -0.03em;
-  --text-display: clamp(2.5rem, 1.5rem + 4vw, 4.75rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.04em;
-  --text-display-xl: clamp(3rem, 1.6rem + 6vw, 6.5rem);
-  --text-display-xl--line-height: 0.95;
-  --text-display-xl--letter-spacing: -0.045em;
+  /* Display sizes for page and section titles (the hero headline is fixed at 55u). */
+  --text-display-sm: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  --text-display-sm--line-height: 1.1;
+  --text-display-sm--letter-spacing: -0.02em;
+  --text-display: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.025em;
 
-  /* Radius */
+  /* Radius: controls 10 (the Orbit button), cards 14, panels 18. */
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
-  --radius-xl: 1.25rem;
-  --radius-2xl: 1.75rem;
+  --radius-xl: 1.125rem;
 
-  /* Shadows (use --fg so they work in both modes) */
+  /* Shadows: only for things that float (menus, popovers). Depth elsewhere is hairlines. */
   --shadow-xs: 0 1px 0 0 oklch(0 0 0 / 0.04);
-  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06), 0 1px 1px oklch(0 0 0 / 0.04);
-  --shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.06);
-  --shadow-lg: 0 24px 48px -12px oklch(0 0 0 / 0.25), 0 8px 16px -8px oklch(0 0 0 / 0.12);
-  --shadow-glow: 0 0 0 1px var(--accent-line), 0 8px 40px -8px var(--glow);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-md: 0 8px 24px oklch(0 0 0 / 0.08);
+  --shadow-lg: 0 18px 44px oklch(0 0 0 / 0.55);
 
-  /* Motion */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-spring: linear(
-    0,
-    0.009,
-    0.035 2.1%,
-    0.141,
-    0.281 6.7%,
-    0.723 12.9%,
-    0.938 16.7%,
-    1.017,
-    1.077,
-    1.121,
-    1.149 24.3%,
-    1.159,
-    1.163,
-    1.161,
-    1.154 29.9%,
-    1.129 32.8%,
-    1.051 39.6%,
-    1.017 43.1%,
-    0.991,
-    0.977 51%,
-    0.974 53.8%,
-    0.975 57.1%,
-    0.997 69.8%,
-    1.003 76.9%,
-    1
-  );
-  --duration-fast: 140ms;
+  /* Motion: one curve (the Orbit e-soft), three durations. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
   --duration-base: 240ms;
   --duration-slow: 480ms;
 }

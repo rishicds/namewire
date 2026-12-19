@@ -91,19 +91,19 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
           <motion.div
             key={step.id}
             // No entrance on first paint (SSR stays visible); every later step slides in.
-            initial={state.step === 0 && !state.platformId ? false : { opacity: 0, y: 14 }}
+            initial={state.step === 0 && !state.platformId ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
             <header className="mb-8">
-              <p className="font-mono text-xs tracking-wide text-accent uppercase">
+              <p className="font-mono text-xs text-fg-subtle">
                 Step {state.step + 1} of {STEPS.length}
               </p>
               <h2
                 id="step-title"
                 ref={heading}
                 tabIndex={-1}
-                className="mt-2 text-display-sm font-semibold tracking-tight outline-none"
+                className="mt-2 text-display-sm font-medium outline-none"
               >
                 {copy.title}
               </h2>

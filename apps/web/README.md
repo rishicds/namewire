@@ -3,7 +3,8 @@
 The namewire website: the landing page, the living design system (`/design`) and the guided
 **Connect** flow for people who have never heard of DNS (`/connect`).
 
-Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · `motion` · `lucide-react`.
+Next.js 16 (App Router, Turbopack) · React 19 · Tailwind CSS v4 · Inter (variable, `opsz`) via
+`next/font` · `motion` · `lenis` (smooth scroll) · `lottie-web` (light player) · `lucide-react`.
 
 ## Run it
 
@@ -25,25 +26,31 @@ conditions. TypeScript resolves the same source through `customConditions: ["@na
 ```
 src/
   app/                     routes only: compose features, no logic
-    layout.tsx             fonts, pre-paint theme script, header/footer
+    layout.tsx             fonts, pre-paint theme + intro scripts, header/footer, smooth scroll
     page.tsx               /          landing
     connect/page.tsx       /connect   guided flow
     design/page.tsx        /design    living design system
     api/lookup/route.ts    GET /api/lookup?domain=…  registry lookup via core's rdapLookup
   design-system/           the only place visuals are defined
-    tokens.css             every color (OKLCH), themes, type/radius/shadow/motion tokens
-    effects.css            shared utilities (dots, hairline, noise), keyframes, popovers
+    tokens.css             every color (OKLCH + the Orbit ink tiers), themes, the hero's --u
+                           scale, type/radius/shadow/motion tokens
+    orbit.module.css       the hero and header bar (Orbit spec, every size in --u)
+    effects.css            Lottie color classes, keyframes, popovers, view transitions
     theme.ts               theme names, storage keys, pre-paint script, toggle logic
     components/            Button, Card, Badge, Input/Textarea/Field, Kbd, Tabs, Terminal,
-                           CodeBlock, CopyButton, Marquee, SpotlightCard, Steps, ThemeSwitcher
+                           CodeBlock, CopyButton, Lottie, Steps, ThemeSwitcher
+    use-in-view.ts         IntersectionObserver hook (Lottie, satellite)
     index.ts               barrel: import { Button } from '@/design-system'
   features/
-    landing/               landing sections + their copy (data.ts)
+    landing/               landing sections + their copy (data.ts); hero.tsx, sky-video.tsx,
+                           intro.ts (entrance scripts), lottie/*.lottie.json (step icons)
     connect/
       machine.ts           the wizard as a pure reducer + selectors (no React, no I/O)
       catalog.ts           platforms, domain companies, approximate prices (plain data)
       step-*.tsx, wizard.tsx   UI only; dispatches actions, calls lib/ for I/O
-    site/                  header, footer, logo, GitHub star button
+      live.lottie.json     the check that draws on when a site goes live
+    site/                  header (+ mobile menu), footer, logo, GitHub star button,
+                           satellite.tsx (the mascot), smooth-scroll.tsx (Lenis)
     design/                client-only demos for /design
   lib/
     connect-service.ts     THE seam to the future backend (see below)
@@ -57,17 +64,28 @@ CLI and MCP say the same thing.
 
 ## Theming
 
-- **Mode**: no attribute means "follow the OS" (`color-scheme: light dark`). `data-mode="light|dark"`
-  on `<html>` pins it. Every color is a `light-dark()` pair, so one declaration covers both modes.
-- **Accent**: `data-theme="signal|aurora|ember|mono"` on `<html>`. A theme only sets hue/chroma
-  knobs (`--accent-h`, `--accent-c`, `--accent-2-h`, `--neutral-h`, `--neutral-c`); the semantic
-  tokens are derived from them.
+The default look is **Orbit**: a black page, white ink in tiers (`--ink`, `--ink-nav`, `--ink-sub`…),
+glass and hairlines, and the hero painting's mint (accent) and violet (accent-2) as the only color.
+
+- **Mode**: dark is the default (`color-scheme: dark`). `data-mode="light"` on `<html>` switches to
+  paper: white page, black ink, darker mint and violet so text stays AA. Every color is a
+  `light-dark()` pair, so one declaration covers both modes. The mode toggle is two-state; going
+  back to dark forgets the stored override.
+- **Landing is pinned**: `/` wraps its content in `data-landing`, and `:root:has([data-landing])`
+  forces Orbit + dark there whatever is stored, because the hero is a night-sky painting. The
+  footer's appearance controls are hidden on that page. Light mode applies to `/connect` and
+  `/design`.
+- **Accent**: `data-theme="orbit|ember|mono"` on `<html>`. A theme only sets hue/chroma knobs
+  (`--accent-h`, `--accent-c`, `--accent-2-h`, `--accent-2-c`); the semantic tokens derive from them.
 - **No flash**: `themeScript` (in `theme.ts`) runs inline in `<head>` before first paint and reads
-  `localStorage` (`nw-mode`, `nw-theme`). The mode toggle is two-state: flipping back to what the
-  OS prefers forgets the override instead of pinning it.
+  `localStorage` (`nw-mode`, `nw-theme`).
 - **Scoped previews**: any element can carry `data-theme`/`data-mode`; tokens are re-declared on
-  those scopes, which is how `/design` shows all eight combinations side by side.
-- Mode switches use a View Transition circular reveal; reduced motion gets an instant switch.
+  those scopes, which is how `/design` shows all six combinations side by side.
+- **Hero scale**: `--u` is one pixel of the 1563×1006 reference render; the hero and header bar
+  size everything as `calc(N * var(--u))` so they scale as one unit. Don't round those values.
+- **Motion**: Lenis smooth-scrolls the page (anchors included) and is not mounted under
+  `prefers-reduced-motion`. Lottie files play once in view and show their last frame under reduced
+  motion; the hero video stays on its poster.
 
 ### Add a theme
 
@@ -75,13 +93,20 @@ CLI and MCP say the same thing.
 
    ```css
    [data-theme='tide'] {
-     --accent-h: 230;  --accent-c: 0.17;  --accent-2-h: 190;
-     --neutral-h: 230; --neutral-c: 0.01;
+     --accent-h: 230; --accent-c: 0.12;
+     --accent-2-h: 190; --accent-2-c: 0.14;
    }
    ```
 2. Add `{ id: 'tide', label: 'Tide', blurb: '…' }` to `THEMES` in `design-system/theme.ts`.
 3. Open `/design` and check AA contrast for text on `--bg` and `--accent-fg` on `--accent` in both
    modes. If a hue needs it, override lightness for that theme (see the `mono` block).
+
+### Lottie files
+
+Hand-written shape-layer JSON with trim paths (no third-party files). Strokes and fills carry a
+class (`cl: "s-ink" | "s-dim" | "s-mint" | "s-violet" | "f-mint" | "f-ink"`) that `effects.css`
+paints with theme tokens, so one file works in every theme and mode. Render with
+`<Lottie data={json} />` from the design system; it loads the light player lazily when in view.
 
 ## Add a component
 

@@ -14,6 +14,8 @@
   "dependencies": {
     "@namewire/core": "workspace:*",
     "geist": "^1.10.0",
+    "lenis": "^1.3.32",
+    "lottie-web": "^5.13.0",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",

@@ -103,9 +103,7 @@ export function AccentPicker({ className }: { className?: string }) {
         popover="auto"
         className="popover-anchored w-56 rounded-lg border border-border bg-surface p-1.5 text-fg shadow-lg"
       >
-        <p className="px-2 pt-1 pb-2 font-mono text-[0.7rem] tracking-wide text-fg-subtle uppercase">
-          Accent
-        </p>
+        <p className="px-2 pt-1 pb-2 text-xs text-fg-subtle">Accent</p>
         <fieldset className="grid gap-0.5">
           <legend className="sr-only">Accent theme</legend>
           {THEMES.map((t) => (
@@ -123,7 +121,7 @@ export function AccentPicker({ className }: { className?: string }) {
               <span
                 aria-hidden
                 data-theme={t.id}
-                className="size-5 rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] ring-1 ring-border"
+                className="size-5 rounded-full border-2 border-accent-2 bg-accent"
               />
               <span className="flex-1">
                 <span className="block font-medium">{t.label}</span>

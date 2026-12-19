@@ -77,8 +77,8 @@ export function Tabs({ items, label, defaultId, className }: TabsProps) {
               {selected ? (
                 <motion.span
                   layoutId={`${uid}-indicator`}
-                  className="absolute inset-0 rounded-md border border-border bg-surface shadow-sm"
-                  transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
+                  className="absolute inset-0 rounded-md border border-border bg-surface-2"
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 />
               ) : null}
               <span className="relative flex items-center gap-2">{item.label}</span>

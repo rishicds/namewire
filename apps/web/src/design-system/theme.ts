@@ -1,11 +1,13 @@
 /**
  * Theme system contract, shared by the pre-paint script (layout), the switcher and /design.
  * Colors live in tokens.css; this file only knows names and storage keys.
+ *
+ * Dark is the default mode (the Orbit look). Light is an opt-in paper mode for the app pages;
+ * the landing page always renders Orbit + dark (see `[data-landing]` in tokens.css).
  */
 
 export const THEMES = [
-  { id: 'signal', label: 'Signal', blurb: 'Terminal green. The default.' },
-  { id: 'aurora', label: 'Aurora', blurb: 'Violet into teal.' },
+  { id: 'orbit', label: 'Orbit', blurb: 'Mint and violet from the night sky. The default.' },
   { id: 'ember', label: 'Ember', blurb: 'Warm amber and coral.' },
   { id: 'mono', label: 'Mono', blurb: 'Ink only. No hue.' },
 ] as const
@@ -13,17 +15,18 @@ export const THEMES = [
 export type ThemeId = (typeof THEMES)[number]['id']
 export type Mode = 'light' | 'dark'
 
-export const DEFAULT_THEME: ThemeId = 'signal'
+export const DEFAULT_THEME: ThemeId = 'orbit'
+export const DEFAULT_MODE: Mode = 'dark'
 export const MODE_KEY = 'nw-mode'
 export const THEME_KEY = 'nw-theme'
 
 export const isThemeId = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v)
 
 /**
- * Runs inline in <head> before first paint. No stored mode = no attribute = follow the OS
- * via `color-scheme: light dark`. Wrapped in try/catch because storage can be blocked.
+ * Runs inline in <head> before first paint. Only a stored "light" sets an attribute; dark needs
+ * none. Wrapped in try/catch because storage can be blocked.
  */
-export const themeScript = `(function(){try{var d=document.documentElement,m=localStorage.getItem('${MODE_KEY}'),t=localStorage.getItem('${THEME_KEY}');if(m==='light'||m==='dark')d.setAttribute('data-mode',m);if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)d.setAttribute('data-theme',t)}catch(e){}})()`
+export const themeScript = `(function(){try{var d=document.documentElement,m=localStorage.getItem('${MODE_KEY}'),t=localStorage.getItem('${THEME_KEY}');if(m==='light')d.setAttribute('data-mode',m);if(${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(t)>-1)d.setAttribute('data-theme',t)}catch(e){}})()`
 
 /** Re-apply stored values (React Strict Mode resets <html> attributes on the dev remount). */
 export function applyStoredTheme() {
@@ -31,31 +34,24 @@ export function applyStoredTheme() {
   try {
     const m = localStorage.getItem(MODE_KEY)
     const t = localStorage.getItem(THEME_KEY)
-    if (m === 'light' || m === 'dark') d.setAttribute('data-mode', m)
+    if (m === 'light') d.setAttribute('data-mode', m)
     else d.removeAttribute('data-mode')
     d.setAttribute('data-theme', isThemeId(t) ? t : DEFAULT_THEME)
   } catch {}
 }
 
-const systemMode = (): Mode => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+export const renderedMode = (): Mode =>
+  document.documentElement.getAttribute('data-mode') === 'light' ? 'light' : DEFAULT_MODE
 
-export const renderedMode = (): Mode => {
-  const m = document.documentElement.getAttribute('data-mode')
-  return m === 'light' || m === 'dark' ? m : systemMode()
-}
-
-/**
- * Two-state toggle (Modern Web Guidance): flip what the user sees. If that lands on the
- * system preference, forget the override instead of pinning it.
- */
+/** Two-state toggle. Landing back on the default forgets the override instead of pinning it. */
 export function toggleMode(): Mode {
   const next: Mode = renderedMode() === 'dark' ? 'light' : 'dark'
   const d = document.documentElement
   try {
-    if (next === systemMode()) localStorage.removeItem(MODE_KEY)
+    if (next === DEFAULT_MODE) localStorage.removeItem(MODE_KEY)
     else localStorage.setItem(MODE_KEY, next)
   } catch {}
-  if (next === systemMode()) d.removeAttribute('data-mode')
+  if (next === DEFAULT_MODE) d.removeAttribute('data-mode')
   else d.setAttribute('data-mode', next)
   return next
 }

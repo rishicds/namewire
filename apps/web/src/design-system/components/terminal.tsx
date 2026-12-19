@@ -12,7 +12,7 @@ export function Terminal({ title = 'zsh', actions, className, children, ...props
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-white/10 bg-term-bg text-term-fg shadow-lg [color-scheme:dark]',
+        'overflow-hidden rounded-lg border border-white/10 bg-term-bg text-term-fg [color-scheme:dark]',
         className,
       )}
       {...props}
