@@ -4,6 +4,22 @@ import { ConnectWizard } from '@/features/connect/wizard'
 export const metadata: Metadata = {
   title: 'Connect a domain',
   description: 'Point your domain at your site in a few plain-language steps. No technical knowledge needed.',
+  alternates: { canonical: '/connect' },
+  openGraph: {
+    type: 'website',
+    siteName: 'namewire',
+    locale: 'en_US',
+    url: '/connect',
+    title: 'Connect a domain',
+    description:
+      'Point your domain at your site in a few plain-language steps. No technical knowledge needed.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Connect a domain',
+    description:
+      'Point your domain at your site in a few plain-language steps. No technical knowledge needed.',
+  },
 }
 
 export default function ConnectPage() {

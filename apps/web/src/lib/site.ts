@@ -3,6 +3,14 @@ import { REPO_URL } from '@namewire/core'
 export { REPO_URL }
 export const NPM_URL = 'https://www.npmjs.com/package/namewire'
 
+/** Canonical origin for metadata, sitemap and share images. Set NEXT_PUBLIC_SITE_URL in production. */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://namewire.app').replace(/\/$/, '')
+export const SITE_NAME = 'namewire'
+export const SITE_TITLE = 'namewire: point any domain at any site'
+export const SITE_DESCRIPTION =
+  'Connect any domain to any website. Every change is shown to you first, and nothing moves until you say yes. A guided web app, a free CLI and an MCP server for AI agents.'
+export const AUTHOR = { name: 'Rishi Paul', url: 'https://rishipaul.com' }
+
 /**
  * Real star count from the GitHub API, cached for an hour (ISR). `null` when the API
  * fails or rate-limits: the UI then hides the number rather than inventing one.

@@ -23,12 +23,28 @@ import discover from '@/features/landing/lottie/discover.lottie.json'
 import plan from '@/features/landing/lottie/plan.lottie.json'
 import plug from '@/features/landing/lottie/plug.lottie.json'
 import verify from '@/features/landing/lottie/verify.lottie.json'
-import { Satellite } from '@/features/site/satellite'
+import { Mascot, type MascotPose } from '@/features/site/mascot'
 
 export const metadata: Metadata = {
   title: 'Design system',
   description: 'Tokens, themes and components behind namewire, live.',
+  alternates: { canonical: '/design' },
+  openGraph: {
+    type: 'website',
+    siteName: 'namewire',
+    locale: 'en_US',
+    url: '/design',
+    title: 'Design system',
+    description: 'Tokens, themes and components behind namewire, live.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Design system',
+    description: 'Tokens, themes and components behind namewire, live.',
+  },
 }
+
+const POSES: MascotPose[] = ['idle', 'wave', 'type', 'shield', 'star', 'celebrate', 'lost']
 
 const COLOR_TOKENS = [
   ['bg', 'Page background'],
@@ -349,7 +365,7 @@ export default function DesignPage() {
 
         <Block
           id="illustration"
-          title="Lottie and character"
+          title="Lottie and mascot"
           lede="Small shape-layer Lottie files with trim paths, drawn in theme ink through classes, so one file works in every theme and mode. They play once when scrolled into view, and show their last frame under reduced motion."
         >
           <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_18rem] md:items-center">
@@ -365,12 +381,23 @@ export default function DesignPage() {
               ))}
             </ul>
             <figure className="grid gap-3">
-              <Satellite />
+              <Mascot scene />
               <figcaption className="text-sm text-fg-subtle">
-                The satellite plugs its wire into the planet, then the port lights up.
+                The satellite plugs its wire into the planet, then the port lights up. Poke it.
               </figcaption>
             </figure>
           </div>
+          <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+            {POSES.map((pose) => (
+              <li
+                key={pose}
+                className="grid justify-items-center gap-3 rounded-lg border border-border bg-surface px-3 pt-10 pb-4"
+              >
+                <Mascot pose={pose} className="w-full max-w-36" />
+                <code className="font-mono text-xs text-fg-subtle">{pose}</code>
+              </li>
+            ))}
+          </ul>
         </Block>
 
         <Block
