@@ -1,10 +1,8 @@
-import { REPO_URL } from '@/lib/site'
-
-/** Primary navigation: the landing sections, then the README on GitHub. */
+/** Primary navigation: the landing sections, then the docs. */
 export const NAV = [
   { href: '/#how', label: 'How it works' },
   { href: '/#safety', label: 'Safety' },
   { href: '/#cli', label: 'CLI' },
   { href: '/#mcp', label: 'MCP' },
-  { href: `${REPO_URL}#readme`, label: 'Docs' },
+  { href: '/docs', label: 'Docs' },
 ] as const

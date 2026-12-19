@@ -3,7 +3,7 @@
 Connect any domain to any website from your terminal. Every change is shown first and needs a yes.
 
 ```bash
-npx namewire login          # Cloudflare / Porkbun / Spaceship + Vercel / Netlify / Fly; keys stay in your OS keychain
+npx namewire login          # Cloudflare / Porkbun / Spaceship / GoDaddy / Namecheap / Hostinger / Route 53 / Cloud DNS / Azure DNS + Vercel / Netlify / Fly; keys stay in your OS keychain
 npx namewire connect        # detect → pick domain → plan → yes → apply → live
 ```
 

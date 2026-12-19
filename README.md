@@ -69,7 +69,7 @@ namewire is for the person: any registrar, any host, sites that are already live
 **Once per machine**
 
 ```bash
-npx namewire login              # connect Cloudflare/Porkbun/Spaceship and Vercel/Netlify/Fly (keys stay in your OS keychain)
+npx namewire login              # connect your DNS provider (Cloudflare, Porkbun, GoDaddy, Route 53…) and Vercel/Netlify/Fly (keys stay in your OS keychain)
 npx namewire set-base rishipaul.com   # optional: new projects get <project>.rishipaul.com
 ```
 
@@ -162,8 +162,15 @@ flowchart LR
 | Cloudflare | ✅ | v1 |
 | Porkbun | ✅ | v1 |
 | Spaceship | ✅ | v1 |
-| GoDaddy · Namecheap · Hostinger · Name.com · NameSilo · DigitalOcean | — | v1.1, [help wanted](./CONTRIBUTING.md#add-a-provider-or-target) |
-| Route 53 · Gandi · IONOS · Dynadot · Google Cloud DNS · Azure DNS | — | v1.2 |
+| GoDaddy | ✅ | available now |
+| Namecheap | ✅ | available now |
+| Hostinger | ✅ | available now |
+| AWS Route 53 | ✅ | available now |
+| Google Cloud DNS | ✅ | available now |
+| Azure DNS | ✅ | available now |
+| Namify | ✅ | community/experimental: not built in, only for Namify partners |
+| Name.com · NameSilo · DigitalOcean | — | v1.1, [help wanted](./CONTRIBUTING.md#add-a-provider-or-target) |
+| Gandi · IONOS · Dynadot | — | v1.2 |
 
 **Deploy targets**
 
