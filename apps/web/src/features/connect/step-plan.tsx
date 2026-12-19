@@ -1,0 +1,113 @@
+'use client'
+
+import { describePlan, explainRecord, formatChange, relativeName } from '@namewire/core'
+import { ArrowRight, Check, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
+import { Button, Card, CopyButton } from '@/design-system'
+import { companyById } from './catalog'
+import { Details, RawLines } from './details'
+import { buildPlan, type PlanResult, type WizardState } from './machine'
+
+export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: (r: PlanResult) => void }) {
+  // One plan per visit to this step: stable id + timestamp, rebuilt only when answers change.
+  const [stamp] = useState(() => ({ id: crypto.randomUUID(), now: new Date() }))
+  const result = buildPlan(state, stamp.id, stamp.now)
+  const company = companyById(state.companyId)
+  const manual = !company || company.method === 'manual'
+
+  if (result.problem) {
+    return (
+      <div className="grid max-w-xl gap-3 rounded-lg border border-warning/40 bg-warning/10 p-5">
+        <p className="flex gap-2 font-medium">
+          <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />{' '}
+          {result.problem.message}
+        </p>
+        <Details>
+          <RawLines lines={[result.problem.details]} />
+        </Details>
+      </div>
+    )
+  }
+  const plan = result.plan
+  if (!plan) return null
+  const summary = describePlan(plan)
+  const records = plan.changes.flatMap((c) =>
+    c.action === 'create' ? [c.record] : c.action === 'update' ? [c.to] : [],
+  )
+
+  return (
+    <div className="grid max-w-2xl gap-6">
+      <Card variant="hairline" className="grid gap-6 p-6 sm:p-8">
+        <p className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
+          <span className="italic">{summary.headline.replace(/\.$/, '')}</span>.
+        </p>
+        <ul className="grid gap-2">
+          {summary.notes.map((n) => (
+            <li key={n} className="flex gap-2 text-fg-muted">
+              <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" /> {n}
+            </li>
+          ))}
+          <li className="flex gap-2 text-fg-muted">
+            <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" /> We save how things were
+            first, so this can be undone.
+          </li>
+        </ul>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button size="lg" onClick={() => onConnect(result)}>
+            Connect <ArrowRight aria-hidden />
+          </Button>
+          <span className="text-sm text-fg-subtle">Nothing changes until you press it.</span>
+        </div>
+        <Details>
+          <div className="grid gap-2">
+            <RawLines lines={[...plan.changes.map(formatChange), '', summary.counts]} />
+            {plan.warnings.map((w) => (
+              <p key={w} className="text-sm text-warning">
+                {w}
+              </p>
+            ))}
+          </div>
+        </Details>
+      </Card>
+
+      {manual ? (
+        <Card className="grid gap-4 p-6">
+          <div>
+            <p className="font-medium">Copy these into {company?.name ?? 'your domain company'}</p>
+            <p className="mt-1 text-sm text-fg-muted">
+              Open its settings page for {plan.domain}, add each one below, then press Connect and we’ll check
+              them.
+            </p>
+          </div>
+          <Details summary={`Show me what to copy (${records.length})`}>
+            <ol className="grid gap-3">
+              {records.map((r, i) => (
+                <li
+                  key={`${r.type}${r.name}${r.content}`}
+                  className="grid gap-2 rounded-lg border border-border p-4"
+                >
+                  <p className="text-sm text-fg-muted">
+                    {i + 1}. {explainRecord(r, plan.zone)}
+                  </p>
+                  <CopyRow label="Type" value={r.type} />
+                  <CopyRow label="Name" value={relativeName(r.name, plan.zone)} />
+                  <CopyRow label="Value" value={r.content} />
+                </li>
+              ))}
+            </ol>
+          </Details>
+        </Card>
+      ) : null}
+    </div>
+  )
+}
+
+function CopyRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-md bg-bg-subtle py-1 pr-1 pl-3">
+      <span className="w-12 shrink-0 text-xs text-fg-subtle">{label}</span>
+      <code className="min-w-0 flex-1 truncate font-mono text-sm">{value}</code>
+      <CopyButton value={value} label={`Copy ${label.toLowerCase()}`} className="hover:bg-surface-2" />
+    </div>
+  )
+}
