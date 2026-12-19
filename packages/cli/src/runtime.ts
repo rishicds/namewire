@@ -12,7 +12,13 @@ import {
   type TargetPlugin,
 } from '@namewire/core'
 import { fileStore, nodeDns } from '@namewire/core/node'
+import aws from '@namewire/provider-aws'
+import azure from '@namewire/provider-azure'
 import cloudflare from '@namewire/provider-cloudflare'
+import gcp from '@namewire/provider-gcp'
+import godaddy from '@namewire/provider-godaddy'
+import hostinger from '@namewire/provider-hostinger'
+import namecheap from '@namewire/provider-namecheap'
 import porkbun from '@namewire/provider-porkbun'
 import spaceship from '@namewire/provider-spaceship'
 import fly from '@namewire/target-fly'
@@ -25,6 +31,12 @@ export const BUILTIN_PLUGINS: readonly Plugin[] = [
   cloudflare,
   porkbun,
   spaceship,
+  godaddy,
+  namecheap,
+  hostinger,
+  aws,
+  gcp,
+  azure,
   vercel,
   netlify,
   fly,

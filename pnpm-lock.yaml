@@ -264,9 +264,27 @@ importers:
       '@namewire/mcp':
         specifier: workspace:*
         version: link:../mcp
+      '@namewire/provider-aws':
+        specifier: workspace:*
+        version: link:../providers/aws
+      '@namewire/provider-azure':
+        specifier: workspace:*
+        version: link:../providers/azure
       '@namewire/provider-cloudflare':
         specifier: workspace:*
         version: link:../providers/cloudflare
+      '@namewire/provider-gcp':
+        specifier: workspace:*
+        version: link:../providers/gcp
+      '@namewire/provider-godaddy':
+        specifier: workspace:*
+        version: link:../providers/godaddy
+      '@namewire/provider-hostinger':
+        specifier: workspace:*
+        version: link:../providers/hostinger
+      '@namewire/provider-namecheap':
+        specifier: workspace:*
+        version: link:../providers/namecheap
       '@namewire/provider-porkbun':
         specifier: workspace:*
         version: link:../providers/porkbun
@@ -317,7 +335,70 @@ importers:
         specifier: ^2.6.0
         version: 2.6.0
 
+  packages/providers/aws:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/providers/azure:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
   packages/providers/cloudflare:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/providers/gcp:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/providers/godaddy:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/providers/hostinger:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/providers/namecheap:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/providers/namify:
     dependencies:
       '@namewire/core':
         specifier: workspace:*
