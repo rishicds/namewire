@@ -45,7 +45,8 @@ export default defineCommand({
     try {
       if (!io.json) p.intro(pc.bgCyan(pc.black(' namewire connect ')))
       let rt = await createRuntime()
-      const request = await buildRequest(rt, io, args)
+      // `namewire connect shop.com` reads like the other commands; --domain still works.
+      const request = await buildRequest(rt, io, { ...args, domain: args.domain ?? args._[0] })
       rt = await ensureProvider(await createRuntime(), io)
 
       const plan = await rt.kit.plan(request)
