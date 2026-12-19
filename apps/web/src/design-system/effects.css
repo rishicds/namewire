@@ -1,0 +1,216 @@
+/*
+ * Shared visual effects. Colors come from tokens.css only; motion respects
+ * prefers-reduced-motion case by case (no global kill switch).
+ */
+
+/* Dotted grid background, fading out toward the edges. */
+@utility bg-dots {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+@utility mask-fade {
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Film grain. Pure SVG turbulence, no image request. */
+@utility bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Gradient hairline border: put on a positioned element, it draws a 1px ring that
+   fades from the accent to the border color. */
+@utility hairline {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in oklch, var(--accent) 70%, transparent),
+      var(--border) 35%,
+      var(--border) 65%,
+      color-mix(in oklch, var(--accent-2) 60%, transparent)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+}
+
+/* Accent gradient text for the one emphasized word. */
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--accent), var(--accent-2));
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Mode toggle icons: CSS decides which shows, so SSR never mismatches. ── */
+.mode-icon-dark {
+  display: none;
+}
+:root[data-mode="dark"] .mode-icon-light {
+  display: none;
+}
+:root[data-mode="dark"] .mode-icon-dark {
+  display: inline-block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]) .mode-icon-light {
+    display: none;
+  }
+  :root:not([data-mode="light"]) .mode-icon-dark {
+    display: inline-block;
+  }
+}
+
+/* ── View transition for the mode switch: JS animates a circular clip on the new snapshot. ── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ── Keyframes ── */
+@keyframes marquee {
+  to {
+    translate: calc(-100% - var(--marquee-gap, 3rem)) 0;
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ripple {
+  from {
+    scale: 0.4;
+    opacity: 0.7;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+@keyframes float-y {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+@keyframes fill-line {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Reveal on scroll: progressive enhancement, decorative only (no JS fallback). */
+.reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  translate: 0 0.18em;
+  background: currentColor;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: caret 1s steps(1) infinite;
+  }
+}
+
+.ripple-ring {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ripple 2.4s var(--ease-out-expo) infinite;
+  }
+}
+
+/* Popovers that hang off their trigger. Anchor positioning where supported, a fixed corner otherwise. */
+.popover-anchored {
+  position: fixed;
+  inset: auto;
+  top: 4.25rem;
+  right: 1rem;
+  margin: 0;
+  @supports (anchor-name: --a) {
+    top: calc(anchor(bottom) + 0.5rem);
+    right: anchor(right);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--duration-fast) ease-out,
+      translate var(--duration-fast) ease-out,
+      display var(--duration-fast) allow-discrete,
+      overlay var(--duration-fast) allow-discrete;
+    &:not(:popover-open) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+        translate: 0 -4px;
+      }
+    }
+  }
+}
+
+@keyframes typing {
+  from {
+    width: 0;
+  }
+}
+
+/* How-it-works rail: each segment fills, and its dot lights up, as the row crosses the viewport. */
+@keyframes step-dot-on {
+  to {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+}
+.step-row {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      view-timeline: --step;
+      & .step-fill {
+        animation: fill-line linear both;
+        animation-timeline: --step;
+        animation-range: cover 30% cover 70%;
+      }
+      & .step-dot {
+        animation: step-dot-on linear both;
+        animation-timeline: --step;
+        animation-range: cover 25% cover 35%;
+      }
+    }
+  }
+}
