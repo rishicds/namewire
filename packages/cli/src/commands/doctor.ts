@@ -34,7 +34,7 @@ export default defineCommand({
         ]
         if (providers.length === 0)
           lines.unshift(
-            `${pc.yellow('!')} No DNS provider connected. ${pc.cyan('Fix:')} domainkit login cloudflare`,
+            `${pc.yellow('!')} No DNS provider connected. ${pc.cyan('Fix:')} namewire login cloudflare`,
           )
         p.note(lines.join('\n'), 'doctor')
       }

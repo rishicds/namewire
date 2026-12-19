@@ -1,5 +1,5 @@
-import type { DomainkitError } from '@domainkit/core'
-import { runProviderContract } from '@domainkit/core/testing'
+import type { NamewireError } from '@namewire/core'
+import { runProviderContract } from '@namewire/core/testing'
 import { describe, expect, it } from 'vitest'
 import { createPorkbunProvider, fromPorkbun, porkbun, toPorkbun } from '../src/index.ts'
 
@@ -160,7 +160,7 @@ describe('errors', () => {
     setup(() => [status, { status: 'ERROR', ...body }]).p.listRecords('shop.com')
 
   it('maps a domain that is not opted in to API_ACCESS_DISABLED with the toggle in the fix', async () => {
-    const err: DomainkitError = await fails(400, {
+    const err: NamewireError = await fails(400, {
       code: 'API_ACCESS_DISABLED',
       message: 'API access is not enabled for this domain.',
     }).catch((e) => e)
@@ -194,9 +194,9 @@ describe('errors', () => {
   })
 })
 
-const LIVE_KEY = process.env.DOMAINKIT_LIVE_PORKBUN_API_KEY
-const LIVE_SECRET = process.env.DOMAINKIT_LIVE_PORKBUN_SECRET_API_KEY
-const LIVE_ZONE = process.env.DOMAINKIT_LIVE_PORKBUN_ZONE
+const LIVE_KEY = process.env.NAMEWIRE_LIVE_PORKBUN_API_KEY
+const LIVE_SECRET = process.env.NAMEWIRE_LIVE_PORKBUN_SECRET_API_KEY
+const LIVE_ZONE = process.env.NAMEWIRE_LIVE_PORKBUN_ZONE
 
 describe.skipIf(!LIVE_KEY || !LIVE_SECRET || !LIVE_ZONE)('live contract', () => {
   it('lists, creates, updates and deletes a record', async () => {

@@ -43,14 +43,14 @@ export interface Plan {
 export interface DiffInput {
   desired: readonly DnsRecord[]
   live: readonly LiveRecord[]
-  /** Records domainkit already manages for this domain (from the lockfile). */
+  /** Records namewire already manages for this domain (from the lockfile). */
   managed: readonly DnsRecord[]
 }
 
 export interface DiffResult {
   changes: Change[]
   adopted: LiveRecord[]
-  /** Live records this plan replaces even though domainkit did not create them. */
+  /** Live records this plan replaces even though namewire did not create them. */
   takeovers: LiveRecord[]
 }
 
@@ -201,7 +201,7 @@ export function describePlan(plan: Plan): PlanSummary {
       headline: plan.changes.length
         ? `Stop pointing ${plan.domain} at ${site}.`
         : `Nothing to remove for ${plan.domain}.`,
-      notes: ['Only records domainkit created are removed. Everything else stays.'],
+      notes: ['Only records namewire created are removed. Everything else stays.'],
       counts,
     }
   }

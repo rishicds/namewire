@@ -1,4 +1,4 @@
-import { runProviderContract } from '@domainkit/core/testing'
+import { runProviderContract } from '@namewire/core/testing'
 import { describe, expect, it } from 'vitest'
 import { createSpaceshipProvider, fromSpaceship, spaceship, toSpaceship } from '../src/index.ts'
 
@@ -218,9 +218,9 @@ describe('errors', () => {
   })
 })
 
-const LIVE_KEY = process.env.DOMAINKIT_LIVE_SPACESHIP_API_KEY
-const LIVE_SECRET = process.env.DOMAINKIT_LIVE_SPACESHIP_API_SECRET
-const LIVE_ZONE = process.env.DOMAINKIT_LIVE_SPACESHIP_ZONE
+const LIVE_KEY = process.env.NAMEWIRE_LIVE_SPACESHIP_API_KEY
+const LIVE_SECRET = process.env.NAMEWIRE_LIVE_SPACESHIP_API_SECRET
+const LIVE_ZONE = process.env.NAMEWIRE_LIVE_SPACESHIP_ZONE
 
 describe.skipIf(!LIVE_KEY || !LIVE_SECRET || !LIVE_ZONE)('live contract', () => {
   it('lists, creates, updates and deletes a record', async () => {

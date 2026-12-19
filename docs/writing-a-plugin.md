@@ -1,6 +1,6 @@
 # Writing a plugin
 
-A plugin teaches domainkit one new **Provider** (where DNS lives) or **Target** (where a site runs). It is a small npm package that default-exports a definition. The best references are the built-in ones: `packages/providers/cloudflare` (per-record writes) and `packages/targets/vercel` (attach + verification records).
+A plugin teaches namewire one new **Provider** (where DNS lives) or **Target** (where a site runs). It is a small npm package that default-exports a definition. The best references are the built-in ones: `packages/providers/cloudflare` (per-record writes) and `packages/targets/vercel` (attach + verification records).
 
 ## 1. Scaffold
 
@@ -8,14 +8,14 @@ A plugin teaches domainkit one new **Provider** (where DNS lives) or **Target** 
 cp -r packages/providers/cloudflare packages/providers/<id>   # or packages/targets/vercel
 ```
 
-Rename the package to `@domainkit/provider-<id>` (or `target-<id>`), clear `src/` and `test/`, and run `pnpm install`.
+Rename the package to `@namewire/provider-<id>` (or `target-<id>`), clear `src/` and `test/`, and run `pnpm install`.
 
 ## 2. Implement the port
 
 Read `packages/core/src/ports.ts` first: the interface there is the contract, including the comments.
 
 ```ts
-import { createHttpClient, defineProvider, DomainkitError } from '@domainkit/core'
+import { createHttpClient, defineProvider, NamewireError } from '@namewire/core'
 import { z } from 'zod'
 
 export const example = defineProvider({
@@ -42,7 +42,7 @@ export default example
 Rules:
 
 - **Map names to lower-case FQDNs** with `fqdn()` / `relativeName()` from core. Never let a provider's `@` or relative name leak out.
-- **Map every error** to a `DomainkitError` code with a plain-English `fix` (use `mapError` in `createHttpClient`). "Turn on API access for this domain in Settings → API" beats "403".
+- **Map every error** to a `NamewireError` code with a plain-English `fix` (use `mapError` in `createHttpClient`). "Turn on API access for this domain in Settings → API" beats "403".
 - **Whole-zone providers** (the API replaces the full record set): read, merge, snapshot, write, re-read and compare. If the first read fails or is empty, throw instead of writing.
 - **Never bypass provider safety switches** (`force`, `overwrite=true`).
 - **Targets:** `inspect` must be read-only; it runs before the user says yes.
@@ -50,10 +50,10 @@ Rules:
 ## 3. Test it
 
 ```ts
-import { runProviderContract } from '@domainkit/core/testing'
+import { runProviderContract } from '@namewire/core/testing'
 
-describe.skipIf(!process.env.DOMAINKIT_LIVE_EXAMPLE_TOKEN)('live contract', () => {
-  it('round-trips records', () => runProviderContract(example.create({ token: process.env.DOMAINKIT_LIVE_EXAMPLE_TOKEN! }), process.env.DOMAINKIT_LIVE_EXAMPLE_ZONE!))
+describe.skipIf(!process.env.NAMEWIRE_LIVE_EXAMPLE_TOKEN)('live contract', () => {
+  it('round-trips records', () => runProviderContract(example.create({ token: process.env.NAMEWIRE_LIVE_EXAMPLE_TOKEN! }), process.env.NAMEWIRE_LIVE_EXAMPLE_ZONE!))
 })
 ```
 
@@ -65,5 +65,5 @@ Also add unit tests with a fake `fetch` for record mapping, paging, write payloa
 - **As your own package:** publish it, then users list it in `domains.config.ts`:
 
   ```ts
-  export default { plugins: ['domainkit-provider-example'] }
+  export default { plugins: ['namewire-provider-example'] }
   ```

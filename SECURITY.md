@@ -1,6 +1,6 @@
 # Security policy
 
-domainkit holds keys that can change, and in some cases transfer, people's domains. We treat reports seriously and fast.
+namewire holds keys that can change, and in some cases transfer, people's domains. We treat reports seriously and fast.
 
 ## Reporting a vulnerability
 
@@ -20,7 +20,7 @@ Pre-1.0: only the latest release gets fixes.
 - Plan tampering: applying a plan that doesn't match what the user saw
 - MCP tools that let an agent do more than detect, plan, apply-by-ID, status and availability
 
-## How domainkit protects keys
+## How namewire protects keys
 
 - **CLI:** keys live in the OS keychain (`@napi-rs/keyring`), or in `.env` only when you pass `--env`. They are sent only to the provider they belong to.
 - **Web app (planned):** OAuth tokens and pasted keys encrypted at rest with a per-user key, never shown again, revocable from one Connections page.

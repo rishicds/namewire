@@ -1,4 +1,4 @@
-import { DomainkitError } from '@domainkit/core'
+import { NamewireError } from '@namewire/core'
 import { defineCommand } from 'citty'
 import { confirmAndApply } from '../flow.ts'
 import { createRuntime } from '../runtime.ts'
@@ -6,7 +6,7 @@ import { readProjectConfig } from '../settings.ts'
 import { createIo, emit, p, pc, reportError } from '../ui.ts'
 
 export default defineCommand({
-  meta: { name: 'disconnect', description: 'Remove only the records domainkit created' },
+  meta: { name: 'disconnect', description: 'Remove only the records namewire created' },
   args: {
     domain: {
       type: 'positional',
@@ -23,10 +23,10 @@ export default defineCommand({
       const rt = await createRuntime()
       const domain = args.domain ?? (await readProjectConfig(rt.cwd)).domain
       if (!domain)
-        throw new DomainkitError('VALIDATION', 'Which domain?', {
-          fix: 'Pass it: `domainkit disconnect app.example.com`.',
+        throw new NamewireError('VALIDATION', 'Which domain?', {
+          fix: 'Pass it: `namewire disconnect app.example.com`.',
         })
-      if (!io.json) p.intro(pc.bgRed(pc.white(' domainkit disconnect ')))
+      if (!io.json) p.intro(pc.bgRed(pc.white(' namewire disconnect ')))
       const result = await confirmAndApply(rt, io, await rt.kit.planDisconnect(domain), {
         dryRun: args['dry-run'],
       })

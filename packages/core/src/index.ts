@@ -1,8 +1,8 @@
 /**
- * @domainkit/core — the engine every domainkit surface shares.
+ * @namewire/core — the engine every namewire surface shares.
  *
  * Browser-safe: this entry has no Node imports, so the web app uses the same plan
- * rendering and paste parser as the CLI. Node-only adapters live in `@domainkit/core/node`.
+ * rendering and paste parser as the CLI. Node-only adapters live in `@namewire/core/node`.
  */
 
 export {

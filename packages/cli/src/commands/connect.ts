@@ -3,12 +3,12 @@ import { basename } from 'node:path'
 import {
   CONFIDENT,
   type DnsRecord,
-  DomainkitError,
   detectTargets,
+  NamewireError,
   type PlanRequest,
   parsePastedRecords,
-} from '@domainkit/core'
-import { httpsSnippet } from '@domainkit/target-server'
+} from '@namewire/core'
+import { httpsSnippet } from '@namewire/target-server'
 import { defineCommand } from 'citty'
 import { confirmAndApply } from '../flow.ts'
 import { createRuntime, isProvider, isTarget, type Runtime } from '../runtime.ts'
@@ -43,7 +43,7 @@ export default defineCommand({
   async run({ args }) {
     const io = createIo(args)
     try {
-      if (!io.json) p.intro(pc.bgCyan(pc.black(' domainkit connect ')))
+      if (!io.json) p.intro(pc.bgCyan(pc.black(' namewire connect ')))
       let rt = await createRuntime()
       const request = await buildRequest(rt, io, args)
       rt = await ensureProvider(await createRuntime(), io)
@@ -89,7 +89,7 @@ export async function buildRequest(rt: Runtime, io: Io, args: PlanArgs): Promise
     const text = args.records === '-' ? await readStdin() : await readFile(args.records, 'utf8')
     records = parsePastedRecords(text, domain)
     if (records.length === 0)
-      throw new DomainkitError('VALIDATION', 'No records found in that file.', {
+      throw new NamewireError('VALIDATION', 'No records found in that file.', {
         fix: 'Paste the records exactly as the builder shows them.',
       })
     return { domain, records, provider: args.provider ?? config.provider }
@@ -130,7 +130,7 @@ async function detectTarget(rt: Runtime, io: Io, args: PlanArgs) {
       )
     return { id: best.target, project: args.project ?? best.project }
   }
-  if (!io.interactive) throw new DomainkitError('NOT_DETECTED', `Could not tell where ${rt.cwd} is deployed.`)
+  if (!io.interactive) throw new NamewireError('NOT_DETECTED', `Could not tell where ${rt.cwd} is deployed.`)
 
   const id = answer(
     await p.select({
@@ -156,8 +156,8 @@ async function chooseDomain(io: Io, given: string | undefined, project: string):
   const suggestion = base ? `${slug(project)}.${base}` : undefined
   if (!io.interactive) {
     if (suggestion) return suggestion
-    throw new DomainkitError('VALIDATION', 'Which domain?', {
-      fix: 'Pass --domain, or set a default with `domainkit set-base example.com`.',
+    throw new NamewireError('VALIDATION', 'Which domain?', {
+      fix: 'Pass --domain, or set a default with `namewire set-base example.com`.',
     })
   }
   const value = answer(
@@ -180,8 +180,8 @@ async function chooseDomain(io: Io, given: string | undefined, project: string):
 async function ensureProvider(rt: Runtime, io: Io): Promise<Runtime> {
   if (rt.connected.some(isProvider)) return rt
   if (!io.interactive)
-    throw new DomainkitError('NOT_CONFIGURED', 'No DNS provider connected.', {
-      fix: 'Run `domainkit login cloudflare` (or porkbun, spaceship).',
+    throw new NamewireError('NOT_CONFIGURED', 'No DNS provider connected.', {
+      fix: 'Run `namewire login cloudflare` (or porkbun, spaceship).',
     })
   p.log.info("Next, connect the account where your domain's DNS lives.")
   const id = answer(
@@ -201,8 +201,8 @@ async function ensureProvider(rt: Runtime, io: Io): Promise<Runtime> {
 async function ask(io: Io, message: string, fallback: string) {
   if (!io.interactive) {
     if (fallback) return fallback
-    throw new DomainkitError('VALIDATION', `${message} is required.`, {
-      fix: 'Pass it as a flag (see `domainkit connect --help`).',
+    throw new NamewireError('VALIDATION', `${message} is required.`, {
+      fix: 'Pass it as a flag (see `namewire connect --help`).',
     })
   }
   return answer(await p.text({ message, defaultValue: fallback, placeholder: fallback })) || fallback

@@ -1,6 +1,6 @@
-# Contributing to domainkit
+# Contributing to namewire
 
-Thanks for helping. domainkit touches people's live domains, so the bar is: **every change is shown first, and nothing breaks a working site.** Everything below follows from that.
+Thanks for helping. namewire touches people's live domains, so the bar is: **every change is shown first, and nothing breaks a working site.** Everything below follows from that.
 
 > Using an AI coding agent? Point it at [AGENTS.md](./AGENTS.md). The rules are the same; that file is written for agents.
 
@@ -9,7 +9,7 @@ Thanks for helping. domainkit touches people's live domains, so the bar is: **ev
 You need Node 22+ (26 recommended, see `.nvmrc`) and pnpm (`npm i -g pnpm`).
 
 ```bash
-git clone <your fork> && cd domainkit
+git clone <your fork> && cd namewire
 pnpm install
 pnpm test        # every unit test, no network, ~2s
 pnpm typecheck
@@ -19,11 +19,11 @@ pnpm lint        # Biome; `pnpm format` fixes most of it
 Run things from source, no build needed:
 
 ```bash
-pnpm domainkit --help          # the CLI
+pnpm namewire --help          # the CLI
 pnpm dev:web                   # the website at http://localhost:3000
 ```
 
-Workspace packages resolve to their TypeScript source through the `@domainkit/source` export condition, so editing core is picked up everywhere immediately.
+Workspace packages resolve to their TypeScript source through the `@namewire/source` export condition, so editing core is picked up everywhere immediately.
 
 ## Find your way around
 
@@ -40,7 +40,7 @@ The most wanted contribution. Each one is a small package that implements one po
 A plugin PR is ready when:
 
 - [ ] record names map to lower-case FQDNs both ways (apex, relative names, trailing dots)
-- [ ] every provider error maps to a `DomainkitError` code with a plain-English fix
+- [ ] every provider error maps to a `NamewireError` code with a plain-English fix
 - [ ] unit tests with a fake `fetch` cover mapping, paging, write payloads and errors
 - [ ] `runProviderContract` passes against a real throwaway zone (say so in the PR; maintainers run it nightly)
 - [ ] the package README says where to create the key and exactly which permissions to tick
@@ -48,7 +48,7 @@ A plugin PR is ready when:
 
 ### Fix a bug
 
-Write the failing test first (`packages/*/test`), then the fix. For engine bugs, the in-memory adapters in `@domainkit/core/testing` let you reproduce almost anything without a network.
+Write the failing test first (`packages/*/test`), then the fix. For engine bugs, the in-memory adapters in `@namewire/core/testing` let you reproduce almost anything without a network.
 
 ### Improve the website or design system
 

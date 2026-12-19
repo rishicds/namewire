@@ -2,12 +2,12 @@ import {
   type Credentials,
   createHttpClient,
   type DnsRecord,
-  DomainkitError,
   defineTarget,
   extractMessage,
-  isDomainkitError,
+  isNamewireError,
+  NamewireError,
   type Target,
-} from '@domainkit/core'
+} from '@namewire/core'
 import { z } from 'zod'
 
 const Verification = z.object({ type: z.string(), domain: z.string(), value: z.string() })
@@ -33,7 +33,7 @@ export interface VercelOptions {
 }
 
 export function createVercel(creds: Credentials, opts: VercelOptions = {}): Target {
-  if (!creds.token) throw new DomainkitError('NOT_CONFIGURED', 'No Vercel token yet.')
+  if (!creds.token) throw new NamewireError('NOT_CONFIGURED', 'No Vercel token yet.')
   const api = createHttpClient({
     service: 'Vercel',
     baseUrl: 'https://api.vercel.com',
@@ -42,9 +42,9 @@ export function createVercel(creds: Credentials, opts: VercelOptions = {}): Targ
     backoffMs: opts.backoffMs,
     mapError: (status, body) => {
       const said = `Vercel said: ${extractMessage(body) ?? `HTTP ${status}`}`
-      if (status === 404) return new DomainkitError('PROVIDER_ERROR', said, { details: { status, body } })
+      if (status === 404) return new NamewireError('PROVIDER_ERROR', said, { details: { status, body } })
       if (status === 409)
-        return new DomainkitError('CONFLICT', said, {
+        return new NamewireError('CONFLICT', said, {
           fix: 'The domain is attached to another Vercel project. Remove it there first, or connect that project instead.',
           details: body,
         })
@@ -123,13 +123,13 @@ function pointing(domain: string, apex: boolean, cfg: z.infer<typeof Config>): D
   // Per-project values now: never fall back to a hard-coded cname.vercel-dns.com.
   const content = apex ? top(cfg.recommendedIPv4)?.value[0] : top(cfg.recommendedCNAME)?.value
   if (!content)
-    throw new DomainkitError('PROVIDER_ERROR', `Vercel returned no recommended record for ${domain}.`)
+    throw new NamewireError('PROVIDER_ERROR', `Vercel returned no recommended record for ${domain}.`)
   return { name: domain, type: apex ? 'A' : 'CNAME', content }
 }
 
 const orNull = <T>(p: Promise<T>): Promise<T | null> =>
   p.catch((err) => {
-    if (isDomainkitError(err) && (err.details as { status?: number } | undefined)?.status === 404) return null
+    if (isNamewireError(err) && (err.details as { status?: number } | undefined)?.status === 404) return null
     throw err
   })
 

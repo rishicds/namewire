@@ -1,4 +1,4 @@
-import { DomainkitError } from '@domainkit/core'
+import { NamewireError } from '@namewire/core'
 import { defineCommand } from 'citty'
 import { confirmAndApply } from '../flow.ts'
 import { createRuntime } from '../runtime.ts'
@@ -27,10 +27,10 @@ export default defineCommand({
       const rt = await createRuntime()
       const domain = args.domain ?? (await readProjectConfig(rt.cwd)).domain
       if (!domain)
-        throw new DomainkitError('VALIDATION', 'Which domain?', {
-          fix: 'Pass it: `domainkit undo app.example.com`.',
+        throw new NamewireError('VALIDATION', 'Which domain?', {
+          fix: 'Pass it: `namewire undo app.example.com`.',
         })
-      if (!io.json) p.intro(pc.bgYellow(pc.black(' domainkit undo ')))
+      if (!io.json) p.intro(pc.bgYellow(pc.black(' namewire undo ')))
       const result = await confirmAndApply(rt, io, await rt.kit.planRestore(domain, args.snapshot), {
         dryRun: args['dry-run'],
         verify: false,

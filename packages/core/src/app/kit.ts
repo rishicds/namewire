@@ -1,4 +1,4 @@
-import { DomainkitError, toDomainkitError } from '../domain/errors.ts'
+import { NamewireError, toNamewireError } from '../domain/errors.ts'
 import {
   type Change,
   diffRecords,
@@ -77,7 +77,7 @@ export interface DomainStatus {
   zone: string
   provider: string
   target?: { id: string; project: string }
-  /** Managed records that are missing or were edited by hand since domainkit wrote them. */
+  /** Managed records that are missing or were edited by hand since namewire wrote them. */
   drift: { expected: LiveRecord; found?: LiveRecord }[]
   dns?: boolean
   https?: boolean
@@ -107,12 +107,12 @@ export function createKit(deps: KitDeps) {
 
   const providerById = (id: string) => {
     const p = deps.providers.find((x) => x.id === id)
-    if (!p) throw new DomainkitError('NOT_CONFIGURED', `No ${id} account is connected.`)
+    if (!p) throw new NamewireError('NOT_CONFIGURED', `No ${id} account is connected.`)
     return p
   }
   const targetById = (id: string) => {
     const t = deps.targets?.[id]
-    if (!t) throw new DomainkitError('NOT_CONFIGURED', `No ${id} account is connected.`)
+    if (!t) throw new NamewireError('NOT_CONFIGURED', `No ${id} account is connected.`)
     return t
   }
 
@@ -134,8 +134,8 @@ export function createKit(deps: KitDeps) {
         errors.push(e)
       }
     }
-    if (errors.length === candidates.length && errors[0]) throw toDomainkitError(errors[0])
-    throw new DomainkitError('ZONE_NOT_FOUND', `None of your connected accounts manage ${domain}.`)
+    if (errors.length === candidates.length && errors[0]) throw toNamewireError(errors[0])
+    throw new NamewireError('ZONE_NOT_FOUND', `None of your connected accounts manage ${domain}.`)
   }
 
   async function readLive(provider: Provider, zone: string) {
@@ -189,11 +189,11 @@ export function createKit(deps: KitDeps) {
       const t = targetById(req.target.id)
       const inspection = await t.inspect(req.target.project, domain, zone)
       if (inspection.ownedBy && inspection.ownedBy !== req.target.project) {
-        throw new DomainkitError(
+        throw new NamewireError(
           'CONFLICT',
           `${domain} is attached to another ${t.name} project: ${inspection.ownedBy}.`,
           {
-            fix: `Remove it from ${inspection.ownedBy} first, or connect that project instead. domainkit never takes a domain from another project.`,
+            fix: `Remove it from ${inspection.ownedBy} first, or connect that project instead. namewire never takes a domain from another project.`,
           },
         )
       }
@@ -202,7 +202,7 @@ export function createKit(deps: KitDeps) {
       issuers = t.certificateIssuers
     }
     if (desired.length === 0) {
-      throw new DomainkitError('VALIDATION', `Nothing to point ${domain} at.`, {
+      throw new NamewireError('VALIDATION', `Nothing to point ${domain} at.`, {
         fix: 'Pass a target (`--target`) or records.',
       })
     }
@@ -223,7 +223,7 @@ export function createKit(deps: KitDeps) {
       managed: lock?.records ?? [],
     })
     for (const r of takeovers) {
-      warnings.push(`Replaces ${r.type} ${r.name} → ${r.content}, which was set up outside domainkit.`)
+      warnings.push(`Replaces ${r.type} ${r.name} → ${r.content}, which was set up outside namewire.`)
     }
     return savePlan({
       kind: 'connect',
@@ -242,7 +242,7 @@ export function createKit(deps: KitDeps) {
   async function planDisconnect(domain: string): Promise<Plan> {
     const lock = await store.getLock(domain)
     if (!lock)
-      throw new DomainkitError('ZONE_NOT_FOUND', `domainkit doesn't manage ${domain}.`, {
+      throw new NamewireError('ZONE_NOT_FOUND', `namewire doesn't manage ${domain}.`, {
         fix: 'Nothing to disconnect.',
       })
     const provider = providerById(lock.provider)
@@ -264,7 +264,7 @@ export function createKit(deps: KitDeps) {
     const snapshots = await store.listSnapshots(zone)
     const snapshot = snapshotId ? snapshots.find((s) => s.id === snapshotId) : snapshots[0]
     if (!snapshot)
-      throw new DomainkitError('PLAN_NOT_FOUND', `No snapshot found for ${zone}.`, {
+      throw new NamewireError('PLAN_NOT_FOUND', `No snapshot found for ${zone}.`, {
         fix: 'Snapshots are taken before every apply.',
       })
     const live = await readLive(provider, zone)
@@ -284,12 +284,12 @@ export function createKit(deps: KitDeps) {
 
   async function apply(planId: string): Promise<ApplyOutcome> {
     const plan = await store.getPlan(planId)
-    if (!plan) throw new DomainkitError('PLAN_NOT_FOUND', `Plan ${planId} not found.`)
+    if (!plan) throw new NamewireError('PLAN_NOT_FOUND', `Plan ${planId} not found.`)
     const provider = providerById(plan.provider)
 
     const live = await readLive(provider, plan.zone)
     if ((await hashRecords(live, plan.scope)) !== plan.liveHash) {
-      throw new DomainkitError('STALE_PLAN', `DNS for ${plan.domain} changed after plan ${plan.id} was made.`)
+      throw new NamewireError('STALE_PLAN', `DNS for ${plan.domain} changed after plan ${plan.id} was made.`)
     }
 
     const snapshot: Snapshot = {
@@ -346,8 +346,8 @@ export function createKit(deps: KitDeps) {
   async function verify(domain: string, opts: VerifyOptions = {}): Promise<VerifyResult> {
     const lock = await store.getLock(domain)
     if (!lock)
-      throw new DomainkitError('ZONE_NOT_FOUND', `domainkit doesn't manage ${domain} yet.`, {
-        fix: 'Run `domainkit connect` first.',
+      throw new NamewireError('ZONE_NOT_FOUND', `namewire doesn't manage ${domain} yet.`, {
+        fix: 'Run `namewire connect` first.',
       })
     const deadline = now().getTime() + (opts.timeoutMs ?? 5 * 60_000)
     const target = lock.target ? deps.targets?.[lock.target.id] : undefined
@@ -421,7 +421,7 @@ export function createKit(deps: KitDeps) {
         try {
           return { provider: p.id, ok: true, domains: (await p.listDomains()).length }
         } catch (e) {
-          const err = toDomainkitError(e)
+          const err = toNamewireError(e)
           return { provider: p.id, ok: false, error: { code: err.code, message: err.message, fix: err.fix } }
         }
       }),

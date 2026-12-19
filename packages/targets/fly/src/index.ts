@@ -2,13 +2,13 @@ import {
   type Credentials,
   createHttpClient,
   type DnsRecord,
-  DomainkitError,
   defineTarget,
   extractMessage,
-  isDomainkitError,
+  isNamewireError,
+  NamewireError,
   type Target,
   type TargetStatus,
-} from '@domainkit/core'
+} from '@namewire/core'
 import { z } from 'zod'
 
 const Certificate = z.object({
@@ -31,7 +31,7 @@ export interface FlyOptions {
 }
 
 export function createFly(creds: Credentials, opts: FlyOptions = {}): Target {
-  if (!creds.token) throw new DomainkitError('NOT_CONFIGURED', 'No Fly.io token yet.')
+  if (!creds.token) throw new NamewireError('NOT_CONFIGURED', 'No Fly.io token yet.')
   const api = createHttpClient({
     service: 'Fly.io',
     baseUrl: 'https://api.machines.dev',
@@ -41,7 +41,7 @@ export function createFly(creds: Credentials, opts: FlyOptions = {}): Target {
     backoffMs: opts.backoffMs,
     mapError: (status, body) => {
       if (status === 404)
-        return new DomainkitError('PROVIDER_ERROR', `Fly.io said: ${extractMessage(body) ?? 'not found'}`, {
+        return new NamewireError('PROVIDER_ERROR', `Fly.io said: ${extractMessage(body) ?? 'not found'}`, {
           details: { status, body },
         })
     },
@@ -100,7 +100,7 @@ export function flyStatus(cert: Certificate): TargetStatus {
 }
 
 const nullOn404 = (err: unknown) => {
-  if (isDomainkitError(err) && (err.details as { status?: number } | undefined)?.status === 404) return null
+  if (isNamewireError(err) && (err.details as { status?: number } | undefined)?.status === 404) return null
   throw err
 }
 

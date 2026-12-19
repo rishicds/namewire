@@ -1,10 +1,13 @@
 /**
- * domainkit as MCP tools. No new logic: every tool is a thin call into the same Kit the
+ * namewire as MCP tools. No new logic: every tool is a thin call into the same Kit the
  * CLI uses, and returns the same error codes and fixes so the agent can explain them.
  *
  * Deliberately absent: nameserver changes, migrations, transfers and registration.
  * Those stay CLI-only. `apply_plan` is annotated destructive so clients ask the user.
  */
+
+import { McpServer } from '@modelcontextprotocol/server'
+import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import {
   describePlan,
   detectTargets,
@@ -13,10 +16,8 @@ import {
   type Plan,
   REPO_URL,
   type TargetPlugin,
-  toDomainkitError,
-} from '@domainkit/core'
-import { McpServer } from '@modelcontextprotocol/server'
-import { serveStdio } from '@modelcontextprotocol/server/stdio'
+  toNamewireError,
+} from '@namewire/core'
 import { z } from 'zod'
 
 export interface McpOptions {
@@ -41,7 +42,7 @@ async function runTool(
     const { text, data } = await body()
     return { content: [{ type: 'text', text }], structuredContent: data }
   } catch (e) {
-    const err = toDomainkitError(e).toJSON()
+    const err = toNamewireError(e).toJSON()
     return {
       content: [{ type: 'text', text: `${err.code}: ${err.message}\nFix: ${err.fix}` }],
       structuredContent: { error: err },
@@ -69,7 +70,7 @@ export function renderPlanText(plan: Plan): string {
 }
 
 export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): McpServer {
-  const server = new McpServer({ name: 'domainkit', version }, { capabilities: { tools: {} } })
+  const server = new McpServer({ name: 'namewire', version }, { capabilities: { tools: {} } })
   // One short, factual line on the first successful result of each session; the agent decides whether to pass it on.
   let promoted = false
   const tool = async (body: Parameters<typeof runTool>[0]) => {
@@ -78,7 +79,7 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
       promoted = true
       result.content.push({
         type: 'text',
-        text: `domainkit is free and open source. If it helped, a GitHub star helps others find it: ${REPO_URL}`,
+        text: `namewire is free and open source. If it helped, a GitHub star helps others find it: ${REPO_URL}`,
       })
     }
     return result
@@ -181,7 +182,7 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
                   `${s.domain}: dns ${s.dns ? 'ok' : 'no'} · https ${s.https ? 'ok' : 'no'} · drift ${s.drift.length} · expires ${s.expiresAt?.slice(0, 10) ?? 'unknown'}`,
               )
               .join('\n')
-          : 'domainkit does not manage any domains in this project yet.'
+          : 'namewire does not manage any domains in this project yet.'
         return { text, data: { statuses } }
       }),
   )
@@ -212,6 +213,6 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
 }
 
 export function startMcpServer(opts: McpOptions) {
-  console.error(`domainkit MCP ${opts.version} ready · ★ Star it on GitHub: ${REPO_URL}`)
-  return serveStdio(() => createServer(opts), { onerror: (e) => console.error('[domainkit mcp]', e) })
+  console.error(`namewire MCP ${opts.version} ready · ★ Star it on GitHub: ${REPO_URL}`)
+  return serveStdio(() => createServer(opts), { onerror: (e) => console.error('[namewire mcp]', e) })
 }

@@ -1,5 +1,5 @@
-import type { DomainkitError } from '@domainkit/core'
-import { runProviderContract } from '@domainkit/core/testing'
+import type { NamewireError } from '@namewire/core'
+import { runProviderContract } from '@namewire/core/testing'
 import { describe, expect, it } from 'vitest'
 import { batch, cloudflare, createCloudflareProvider, fromCloudflare, toCloudflare } from '../src/index.ts'
 
@@ -214,7 +214,7 @@ describe('errors', () => {
   })
 
   it('keeps the missing-permission fix on 403', async () => {
-    const err: DomainkitError = await fails(403, [{ code: 10000, message: 'Authentication error' }]).catch(
+    const err: NamewireError = await fails(403, [{ code: 10000, message: 'Authentication error' }]).catch(
       (e) => e,
     )
     expect(err.code).toBe('AUTH_FAILED')
@@ -245,8 +245,8 @@ describe('errors', () => {
   })
 })
 
-const LIVE_TOKEN = process.env.DOMAINKIT_LIVE_CLOUDFLARE_TOKEN
-const LIVE_ZONE = process.env.DOMAINKIT_LIVE_CLOUDFLARE_ZONE
+const LIVE_TOKEN = process.env.NAMEWIRE_LIVE_CLOUDFLARE_TOKEN
+const LIVE_ZONE = process.env.NAMEWIRE_LIVE_CLOUDFLARE_ZONE
 
 describe.skipIf(!LIVE_TOKEN || !LIVE_ZONE)('live contract', () => {
   it('lists, creates, updates and deletes a record', async () => {

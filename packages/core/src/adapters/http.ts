@@ -1,10 +1,10 @@
 import type { z } from 'zod'
-import { DomainkitError } from '../domain/errors.ts'
+import { NamewireError } from '../domain/errors.ts'
 
 /**
  * The one HTTP client every adapter uses: native fetch, retry with backoff on 429/5xx
  * (honouring Retry-After), zod-validated responses, and status codes mapped to
- * domainkit error codes. Adapters add provider-specific mapping via `mapError`.
+ * namewire error codes. Adapters add provider-specific mapping via `mapError`.
  */
 export interface HttpClientOptions {
   /** Provider or target id, used in error messages. */
@@ -12,7 +12,7 @@ export interface HttpClientOptions {
   baseUrl: string
   headers?: Record<string, string>
   /** Inspect a failed response; return an error to throw it instead of the default mapping. */
-  mapError?: (status: number, body: unknown) => DomainkitError | undefined
+  mapError?: (status: number, body: unknown) => NamewireError | undefined
   fetch?: typeof fetch
   retries?: number
   /** Base backoff in ms. Tests set 0. */
@@ -61,7 +61,7 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
           await sleep(backoff * 2 ** attempt)
           continue
         }
-        throw new DomainkitError('NETWORK', `Could not reach ${opts.service}.`, { cause })
+        throw new NamewireError('NETWORK', `Could not reach ${opts.service}.`, { cause })
       }
 
       const text = await res.text()
@@ -70,9 +70,9 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
       if (res.ok) {
         const result = schema.safeParse(parsed)
         if (!result.success) {
-          throw new DomainkitError(
+          throw new NamewireError(
             'PROVIDER_ERROR',
-            `${opts.service} returned a response domainkit doesn't understand.`,
+            `${opts.service} returned a response namewire doesn't understand.`,
             {
               details: result.error.issues.slice(0, 3),
             },
@@ -93,18 +93,18 @@ export function createHttpClient(opts: HttpClientOptions): HttpClient {
   }
 }
 
-function defaultError(service: string, status: number, body: unknown): DomainkitError {
+function defaultError(service: string, status: number, body: unknown): NamewireError {
   const said = extractMessage(body)
   const message = `${service} said: ${said ?? `HTTP ${status}`}`
-  if (status === 401) return new DomainkitError('AUTH_FAILED', message, { details: body })
+  if (status === 401) return new NamewireError('AUTH_FAILED', message, { details: body })
   if (status === 403)
-    return new DomainkitError('AUTH_FAILED', message, {
-      fix: `The ${service} key is valid but lacks a permission. Run \`domainkit login\` and tick every listed permission.`,
+    return new NamewireError('AUTH_FAILED', message, {
+      fix: `The ${service} key is valid but lacks a permission. Run \`namewire login\` and tick every listed permission.`,
       details: body,
     })
-  if (status === 429) return new DomainkitError('RATE_LIMITED', message, { details: body })
-  if (status === 409) return new DomainkitError('CONFLICT', message, { details: body })
-  return new DomainkitError('PROVIDER_ERROR', message, { details: body })
+  if (status === 429) return new NamewireError('RATE_LIMITED', message, { details: body })
+  if (status === 409) return new NamewireError('CONFLICT', message, { details: body })
+  return new NamewireError('PROVIDER_ERROR', message, { details: body })
 }
 
 /** Best effort: pull a human message out of the many error shapes providers use. */

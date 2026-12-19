@@ -1,4 +1,4 @@
-import { type DnsRecord, DomainkitError, defineTarget, type Target } from '@domainkit/core'
+import { type DnsRecord, defineTarget, NamewireError, type Target } from '@namewire/core'
 
 const V4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
 
@@ -21,7 +21,7 @@ export function serverRecord(ip: string, domain: string): DnsRecord {
   }
   const v6 = canonicalV6(value)
   if (!v6) {
-    throw new DomainkitError('VALIDATION', `${value || 'That'} is not an IP address.`, {
+    throw new NamewireError('VALIDATION', `${value || 'That'} is not an IP address.`, {
       fix: "Pass the server's public IPv4 or IPv6 address, for example `--ip 203.0.113.10`.",
     })
   }
@@ -42,7 +42,7 @@ function canonicalV6(value: string): string | undefined {
 }
 
 const privateIp = (ip: string) =>
-  new DomainkitError(
+  new NamewireError(
     'VALIDATION',
     `${ip} is a private or reserved address, so nobody on the internet can reach it.`,
     {
@@ -87,7 +87,7 @@ export const server = defineTarget({
   name: 'Server',
   credentials: [],
   setupHint:
-    'domainkit cannot tell whether an IP is static. Use a reserved/Elastic IP, or the domain breaks on reboot.',
+    'namewire cannot tell whether an IP is static. Use a reserved/Elastic IP, or the domain breaks on reboot.',
   async detect(dir) {
     const { access } = await import('node:fs/promises')
     const { join } = await import('node:path')

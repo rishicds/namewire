@@ -1,4 +1,4 @@
-import { DomainkitError } from '@domainkit/core'
+import { NamewireError } from '@namewire/core'
 import { defineCommand } from 'citty'
 import { readGlobalConfig, writeGlobalConfig } from '../settings.ts'
 import { createIo, emit, p, pc, reportError } from '../ui.ts'
@@ -23,7 +23,7 @@ export default defineCommand({
       }
       const base = args.domain.trim().toLowerCase().replace(/\.$/, '')
       if (!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(base))
-        throw new DomainkitError('VALIDATION', `"${args.domain}" is not a domain.`, {
+        throw new NamewireError('VALIDATION', `"${args.domain}" is not a domain.`, {
           fix: 'Use a bare domain like example.com.',
         })
       await writeGlobalConfig({ ...config, base })

@@ -1,9 +1,9 @@
-# @domainkit/mcp
+# @namewire/mcp
 
-domainkit's engine as MCP tools, for AI agents. Usually run through the CLI:
+namewire's engine as MCP tools, for AI agents. Usually run through the CLI:
 
 ```json
-{ "mcpServers": { "domainkit": { "command": "npx", "args": ["domainkit", "mcp"] } } }
+{ "mcpServers": { "namewire": { "command": "npx", "args": ["namewire", "mcp"] } } }
 ```
 
 | Tool                 |           Writes?            | What it does                                                          |

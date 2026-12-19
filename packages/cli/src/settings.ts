@@ -1,20 +1,20 @@
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { type Credentials, DomainkitError, type Plugin } from '@domainkit/core'
-import { domainkitHome } from '@domainkit/core/node'
+import { type Credentials, NamewireError, type Plugin } from '@namewire/core'
+import { namewireHome } from '@namewire/core/node'
 import { Entry } from '@napi-rs/keyring'
 
 /**
  * Everything the CLI remembers, in three places:
  *   OS keychain              credentials (never sent anywhere but the provider)
- *   ~/.domainkit/config.json machine defaults: the base domain
+ *   ~/.namewire/config.json machine defaults: the base domain
  *   ./domains.config.ts      this project's choices: domain, target, provider, extra plugins
  */
 
 // ── Credentials ──────────────────────────────────────────────────────────────
 
-const SERVICE = 'domainkit'
+const SERVICE = 'namewire'
 
 /** Env vars win (handy for scripts), then the keychain. `{}` for plugins that need no key. */
 export function readCredentials(plugin: Plugin): Credentials | undefined {
@@ -40,15 +40,15 @@ export async function saveCredentials(
     const lines = plugin.credentials
       .filter((f) => f.env && creds[f.key])
       .map((f) => `${f.env}=${creds[f.key]}`)
-    await appendFile(join(opts.cwd, '.env'), `\n# domainkit: ${plugin.name}\n${lines.join('\n')}\n`)
+    await appendFile(join(opts.cwd, '.env'), `\n# namewire: ${plugin.name}\n${lines.join('\n')}\n`)
     return '.env'
   }
   try {
     new Entry(SERVICE, plugin.id).setPassword(JSON.stringify(creds))
     return 'your OS keychain'
   } catch (cause) {
-    throw new DomainkitError('NOT_CONFIGURED', 'Could not save to the OS keychain.', {
-      fix: 'Run `domainkit login --env` to store the key in this folder’s .env file instead (keep it out of git).',
+    throw new NamewireError('NOT_CONFIGURED', 'Could not save to the OS keychain.', {
+      fix: 'Run `namewire login --env` to store the key in this folder’s .env file instead (keep it out of git).',
       cause,
     })
   }
@@ -76,7 +76,7 @@ export interface GlobalConfig {
   base?: string
 }
 
-const globalPath = () => join(domainkitHome(), 'config.json')
+const globalPath = () => join(namewireHome(), 'config.json')
 
 export async function readGlobalConfig(): Promise<GlobalConfig> {
   try {
@@ -97,7 +97,7 @@ export interface ProjectConfig {
   domain?: string
   provider?: string
   target?: { id: string; project: string }
-  /** npm packages that default-export a domainkit provider or target plugin. */
+  /** npm packages that default-export a namewire provider or target plugin. */
   plugins?: string[]
 }
 
@@ -111,7 +111,7 @@ export async function readProjectConfig(cwd: string): Promise<ProjectConfig> {
     return mod.default ?? {}
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND') return {}
-    throw new DomainkitError('VALIDATION', 'domains.config.ts could not be read.', {
+    throw new NamewireError('VALIDATION', 'domains.config.ts could not be read.', {
       cause: e,
       fix: 'Fix the syntax error in domains.config.ts, or delete it.',
     })
@@ -122,6 +122,6 @@ export async function writeProjectConfig(cwd: string, config: ProjectConfig) {
   const body = JSON.stringify(config, null, 2).replace(/"([a-zA-Z_]\w*)":/g, '$1:')
   await writeFile(
     projectPath(cwd),
-    `// Written by \`domainkit connect\` to remember your choices. Only read when a command runs.\nexport default ${body}\n`,
+    `// Written by \`namewire connect\` to remember your choices. Only read when a command runs.\nexport default ${body}\n`,
   )
 }

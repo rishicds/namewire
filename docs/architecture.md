@@ -1,6 +1,6 @@
 # Architecture
 
-domainkit is one engine with three ways in. This page explains the layers, the seams between them, and the path every command takes. Words in **bold** are defined in [CONTEXT.md](../CONTEXT.md).
+namewire is one engine with three ways in. This page explains the layers, the seams between them, and the path every command takes. Words in **bold** are defined in [CONTEXT.md](../CONTEXT.md).
 
 ## Three layers
 
@@ -8,10 +8,10 @@ domainkit is one engine with three ways in. This page explains the layers, the s
 flowchart TB
   subgraph presentation["1 · Surfaces (presentation)"]
     web["apps/web<br/>Next.js guided flow"]
-    cli["packages/cli<br/>npx domainkit"]
+    cli["packages/cli<br/>npx namewire"]
     mcp["packages/mcp<br/>MCP tools"]
   end
-  subgraph core["2 · Engine (@domainkit/core)"]
+  subgraph core["2 · Engine (@namewire/core)"]
     app["app/ — use cases<br/>createKit: plan · apply · verify · status · doctor"]
     domain["domain/ — pure rules<br/>records · diff · validation · paste parser · errors"]
     ports["ports.ts — seams<br/>Provider · Target · Store · DnsLookup"]
@@ -38,8 +38,8 @@ The **composition root** (the one place that picks concrete adapters) is `packag
 ### Rules that keep the layers honest
 
 - `domain/` is pure: no I/O, no `node:` imports, no clock. Everything in it is unit-tested with plain values.
-- `@domainkit/core`'s main entry is browser-safe, so the web app renders plans with the same code as the CLI. Node adapters are exported from `@domainkit/core/node`.
-- Adapters only talk HTTP through `createHttpClient` (retry/backoff, zod-validated responses, errors mapped to domainkit codes).
+- `@namewire/core`'s main entry is browser-safe, so the web app renders plans with the same code as the CLI. Node adapters are exported from `@namewire/core/node`.
+- Adapters only talk HTTP through `createHttpClient` (retry/backoff, zod-validated responses, errors mapped to namewire codes).
 - Surfaces never build `Change` objects themselves. They call `kit.plan`, show the plan, and call `kit.apply(planId)`.
 
 ## The deep module: `Kit`
@@ -63,10 +63,10 @@ Each port has at least two adapters, so each is a real seam (one adapter would b
 | --- | --- | --- |
 | `Provider` | Cloudflare, Porkbun, Spaceship | `memoryProvider` |
 | `Target` | Vercel, Netlify, Fly, Server | `fakeTarget` |
-| `Store` | `fileStore` (lockfile + `~/.domainkit`) | `memoryStore` |
+| `Store` | `fileStore` (lockfile + `~/.namewire`) | `memoryStore` |
 | `DnsLookup` | `nodeDns` (queries authoritative nameservers directly) | `fakeDns` |
 
-The test adapters ship in `@domainkit/core/testing` so plugin authors test against the same fakes.
+The test adapters ship in `@namewire/core/testing` so plugin authors test against the same fakes.
 
 ## One path for every command
 

@@ -7,8 +7,8 @@ coverage
 .env.*
 !.env.example
 .DS_Store
-# local domainkit state from dogfooding inside the repo
-/domainkit.lock
+# local namewire state from dogfooding inside the repo
+/namewire.lock
 /domains.config.ts
 .vercel
 

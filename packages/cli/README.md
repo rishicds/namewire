@@ -1,16 +1,16 @@
-# @domainkit/cli
+# @namewire/cli
 
 Connect any domain to any website from your terminal. Every change is shown first and needs a yes.
 
 ```bash
-npx domainkit login          # Cloudflare / Porkbun / Spaceship + Vercel / Netlify / Fly; keys stay in your OS keychain
-npx domainkit connect        # detect → pick domain → plan → yes → apply → live
+npx namewire login          # Cloudflare / Porkbun / Spaceship + Vercel / Netlify / Fly; keys stay in your OS keychain
+npx namewire connect        # detect → pick domain → plan → yes → apply → live
 ```
 
 Commands: `login`, `set-base`, `connect`, `status`, `move`, `disconnect`, `undo`, `doctor`, `mcp`. Script flags: `--domain`, `--target`, `--project`, `--ip`, `--records`, `--provider`, `--yes`, `--json`, `--dry-run`. Exit codes: `0` done, `1` error, `2` plan has changes (`--dry-run`) or drift found (`status`).
 
 Keys can also come from environment variables (`CLOUDFLARE_API_TOKEN`, `VERCEL_TOKEN`, …), which win over the keychain.
 
-Files it writes: `domainkit.lock` (records it manages) and `domains.config.ts` (your choices) in the project folder; plans and snapshots in `~/.domainkit` (override with `DOMAINKIT_HOME`).
+Files it writes: `namewire.lock` (records it manages) and `domains.config.ts` (your choices) in the project folder; plans and snapshots in `~/.namewire` (override with `NAMEWIRE_HOME`).
 
 Full docs: [the repository README](../../README.md).

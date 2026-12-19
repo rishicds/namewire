@@ -1,4 +1,4 @@
-import { DomainkitError } from './errors.ts'
+import { NamewireError } from './errors.ts'
 import { type DnsRecord, isApex, type LiveRecord, POINTING_TYPES } from './records.ts'
 
 export interface RuleContext {
@@ -27,7 +27,7 @@ export function validateRecords(
 
   for (const r of desired) {
     if (apexCname(r)) {
-      throw new DomainkitError(
+      throw new NamewireError(
         'VALIDATION',
         `${r.name} is the root of the domain and can't use a CNAME here.`,
         {
@@ -40,7 +40,7 @@ export function validateRecords(
   const cnames = desired.filter((r) => r.type === 'CNAME')
   for (const c of cnames) {
     if (cnames.filter((o) => o.name === c.name).length > 1) {
-      throw new DomainkitError('VALIDATION', `${c.name} can only have one CNAME.`)
+      throw new NamewireError('VALIDATION', `${c.name} can only have one CNAME.`)
     }
     // A CNAME can't share its name with anything. Pointing records get replaced by the
     // diff; anything else (MX, TXT someone added by hand) is a real conflict.
@@ -48,7 +48,7 @@ export function validateRecords(
       (o) => o.name === c.name && o.type !== 'CNAME' && !POINTING_TYPES.has(o.type),
     )
     if (blockers.length > 0 && !isApex(c.name, ctx.zone)) {
-      throw new DomainkitError(
+      throw new NamewireError(
         'CONFLICT',
         `${c.name} already has ${blockers.map((b) => b.type).join(', ')} records, so it can't also be a CNAME.`,
         {

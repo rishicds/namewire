@@ -2,12 +2,12 @@ import {
   type Credentials,
   createHttpClient,
   type DnsRecord,
-  DomainkitError,
   defineTarget,
   extractMessage,
-  isDomainkitError,
+  isNamewireError,
+  NamewireError,
   type Target,
-} from '@domainkit/core'
+} from '@namewire/core'
 import { z } from 'zod'
 
 const Site = z.object({
@@ -28,7 +28,7 @@ export interface NetlifyOptions {
 }
 
 export function createNetlify(creds: Credentials, opts: NetlifyOptions = {}): Target {
-  if (!creds.token) throw new DomainkitError('NOT_CONFIGURED', 'No Netlify token yet.')
+  if (!creds.token) throw new NamewireError('NOT_CONFIGURED', 'No Netlify token yet.')
   const api = createHttpClient({
     service: 'Netlify',
     baseUrl: 'https://api.netlify.com/api/v1',
@@ -37,14 +37,14 @@ export function createNetlify(creds: Credentials, opts: NetlifyOptions = {}): Ta
     backoffMs: opts.backoffMs,
     mapError: (status, body) => {
       const said = `Netlify said: ${extractMessage(body) ?? `HTTP ${status}`}`
-      if (status === 404) return new DomainkitError('PROVIDER_ERROR', said, { details: { status, body } })
+      if (status === 404) return new NamewireError('PROVIDER_ERROR', said, { details: { status, body } })
       if (status === 422 && /verif|txt|challenge/i.test(said))
-        return new DomainkitError('VALIDATION', said, {
+        return new NamewireError('VALIDATION', said, {
           fix: 'Netlify wants proof you own this domain. Add the domain once in the Netlify UI (Domain management) to see the netlify-challenge TXT record, then run connect again.',
           details: body,
         })
       if (status === 422 && /already|taken|in use/i.test(said))
-        return new DomainkitError('CONFLICT', said, {
+        return new NamewireError('CONFLICT', said, {
           fix: 'The domain is on another Netlify site. Remove it there first, or connect that site instead.',
           details: body,
         })
@@ -83,7 +83,7 @@ export function createNetlify(creds: Credentials, opts: NetlifyOptions = {}): Ta
       if (!domainsOf(await site(siteId)).includes(domain))
         return { state: 'error', message: `${domain} is not attached to this Netlify site.` }
       const cert = await api(`/sites/${encodeURIComponent(siteId)}/ssl`, Cert).catch((err) => {
-        if (isDomainkitError(err) && (err.details as { status?: number } | undefined)?.status === 404)
+        if (isNamewireError(err) && (err.details as { status?: number } | undefined)?.status === 404)
           return null
         throw err
       })

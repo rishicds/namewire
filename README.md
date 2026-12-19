@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1>domainkit</h1>
+<h1>namewire</h1>
 
 <h3>Point any domain at any site. One yes.</h3>
 
@@ -21,7 +21,7 @@ One engine behind a web app, a CLI and an MCP server.</p>
 </div>
 
 ```console
-$ npx domainkit connect
+$ npx namewire connect
 ◇  Found a Vercel project myproject (.vercel/project.json)
 ◇  Which domain should point at it?  myproject.rishipaul.com
 │
@@ -44,7 +44,7 @@ $ npx domainkit connect
 
 Connecting a domain means juggling three dashboards: the **registrar** (GoDaddy, Namecheap, Porkbun), the **DNS host** (often the same, sometimes Cloudflare) and the **deploy platform** (Vercel, Fly, a VPS). Each has its own record rules, verification steps and API. Existing tools cover one provider, or only live inside one platform's product.
 
-domainkit is for the person: any registrar, any host, sites that are already live, moves between hosts, a free CLI, and an AI-agent interface.
+namewire is for the person: any registrar, any host, sites that are already live, moves between hosts, a free CLI, and an AI-agent interface.
 
 - **One flow** across registrars, DNS hosts and deploy targets
 - **Plain language.** You see "Point shop.com at your Lovable site", never "add a CNAME" (unless you open details)
@@ -58,33 +58,33 @@ domainkit is for the person: any registrar, any host, sites that are already liv
 | | For | Start with |
 | --- | --- | --- |
 | 🌐 **Web app** | Anyone. Sign in, pick your site, pick or buy a domain, click Connect | `pnpm dev:web` (hosted version coming) |
-| ⌨️ **CLI** | Developers. Interactive prompts, or `--yes --json` for scripts | `npx domainkit connect` |
-| 🤖 **MCP server** | AI agents (Claude Code, Cursor…). Plans need your yes before they apply | `npx domainkit mcp` |
+| ⌨️ **CLI** | Developers. Interactive prompts, or `--yes --json` for scripts | `npx namewire connect` |
+| 🤖 **MCP server** | AI agents (Claude Code, Cursor…). Plans need your yes before they apply | `npx namewire mcp` |
 
 ## Quickstart
 
 > [!NOTE]
-> Pre-release. The npm name `domainkit` and the `@domainkit` scope belong to other publishers, so the published name is still to be decided. Until then, run it from a clone: `pnpm install && pnpm domainkit connect`.
+> Pre-release: not on npm yet. Until the first release, run it from a clone: `pnpm install && pnpm namewire connect`.
 
 **Once per machine**
 
 ```bash
-npx domainkit login              # connect Cloudflare/Porkbun/Spaceship and Vercel/Netlify/Fly (keys stay in your OS keychain)
-npx domainkit set-base rishipaul.com   # optional: new projects get <project>.rishipaul.com
+npx namewire login              # connect Cloudflare/Porkbun/Spaceship and Vercel/Netlify/Fly (keys stay in your OS keychain)
+npx namewire set-base rishipaul.com   # optional: new projects get <project>.rishipaul.com
 ```
 
 **In any deployed project**
 
 ```bash
-npx domainkit connect            # detect → pick domain → plan → yes → apply → live
+npx namewire connect            # detect → pick domain → plan → yes → apply → live
 ```
 
-**Already live on a domain you set up by hand?** Same command. The plan says `No changes. Adopting shop.com.` and only writes `domainkit.lock`.
+**Already live on a domain you set up by hand?** Same command. The plan says `No changes. Adopting shop.com.` and only writes `namewire.lock`.
 
 **Using a site builder without a domain API** (Lovable, Bolt, Framer)? Add the domain in the builder, copy the records it shows into a file, and:
 
 ```bash
-npx domainkit connect --domain priyasbakes.com --records records.txt
+npx namewire connect --domain priyasbakes.com --records records.txt
 ```
 
 ### Commands
@@ -96,7 +96,7 @@ npx domainkit connect --domain priyasbakes.com --records records.txt
 | `connect` | Detect, pick a domain, plan, apply, verify. Adopts domains already connected |
 | `status [domain]` | Connected? HTTPS valid? Anything drifted? When does it expire? |
 | `move --to <target>` | Move a domain to a new deploy target |
-| `disconnect [domain]` | Remove only the records domainkit created |
+| `disconnect [domain]` | Remove only the records namewire created |
 | `undo [domain]` | Restore the snapshot taken before the last apply |
 | `doctor` | Check every key, API opt-in and allow-list, with a fix for each problem |
 | `mcp` | Run the MCP server on stdio |
@@ -104,7 +104,7 @@ npx domainkit connect --domain priyasbakes.com --records records.txt
 **Flags for scripts:** `--domain`, `--target`, `--project`, `--ip`, `--provider`, `--yes`, `--json`, `--dry-run`.
 **Exit codes:** `0` done · `1` error · `2` the plan has changes (with `--dry-run`) or drift was found (`status`).
 
-After each interactive run the CLI prints one line asking for a GitHub star (on stderr, never with `--json` or in CI). `DOMAINKIT_NO_PROMO=1` turns it off.
+After each interactive run the CLI prints one line asking for a GitHub star (on stderr, never with `--json` or in CI). `NAMEWIRE_NO_PROMO=1` turns it off.
 
 ### MCP
 
@@ -113,7 +113,7 @@ Add to `.mcp.json` (Claude Code) or your client's config:
 ```json
 {
   "mcpServers": {
-    "domainkit": { "command": "npx", "args": ["domainkit", "mcp"] }
+    "namewire": { "command": "npx", "args": ["namewire", "mcp"] }
   }
 }
 ```
@@ -142,15 +142,15 @@ flowchart LR
 
 ### Safety rules
 
-| Situation | What domainkit does |
+| Situation | What namewire does |
 | --- | --- |
 | Domain already correct | Adopts it with zero DNS changes |
-| Records you added by hand (MX, TXT, other subdomains) | Never touched. Only records in `domainkit.lock` are managed |
-| Replacing a record domainkit didn't create at the name you're connecting | Allowed, and called out in the plan |
+| Records you added by hand (MX, TXT, other subdomains) | Never touched. Only records in `namewire.lock` are managed |
+| Replacing a record namewire didn't create at the name you're connecting | Allowed, and called out in the plan |
 | DNS changed between plan and apply | Refuses (`STALE_PLAN`) and asks you to re-plan |
 | Domain attached to another project | Stops and asks. Never takes it over |
 | CAA record blocks the certificate | Stops before apply and shows the record to add |
-| Anything went wrong | `domainkit undo` restores the pre-apply snapshot through the same plan-and-confirm flow |
+| Anything went wrong | `namewire undo` restores the pre-apply snapshot through the same plan-and-confirm flow |
 | Keys | OS keychain (CLI) · narrowest scopes each provider offers · never sent to our servers |
 
 ## Coverage
@@ -180,10 +180,10 @@ flowchart LR
 
 ```text
 packages/
-  core/                 @domainkit/core: record model, plan engine, lockfile, verify (browser-safe main entry)
+  core/                 @namewire/core: record model, plan engine, lockfile, verify (browser-safe main entry)
   providers/<id>/       one package per DNS provider
   targets/<id>/         one package per deploy target
-  cli/                  the `domainkit` binary (composition root: src/runtime.ts)
+  cli/                  the `namewire` binary (composition root: src/runtime.ts)
   mcp/                  MCP tools over the same core
 apps/
   web/                  Next.js site, design system, theme system and the guided connect flow
@@ -202,7 +202,7 @@ pnpm install
 pnpm test          # unit tests, no network
 pnpm typecheck
 pnpm dev:web       # the website on http://localhost:3000
-pnpm domainkit --help   # run the CLI from source
+pnpm namewire --help   # run the CLI from source
 ```
 
 ## Roadmap

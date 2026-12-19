@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createKit, type DomainkitError } from '../src/index.ts'
+import { createKit, type NamewireError } from '../src/index.ts'
 import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '../src/testing.ts'
 
 const vercelLike = (opts: Partial<Parameters<typeof fakeTarget>[0]> = {}) =>
@@ -106,7 +106,7 @@ describe('connect: plan → apply → verify', () => {
     })
     const err = (await kit
       .plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
-      .catch((e) => e)) as DomainkitError
+      .catch((e) => e)) as NamewireError
     expect(err.code).toBe('CAA_BLOCKED')
     expect(err.fix).toContain('CAA 0 issue "letsencrypt.org"')
   })

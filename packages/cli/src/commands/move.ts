@@ -1,4 +1,4 @@
-import { DomainkitError } from '@domainkit/core'
+import { NamewireError } from '@namewire/core'
 import { defineCommand } from 'citty'
 import { confirmAndApply } from '../flow.ts'
 import { createRuntime } from '../runtime.ts'
@@ -22,10 +22,10 @@ export default defineCommand({
       const config = await readProjectConfig(rt.cwd)
       const domain = args.domain ?? config.domain
       if (!domain)
-        throw new DomainkitError('VALIDATION', 'Which domain?', {
+        throw new NamewireError('VALIDATION', 'Which domain?', {
           fix: 'Pass --domain, or run it in the project that connected it.',
         })
-      if (!io.json) p.intro(pc.bgMagenta(pc.white(' domainkit move ')))
+      if (!io.json) p.intro(pc.bgMagenta(pc.white(' namewire move ')))
       // Same engine as connect: records already in the lockfile become updates, so the
       // new target is attached before DNS switches and the old records go in one plan.
       // ponytail: no TTL-lowering pre-step yet; add a two-phase move when long TTLs bite.

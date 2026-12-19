@@ -2,17 +2,17 @@ import {
   createHttpClient,
   type DnsRecord,
   type Domain,
-  DomainkitError,
   defineProvider,
   extractMessage,
   isRecordType,
   type LiveRecord,
+  NamewireError,
   normalizeRecord,
   type Provider,
   type RecordType,
   recordKey,
   relativeName,
-} from '@domainkit/core'
+} from '@namewire/core'
 import { z } from 'zod'
 
 // Spaceship accepts TTLs from 60 to 3600 seconds only.
@@ -206,14 +206,14 @@ export function toSpaceship(r: DnsRecord, zone: string): Record<string, unknown>
     case 'CAA': {
       const m = /^(\d+)\s+(\S+)\s+"?(.*?)"?$/.exec(r.content.trim())
       if (!m)
-        throw new DomainkitError('VALIDATION', `CAA content must be 'flags tag "value"', got "${r.content}".`)
+        throw new NamewireError('VALIDATION', `CAA content must be 'flags tag "value"', got "${r.content}".`)
       return { ...base, flag: Number(m[1]), tag: m[2], value: m[3] }
     }
     case 'SRV': {
       const [service, protocol, ...host] = name.split('.')
       const [weight, port, target] = r.content.trim().split(/\s+/)
       if (!service?.startsWith('_') || !protocol?.startsWith('_') || !target)
-        throw new DomainkitError(
+        throw new NamewireError(
           'VALIDATION',
           `SRV needs a _service._proto name and "weight port target" content: ${r.name}.`,
         )
@@ -231,18 +231,18 @@ export function toSpaceship(r: DnsRecord, zone: string): Record<string, unknown>
   }
 }
 
-function mapError(status: number, body: unknown): DomainkitError | undefined {
+function mapError(status: number, body: unknown): NamewireError | undefined {
   const message = `Spaceship said: ${extractMessage(body) ?? `HTTP ${status}`}`
   if (status === 403)
-    return new DomainkitError('AUTH_FAILED', message, {
+    return new NamewireError('AUTH_FAILED', message, {
       fix: 'The Spaceship key lacks a scope. In API Manager, give it dnsrecords:read, dnsrecords:write and domains:read.',
       details: body,
     })
-  if (status === 404) return new DomainkitError('ZONE_NOT_FOUND', message, { details: body })
+  if (status === 404) return new NamewireError('ZONE_NOT_FOUND', message, { details: body })
   if (status === 422) {
     const fields = (body as { data?: { field: string; details: string }[] } | undefined)?.data ?? []
     const why = fields.map((f) => `${f.field}: ${f.details}`).join('; ')
-    return new DomainkitError('VALIDATION', why ? `${message} (${why})` : message, { details: body })
+    return new NamewireError('VALIDATION', why ? `${message} (${why})` : message, { details: body })
   }
   return undefined
 }
@@ -259,7 +259,7 @@ export const spaceship = defineProvider({
   ],
   create: (creds) => {
     if (!creds.apiKey || !creds.apiSecret)
-      throw new DomainkitError('NOT_CONFIGURED', 'Spaceship needs an API key and secret.')
+      throw new NamewireError('NOT_CONFIGURED', 'Spaceship needs an API key and secret.')
     return createSpaceshipProvider({ apiKey: creds.apiKey, apiSecret: creds.apiSecret })
   },
 })

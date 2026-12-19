@@ -5,9 +5,9 @@ import type { Plan } from '../domain/plan.ts'
 import type { LockEntry, Snapshot, Store } from '../ports.ts'
 
 export interface FileStoreOptions {
-  /** `domainkit.lock` in the project folder. Committed or not, the user's choice. */
+  /** `namewire.lock` in the project folder. Committed or not, the user's choice. */
   lockPath?: string
-  /** Machine-wide state: saved plans and snapshots. Defaults to `$DOMAINKIT_HOME` or `~/.domainkit`. */
+  /** Machine-wide state: saved plans and snapshots. Defaults to `$NAMEWIRE_HOME` or `~/.namewire`. */
   home?: string
 }
 
@@ -16,17 +16,17 @@ interface LockFile {
   domains: Record<string, LockEntry>
 }
 
-export const domainkitHome = () => process.env.DOMAINKIT_HOME ?? join(homedir(), '.domainkit')
+export const namewireHome = () => process.env.NAMEWIRE_HOME ?? join(homedir(), '.namewire')
 
 /**
  * Store adapter for the CLI and MCP server:
- *   ./domainkit.lock                         records domainkit manages (like Terraform state)
- *   ~/.domainkit/plans/<id>.json             plans waiting for a yes (MCP applies by ID)
- *   ~/.domainkit/snapshots/<zone>/<id>.json  the whole zone, before every apply
+ *   ./namewire.lock                         records namewire manages (like Terraform state)
+ *   ~/.namewire/plans/<id>.json             plans waiting for a yes (MCP applies by ID)
+ *   ~/.namewire/snapshots/<zone>/<id>.json  the whole zone, before every apply
  */
 export function fileStore(opts: FileStoreOptions = {}): Store {
-  const lockPath = opts.lockPath ?? join(process.cwd(), 'domainkit.lock')
-  const home = opts.home ?? domainkitHome()
+  const lockPath = opts.lockPath ?? join(process.cwd(), 'namewire.lock')
+  const home = opts.home ?? namewireHome()
 
   const readLock = async (): Promise<LockFile> =>
     (await readJson<LockFile>(lockPath)) ?? { version: 1, domains: {} }

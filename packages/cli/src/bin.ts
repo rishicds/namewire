@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-import { REPO_URL } from '@domainkit/core'
+import { REPO_URL } from '@namewire/core'
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
 import { VERSION } from './version.ts'
 
 const main = defineCommand({
   meta: {
-    name: 'domainkit',
+    name: 'namewire',
     version: VERSION,
     description: 'Connect any domain to any website. Every change is shown first and needs a yes.',
   },
@@ -24,11 +24,11 @@ const main = defineCommand({
 })
 
 // A one-line ask after every human run. stderr, so pipes stay clean; never in --json,
-// in the MCP server (stdout is the protocol) or CI. DOMAINKIT_NO_PROMO=1 turns it off.
+// in the MCP server (stdout is the protocol) or CI. NAMEWIRE_NO_PROMO=1 turns it off.
 const args = process.argv.slice(2)
-if (!args.includes('--json') && args[0] !== 'mcp' && !process.env.CI && !process.env.DOMAINKIT_NO_PROMO) {
+if (!args.includes('--json') && args[0] !== 'mcp' && !process.env.CI && !process.env.NAMEWIRE_NO_PROMO) {
   process.once('exit', () =>
-    process.stderr.write(`\n  ${pc.yellow('★')} Like domainkit? Star it on GitHub: ${pc.cyan(REPO_URL)}\n\n`),
+    process.stderr.write(`\n  ${pc.yellow('★')} Like namewire? Star it on GitHub: ${pc.cyan(REPO_URL)}\n\n`),
   )
 }
 

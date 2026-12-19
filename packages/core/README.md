@@ -1,12 +1,12 @@
-# @domainkit/core
+# @namewire/core
 
-The engine behind every domainkit surface (web app, CLI, MCP server): the record model, the ownership-aware plan engine, validation, the lockfile, snapshots and authoritative verification. See the [architecture guide](../../docs/architecture.md).
+The engine behind every namewire surface (web app, CLI, MCP server): the record model, the ownership-aware plan engine, validation, the lockfile, snapshots and authoritative verification. See the [architecture guide](../../docs/architecture.md).
 
 ```ts
-import { createKit } from '@domainkit/core'
-import { fileStore, nodeDns } from '@domainkit/core/node'
-import cloudflare from '@domainkit/provider-cloudflare'
-import vercel from '@domainkit/target-vercel'
+import { createKit } from '@namewire/core'
+import { fileStore, nodeDns } from '@namewire/core/node'
+import cloudflare from '@namewire/provider-cloudflare'
+import vercel from '@namewire/target-vercel'
 
 const kit = createKit({
   providers: [cloudflare.create({ token: process.env.CLOUDFLARE_API_TOKEN! })],
@@ -21,10 +21,10 @@ const { followUp } = await kit.apply(plan.id) // refuses a stale plan; snapshots
 await kit.verify(plan.domain, { onStep: (step, state) => console.log(step, state) })
 ```
 
-| Entry                     | What                                                                               | Runs in           |
-| ------------------------- | ---------------------------------------------------------------------------------- | ----------------- |
-| `@domainkit/core`         | Kit, records, plans, rules, paste parser, errors, ports, HTTP client, memory store | Node and browsers |
-| `@domainkit/core/node`    | `fileStore` (lockfile + `~/.domainkit`), `nodeDns`                                 | Node              |
-| `@domainkit/core/testing` | `memoryProvider`, `fakeTarget`, `fakeDns`, `memoryStore`, `runProviderContract`    | Tests             |
+| Entry                    | What                                                                               | Runs in           |
+| ------------------------ | ---------------------------------------------------------------------------------- | ----------------- |
+| `@namewire/core`         | Kit, records, plans, rules, paste parser, errors, ports, HTTP client, memory store | Node and browsers |
+| `@namewire/core/node`    | `fileStore` (lockfile + `~/.namewire`), `nodeDns`                                  | Node              |
+| `@namewire/core/testing` | `memoryProvider`, `fakeTarget`, `fakeDns`, `memoryStore`, `runProviderContract`    | Tests             |
 
 Writing a provider or target? Start with [docs/writing-a-plugin.md](../../docs/writing-a-plugin.md).

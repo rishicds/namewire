@@ -1,6 +1,6 @@
-import { createKit } from '@domainkit/core'
-import { fakeTarget, memoryProvider, memoryStore } from '@domainkit/core/testing'
 import { Client, InMemoryTransport } from '@modelcontextprotocol/client'
+import { createKit } from '@namewire/core'
+import { fakeTarget, memoryProvider, memoryStore } from '@namewire/core/testing'
 import { describe, expect, it } from 'vitest'
 import { createServer } from '../src/index.ts'
 
@@ -67,11 +67,11 @@ describe('mcp server', () => {
         .join('')
     const first = await client.callTool({ name: 'status', arguments: {} })
     const second = await client.callTool({ name: 'status', arguments: {} })
-    expect(footer(first)).toContain('github.com/rishicds/domainkit')
+    expect(footer(first)).toContain('github.com/rishicds/namewire')
     expect(footer(second)).toBe('')
   })
 
-  it('returns domainkit error codes with a fix instead of protocol errors', async () => {
+  it('returns namewire error codes with a fix instead of protocol errors', async () => {
     const { client } = await connect()
     const r = await client.callTool({
       name: 'plan_connect',

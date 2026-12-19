@@ -10,15 +10,15 @@ import {
   type ProviderPlugin,
   type Target,
   type TargetPlugin,
-} from '@domainkit/core'
-import { fileStore, nodeDns } from '@domainkit/core/node'
-import cloudflare from '@domainkit/provider-cloudflare'
-import porkbun from '@domainkit/provider-porkbun'
-import spaceship from '@domainkit/provider-spaceship'
-import fly from '@domainkit/target-fly'
-import netlify from '@domainkit/target-netlify'
-import server from '@domainkit/target-server'
-import vercel from '@domainkit/target-vercel'
+} from '@namewire/core'
+import { fileStore, nodeDns } from '@namewire/core/node'
+import cloudflare from '@namewire/provider-cloudflare'
+import porkbun from '@namewire/provider-porkbun'
+import spaceship from '@namewire/provider-spaceship'
+import fly from '@namewire/target-fly'
+import netlify from '@namewire/target-netlify'
+import server from '@namewire/target-server'
+import vercel from '@namewire/target-vercel'
 import { readCredentials, readProjectConfig } from './settings.ts'
 
 export const BUILTIN_PLUGINS: readonly Plugin[] = [
@@ -56,7 +56,7 @@ export async function createRuntime(cwd = process.cwd()) {
   const kit = createKit({
     providers,
     targets,
-    store: fileStore({ lockPath: join(cwd, 'domainkit.lock') }),
+    store: fileStore({ lockPath: join(cwd, 'namewire.lock') }),
     dns: nodeDns(),
   })
   return {

@@ -1,11 +1,11 @@
 import { spawn } from 'node:child_process'
 import {
   type ApplyOutcome,
-  DomainkitError,
+  NamewireError,
   type Plan,
   type VerifyResult,
   type VerifyStep,
-} from '@domainkit/core'
+} from '@namewire/core'
 import type { Runtime } from './runtime.ts'
 import { answer, type Io, p, pc, renderPlan, task } from './ui.ts'
 
@@ -46,7 +46,7 @@ export async function confirmAndApply(
     // Adopting changes nothing in DNS, so it needs no yes: it only writes the lockfile.
     if (!noop(plan) && !io.yes) {
       if (!io.interactive) {
-        throw new DomainkitError('VALIDATION', 'This plan changes DNS and needs a yes.', {
+        throw new NamewireError('VALIDATION', 'This plan changes DNS and needs a yes.', {
           fix: 'Review the plan, then re-run with --yes to apply it.',
         })
       }
@@ -59,7 +59,7 @@ export async function confirmAndApply(
     outcome = await rt.kit.apply(plan.id)
     s.stop(
       noop(plan)
-        ? `Adopted ${plan.domain}. Recorded in domainkit.lock.`
+        ? `Adopted ${plan.domain}. Recorded in namewire.lock.`
         : `Applied. Snapshot ${pc.dim(outcome.snapshotId)} saved for undo.`,
     )
     if (!outcome.followUp) break
@@ -85,8 +85,8 @@ export async function verifyLive(rt: Runtime, io: Io, domain: string): Promise<V
   else
     s.error(
       result.dns
-        ? `Still securing ${domain}. ${result.target?.message ?? 'Certificates can take a few minutes.'} Run \`domainkit status\` to check again.`
-        : `DNS for ${domain} hasn't answered yet. Run \`domainkit status\` in a few minutes.`,
+        ? `Still securing ${domain}. ${result.target?.message ?? 'Certificates can take a few minutes.'} Run \`namewire status\` to check again.`
+        : `DNS for ${domain} hasn't answered yet. Run \`namewire status\` in a few minutes.`,
     )
   return result
 }

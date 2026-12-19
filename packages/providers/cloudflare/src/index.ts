@@ -2,15 +2,15 @@ import {
   type Change,
   createHttpClient,
   type DnsRecord,
-  DomainkitError,
   defineProvider,
   isRecordType,
   type LiveRecord,
+  NamewireError,
   normalizeRecord,
   type Provider,
   type Quote,
   type RecordType,
-} from '@domainkit/core'
+} from '@namewire/core'
 import { z } from 'zod'
 
 const PROXIABLE: ReadonlySet<RecordType> = new Set(['A', 'AAAA', 'CNAME'])
@@ -105,7 +105,7 @@ export function createCloudflareProvider({ token, fetch, backoffMs }: Cloudflare
     const cached = zones.get(name)
     if (cached) return cached
     const [found] = await all('zones', Zone, { name, per_page: 50 })
-    if (!found) throw new DomainkitError('ZONE_NOT_FOUND', `Cloudflare has no zone ${name} for this token.`)
+    if (!found) throw new NamewireError('ZONE_NOT_FOUND', `Cloudflare has no zone ${name} for this token.`)
     zones.set(name, found)
     return found
   }
@@ -142,7 +142,7 @@ export function createCloudflareProvider({ token, fetch, backoffMs }: Cloudflare
       // The Registrar API is account-scoped; any zone tells us the account.
       const account = zones.values().next().value?.account.id ?? (await listZones())[0]?.account.id
       if (!account)
-        throw new DomainkitError(
+        throw new NamewireError(
           'ZONE_NOT_FOUND',
           'This Cloudflare token sees no zones, so its account is unknown.',
         )
@@ -222,10 +222,7 @@ export function toCloudflare(r: DnsRecord): Record<string, unknown> {
     case 'SRV': {
       const [weight, port, target] = r.content.trim().split(/\s+/)
       if (!target)
-        throw new DomainkitError(
-          'VALIDATION',
-          `SRV content must be "weight port target", got "${r.content}".`,
-        )
+        throw new NamewireError('VALIDATION', `SRV content must be "weight port target", got "${r.content}".`)
       return {
         ...base,
         data: { priority: r.priority ?? 0, weight: Number(weight), port: Number(port), target },
@@ -234,7 +231,7 @@ export function toCloudflare(r: DnsRecord): Record<string, unknown> {
     case 'CAA': {
       const m = /^(\d+)\s+(\S+)\s+"?(.*?)"?$/.exec(r.content.trim())
       if (!m)
-        throw new DomainkitError('VALIDATION', `CAA content must be 'flags tag "value"', got "${r.content}".`)
+        throw new NamewireError('VALIDATION', `CAA content must be 'flags tag "value"', got "${r.content}".`)
       return { ...base, data: { flags: Number(m[1]), tag: m[2], value: m[3] } }
     }
     default:
@@ -249,21 +246,21 @@ const quoteTxt = (value: string) =>
     .join(' ')
 
 const idOf = (r: LiveRecord) => {
-  if (!r.id) throw new DomainkitError('STALE_PLAN', `${r.name} ${r.type} has no Cloudflare record ID.`)
+  if (!r.id) throw new NamewireError('STALE_PLAN', `${r.name} ${r.type} has no Cloudflare record ID.`)
   return r.id
 }
 
-function mapError(status: number, body: unknown): DomainkitError | undefined {
+function mapError(status: number, body: unknown): NamewireError | undefined {
   const errors = (body as { errors?: { code?: number; message?: string }[] } | undefined)?.errors ?? []
   const first = errors[0]
   // 403 keeps the default mapping, whose fix explains the missing permission.
   if (!first || status === 403) return undefined
   const message = `Cloudflare said: ${first.message ?? `HTTP ${status}`}`
   if (errors.some((e) => e.code !== undefined && AUTH_CODES.has(e.code)))
-    return new DomainkitError('AUTH_FAILED', message, { details: body })
+    return new NamewireError('AUTH_FAILED', message, { details: body })
   if (errors.some((e) => e.code !== undefined && CONFLICT_CODES.has(e.code)))
-    return new DomainkitError('CONFLICT', message, { details: body })
-  if (status === 400) return new DomainkitError('VALIDATION', message, { details: body })
+    return new NamewireError('CONFLICT', message, { details: body })
+  if (status === 400) return new NamewireError('VALIDATION', message, { details: body })
   return undefined
 }
 
@@ -274,9 +271,9 @@ export const cloudflare = defineProvider({
   docsUrl: 'https://developers.cloudflare.com/api/resources/dns/subresources/records/',
   scopes: ['Zone → Zone → Read', 'Zone → DNS → Edit'],
   credentials: [{ key: 'token', label: 'API token', secret: true, env: 'CLOUDFLARE_API_TOKEN' }],
-  setupHint: 'Create a custom token and limit "Zone Resources" to the domains domainkit should manage.',
+  setupHint: 'Create a custom token and limit "Zone Resources" to the domains namewire should manage.',
   create: (creds) => {
-    if (!creds.token) throw new DomainkitError('NOT_CONFIGURED', 'No Cloudflare API token.')
+    if (!creds.token) throw new NamewireError('NOT_CONFIGURED', 'No Cloudflare API token.')
     return createCloudflareProvider({ token: creds.token })
   },
 })

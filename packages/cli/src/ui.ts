@@ -1,5 +1,5 @@
 import * as p from '@clack/prompts'
-import { describePlan, formatChange, type Plan, toDomainkitError } from '@domainkit/core'
+import { describePlan, formatChange, type Plan, toNamewireError } from '@namewire/core'
 import pc from 'picocolors'
 
 /** How this run talks to the user: interactive prompts, or `--yes` / `--json` script mode. */
@@ -55,7 +55,7 @@ export function reportError(io: Io, e: unknown): never {
     if (!io.json) p.cancel('Cancelled. Nothing was changed.')
     process.exit(130)
   }
-  const err = toDomainkitError(e)
+  const err = toNamewireError(e)
   if (io.json) {
     process.stdout.write(`${JSON.stringify({ error: err.toJSON() }, null, 2)}\n`)
   } else {

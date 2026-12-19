@@ -206,7 +206,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../packages/core
       geist:
@@ -252,31 +252,31 @@ importers:
       '@clack/prompts':
         specifier: ^1.0.0
         version: 1.9.0
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../core
-      '@domainkit/mcp':
+      '@namewire/mcp':
         specifier: workspace:*
         version: link:../mcp
-      '@domainkit/provider-cloudflare':
+      '@namewire/provider-cloudflare':
         specifier: workspace:*
         version: link:../providers/cloudflare
-      '@domainkit/provider-porkbun':
+      '@namewire/provider-porkbun':
         specifier: workspace:*
         version: link:../providers/porkbun
-      '@domainkit/provider-spaceship':
+      '@namewire/provider-spaceship':
         specifier: workspace:*
         version: link:../providers/spaceship
-      '@domainkit/target-fly':
+      '@namewire/target-fly':
         specifier: workspace:*
         version: link:../targets/fly
-      '@domainkit/target-netlify':
+      '@namewire/target-netlify':
         specifier: workspace:*
         version: link:../targets/netlify
-      '@domainkit/target-server':
+      '@namewire/target-server':
         specifier: workspace:*
         version: link:../targets/server
-      '@domainkit/target-vercel':
+      '@namewire/target-vercel':
         specifier: workspace:*
         version: link:../targets/vercel
       '@napi-rs/keyring':
@@ -297,12 +297,12 @@ importers:
 
   packages/mcp:
     dependencies:
-      '@domainkit/core':
-        specifier: workspace:*
-        version: link:../core
       '@modelcontextprotocol/server':
         specifier: ^2.6.0
         version: 2.6.0
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../core
       zod:
         specifier: ^4.3.0
         version: 4.6.7
@@ -313,7 +313,7 @@ importers:
 
   packages/providers/cloudflare:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -322,7 +322,7 @@ importers:
 
   packages/providers/porkbun:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -331,7 +331,7 @@ importers:
 
   packages/providers/spaceship:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -340,7 +340,7 @@ importers:
 
   packages/targets/fly:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -349,7 +349,7 @@ importers:
 
   packages/targets/netlify:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -358,7 +358,7 @@ importers:
 
   packages/targets/server:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -367,7 +367,7 @@ importers:
 
   packages/targets/vercel:
     dependencies:
-      '@domainkit/core':
+      '@namewire/core':
         specifier: workspace:*
         version: link:../../core
       zod:

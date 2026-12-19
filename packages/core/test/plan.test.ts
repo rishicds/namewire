@@ -38,7 +38,7 @@ describe('diffRecords', () => {
     expect(changes).toEqual([{ action: 'create', record: cname('app.shop.com', 'x.vercel-dns.com') }])
   })
 
-  it('updates a pointing record and flags it as a takeover when domainkit did not create it', () => {
+  it('updates a pointing record and flags it as a takeover when namewire did not create it', () => {
     const old = cname('app.shop.com', 'old-host.netlify.app', '7')
     const { changes, takeovers } = diffRecords({
       desired: [cname('app.shop.com', 'new.vercel-dns.com')],

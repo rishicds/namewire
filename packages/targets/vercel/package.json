@@ -1,12 +1,12 @@
 {
-  "name": "@domainkit/target-vercel",
+  "name": "@namewire/target-vercel",
   "version": "0.1.0",
-  "description": "domainkit deploy target for Vercel: attaches domains and reads the records each project needs.",
+  "description": "namewire deploy target for Vercel: attaches domains and reads the records each project needs.",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
-      "@domainkit/source": "./src/index.ts",
+      "@namewire/source": "./src/index.ts",
       "types": "./dist/index.d.mts",
       "default": "./dist/index.mjs"
     }
@@ -20,12 +20,12 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@domainkit/core": "workspace:*",
+    "@namewire/core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/rishicds/domainkit",
+    "url": "https://github.com/rishicds/namewire",
     "directory": "packages/targets/vercel"
   }
 }

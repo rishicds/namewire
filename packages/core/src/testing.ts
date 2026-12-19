@@ -3,7 +3,7 @@
  * pass. Plugin authors: run `runProviderContract` against your adapter (with a real
  * throwaway zone, or a recorded-fetch fake) before opening a PR.
  */
-import { DomainkitError } from './domain/errors.ts'
+import { NamewireError } from './domain/errors.ts'
 import type { Change } from './domain/plan.ts'
 import { type DnsRecord, type LiveRecord, normalizeRecord, recordKey } from './domain/records.ts'
 import type {
@@ -41,7 +41,7 @@ export function memoryProvider(
   )
   const zoneRecords = (zone: string) => {
     const records = state.get(zone)
-    if (!records) throw new DomainkitError('ZONE_NOT_FOUND', `Zone ${zone} not found.`)
+    if (!records) throw new NamewireError('ZONE_NOT_FOUND', `Zone ${zone} not found.`)
     return records
   }
   const provider: Provider & { zones: typeof state; calls: Change[][] } = {
@@ -123,7 +123,7 @@ export function fakeDns(
  * through the core record model. Throws on the first failure. Leaves the zone as found.
  */
 export async function runProviderContract(provider: Provider, zone: string): Promise<void> {
-  const label = `_domainkit-contract-${Date.now().toString(36)}`
+  const label = `_namewire-contract-${Date.now().toString(36)}`
   const name = `${label}.${zone}`
   const assert = (ok: boolean, msg: string) => {
     if (!ok) throw new Error(`[${provider.id} contract] ${msg}`)
@@ -140,19 +140,19 @@ export async function runProviderContract(provider: Provider, zone: string): Pro
   const create: DnsRecord = {
     name,
     type: 'TXT',
-    content: 'domainkit-contract-1',
+    content: 'namewire-contract-1',
     ttl: Math.max(300, provider.capabilities.minTtl),
   }
   await provider.applyChanges(zone, [{ action: 'create', record: create }])
-  const created = await find('domainkit-contract-1')
+  const created = await find('namewire-contract-1')
   assert(!!created?.id, 'created record not listed with an id')
 
-  const to = { ...create, content: 'domainkit-contract-2' }
+  const to = { ...create, content: 'namewire-contract-2' }
   await provider.applyChanges(zone, [{ action: 'update', from: created as LiveRecord, to }])
-  const updated = await find('domainkit-contract-2')
+  const updated = await find('namewire-contract-2')
   assert(!!updated, 'updated record not listed')
-  assert(!(await find('domainkit-contract-1')), 'old content still present after update')
+  assert(!(await find('namewire-contract-1')), 'old content still present after update')
 
   await provider.applyChanges(zone, [{ action: 'delete', record: updated as LiveRecord }])
-  assert(!(await find('domainkit-contract-2')), 'record still present after delete')
+  assert(!(await find('namewire-contract-2')), 'record still present after delete')
 }

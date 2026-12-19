@@ -1,4 +1,4 @@
-import type { DomainStatus } from '@domainkit/core'
+import type { DomainStatus } from '@namewire/core'
 import { defineCommand } from 'citty'
 import { createRuntime } from '../runtime.ts'
 import { createIo, emit, p, pc, reportError, task } from '../ui.ts'
@@ -12,7 +12,7 @@ export default defineCommand({
     domain: {
       type: 'positional',
       required: false,
-      description: 'One domain (default: every domain in domainkit.lock)',
+      description: 'One domain (default: every domain in namewire.lock)',
     },
     json: { type: 'boolean', description: 'Machine-readable output' },
   },
@@ -25,7 +25,7 @@ export default defineCommand({
       s.stop(
         statuses.length
           ? `${statuses.length} domain${statuses.length === 1 ? '' : 's'}`
-          : 'domainkit does not manage any domains here yet. Run `domainkit connect`.',
+          : 'namewire does not manage any domains here yet. Run `namewire connect`.',
       )
       if (!io.json) for (const st of statuses) p.note(render(st), st.domain)
       if (statuses.some((st) => st.drift.length > 0)) process.exitCode = 2
@@ -54,6 +54,6 @@ function render(st: DomainStatus): string {
       : `${mark(days > 30)} Expires in ${days} days ${pc.dim(st.expiresAt?.slice(0, 10) ?? '')}`,
   ]
   if (st.drift.length)
-    lines.push('', pc.dim('Put it back with `domainkit connect` (it shows the plan first).'))
+    lines.push('', pc.dim('Put it back with `namewire connect` (it shows the plan first).'))
   return lines.join('\n')
 }

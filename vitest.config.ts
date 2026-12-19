@@ -1,10 +1,10 @@
 import { defineConfig } from 'vitest/config'
 
-// Workspace packages resolve to their TypeScript source via the `@domainkit/source`
+// Workspace packages resolve to their TypeScript source via the `@namewire/source`
 // export condition, so tests never need a build first.
 export default defineConfig({
-  resolve: { conditions: ['@domainkit/source'] },
-  ssr: { resolve: { conditions: ['@domainkit/source'] } },
+  resolve: { conditions: ['@namewire/source'] },
+  ssr: { resolve: { conditions: ['@namewire/source'] } },
   test: {
     include: ['packages/**/test/**/*.test.ts'],
   },

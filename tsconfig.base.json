@@ -4,7 +4,7 @@
     "lib": ["ES2023", "DOM"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "customConditions": ["@domainkit/source"],
+    "customConditions": ["@namewire/source"],
     "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,

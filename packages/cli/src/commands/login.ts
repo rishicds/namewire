@@ -1,4 +1,4 @@
-import { type Credentials, DomainkitError, type Plugin } from '@domainkit/core'
+import { type Credentials, NamewireError, type Plugin } from '@namewire/core'
 import { defineCommand } from 'citty'
 import { openUrl } from '../flow.ts'
 import { createRuntime, isProvider, type Runtime } from '../runtime.ts'
@@ -41,7 +41,7 @@ export default defineCommand({
 export function findPlugin(rt: Runtime, id: string): Plugin {
   const plugin = rt.pluginById(id.toLowerCase())
   if (!plugin) {
-    throw new DomainkitError('NOT_CONFIGURED', `domainkit doesn't know "${id}" yet.`, {
+    throw new NamewireError('NOT_CONFIGURED', `namewire doesn't know "${id}" yet.`, {
       fix: `Pick one of: ${rt.plugins.map((x) => x.id).join(', ')}. Missing yours? Adding one is a small plugin, see CONTRIBUTING.md.`,
     })
   }
@@ -50,8 +50,8 @@ export function findPlugin(rt: Runtime, id: string): Plugin {
 
 async function pickPlugin(rt: Runtime, io: Io): Promise<Plugin> {
   if (!io.interactive)
-    throw new DomainkitError('VALIDATION', 'Which service?', {
-      fix: 'Pass it as an argument: `domainkit login cloudflare`.',
+    throw new NamewireError('VALIDATION', 'Which service?', {
+      fix: 'Pass it as an argument: `namewire login cloudflare`.',
     })
   const option = (x: Plugin) => ({
     value: x.id,
@@ -84,8 +84,8 @@ export async function loginTo(
   if (plugin.credentials.length === 0) return 'nowhere (no key needed)'
   if (!io.interactive) {
     const vars = plugin.credentials.filter((f) => !f.optional && f.env).map((f) => f.env)
-    throw new DomainkitError('NOT_CONFIGURED', `No ${plugin.name} key found.`, {
-      fix: `Run \`domainkit login ${plugin.id}\` in a terminal, or set ${vars.join(' and ')}.`,
+    throw new NamewireError('NOT_CONFIGURED', `No ${plugin.name} key found.`, {
+      fix: `Run \`namewire login ${plugin.id}\` in a terminal, or set ${vars.join(' and ')}.`,
     })
   }
 

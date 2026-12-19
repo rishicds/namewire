@@ -1,15 +1,15 @@
 {
-  "name": "@domainkit/cli",
+  "name": "@namewire/cli",
   "version": "0.1.0",
-  "description": "Connect any domain to any website from your terminal. `npx domainkit connect`.",
+  "description": "Connect any domain to any website from your terminal. `npx namewire connect`.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "domainkit": "./dist/bin.mjs"
+    "namewire": "./dist/bin.mjs"
   },
   "exports": {
     ".": {
-      "@domainkit/source": "./src/runtime.ts",
+      "@namewire/source": "./src/runtime.ts",
       "types": "./dist/runtime.d.mts",
       "default": "./dist/runtime.mjs"
     }
@@ -23,15 +23,15 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.0.0",
-    "@domainkit/core": "workspace:*",
-    "@domainkit/mcp": "workspace:*",
-    "@domainkit/provider-cloudflare": "workspace:*",
-    "@domainkit/provider-porkbun": "workspace:*",
-    "@domainkit/provider-spaceship": "workspace:*",
-    "@domainkit/target-fly": "workspace:*",
-    "@domainkit/target-netlify": "workspace:*",
-    "@domainkit/target-server": "workspace:*",
-    "@domainkit/target-vercel": "workspace:*",
+    "@namewire/core": "workspace:*",
+    "@namewire/mcp": "workspace:*",
+    "@namewire/provider-cloudflare": "workspace:*",
+    "@namewire/provider-porkbun": "workspace:*",
+    "@namewire/provider-spaceship": "workspace:*",
+    "@namewire/target-fly": "workspace:*",
+    "@namewire/target-netlify": "workspace:*",
+    "@namewire/target-server": "workspace:*",
+    "@namewire/target-vercel": "workspace:*",
     "@napi-rs/keyring": "^2.1.0",
     "citty": "^0.2.0",
     "picocolors": "^1.1.0"
@@ -50,7 +50,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/rishicds/domainkit",
+    "url": "https://github.com/rishicds/namewire",
     "directory": "packages/cli"
   }
 }

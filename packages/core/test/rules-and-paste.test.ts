@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DomainkitError,
   fqdn,
+  NamewireError,
   normalizeRecord,
   parsePastedRecords,
   validateRecords,
@@ -35,7 +35,7 @@ describe('validateRecords', () => {
 
   it('rejects a CNAME at the apex when the provider cannot flatten', () => {
     expect(() => validateRecords([{ name: 'shop.com', type: 'CNAME', content: 'x.com' }], [], ctx)).toThrow(
-      DomainkitError,
+      NamewireError,
     )
     expect(() =>
       validateRecords([{ name: 'shop.com', type: 'CNAME', content: 'x.com' }], [], {
@@ -62,7 +62,7 @@ describe('validateRecords', () => {
       )
       expect.unreachable()
     } catch (e) {
-      expect((e as DomainkitError).code).toBe('CONFLICT')
+      expect((e as NamewireError).code).toBe('CONFLICT')
     }
   })
 

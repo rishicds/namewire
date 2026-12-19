@@ -3,15 +3,15 @@ import {
   createHttpClient,
   type DnsRecord,
   type Domain,
-  DomainkitError,
   defineProvider,
   isRecordType,
   type LiveRecord,
+  NamewireError,
   normalizeRecord,
   type Provider,
   type RecordType,
   relativeName,
-} from '@domainkit/core'
+} from '@namewire/core'
 import { z } from 'zod'
 
 const PAGE = 1000
@@ -73,13 +73,9 @@ export function createPorkbunProvider({ apiKey, secretKey, fetch, backoffMs }: P
     if ((raw as { status?: string } | undefined)?.status !== 'SUCCESS') throw porkbunError(200, raw)
     const parsed = schema.safeParse(raw)
     if (!parsed.success) {
-      throw new DomainkitError(
-        'PROVIDER_ERROR',
-        "Porkbun returned a response domainkit doesn't understand.",
-        {
-          details: parsed.error.issues.slice(0, 3),
-        },
-      )
+      throw new NamewireError('PROVIDER_ERROR', "Porkbun returned a response namewire doesn't understand.", {
+        details: parsed.error.issues.slice(0, 3),
+      })
     }
     return parsed.data
   }
@@ -98,7 +94,7 @@ export function createPorkbunProvider({ apiKey, secretKey, fetch, backoffMs }: P
             )
           : await call(`dns/create/${zone}`, Write, { ...toPorkbun(change.record, zone), ...extra }, true)
     if (dryRun && res.wouldSucceed === false) {
-      throw new DomainkitError(
+      throw new NamewireError(
         'VALIDATION',
         `Porkbun would refuse this change: ${res.message ?? summary(change)}`,
         {
@@ -182,7 +178,7 @@ export function toPorkbun(r: DnsRecord, zone: string) {
 }
 
 const idOf = (r: LiveRecord) => {
-  if (!r.id) throw new DomainkitError('STALE_PLAN', `${r.name} ${r.type} has no Porkbun record ID.`)
+  if (!r.id) throw new NamewireError('STALE_PLAN', `${r.name} ${r.type} has no Porkbun record ID.`)
   return r.id
 }
 
@@ -191,11 +187,11 @@ const summary = (c: Change) => {
   return `${c.action} ${r.type} ${r.name}`
 }
 
-export function porkbunError(status: number, body: unknown): DomainkitError {
+export function porkbunError(status: number, body: unknown): NamewireError {
   const { code = '', message: said = '' } = (body ?? {}) as { code?: string; message?: string }
   const message = `Porkbun said: ${said || `HTTP ${status}`}`
-  const err = (c: ConstructorParameters<typeof DomainkitError>[0], fix?: string) =>
-    new DomainkitError(c, message, { details: body, ...(fix && { fix }) })
+  const err = (c: ConstructorParameters<typeof NamewireError>[0], fix?: string) =>
+    new NamewireError(c, message, { details: body, ...(fix && { fix }) })
 
   // Older responses carry only a message, so match its wording too.
   if (code === 'API_ACCESS_DISABLED' || /api access|opted in/i.test(said))
@@ -224,7 +220,7 @@ export const porkbun = defineProvider({
   name: 'Porkbun',
   tokenUrl: 'https://porkbun.com/account/api',
   docsUrl: 'https://porkbun.com/api/json/v3/documentation',
-  scopes: ['Limit the key to the domains domainkit should manage'],
+  scopes: ['Limit the key to the domains namewire should manage'],
   credentials: [
     { key: 'apiKey', label: 'API key', secret: true, env: 'PORKBUN_API_KEY' },
     { key: 'secretKey', label: 'Secret API key', secret: true, env: 'PORKBUN_SECRET_API_KEY' },
@@ -233,7 +229,7 @@ export const porkbun = defineProvider({
     'Each domain must be opted in: Domain Management → Details → API Access (or "Opt In All Domains").',
   create: (creds) => {
     if (!creds.apiKey || !creds.secretKey)
-      throw new DomainkitError('NOT_CONFIGURED', 'Porkbun needs an API key and a secret key.')
+      throw new NamewireError('NOT_CONFIGURED', 'Porkbun needs an API key and a secret key.')
     return createPorkbunProvider({ apiKey: creds.apiKey, secretKey: creds.secretKey })
   },
 })

@@ -51,7 +51,7 @@ export interface Provider {
    */
   applyChanges(zone: string, changes: readonly Change[]): Promise<void>
   getNameservers(zone: string): Promise<string[]>
-  /** Validate-only write, used while planning. Throws a DomainkitError if it would fail. */
+  /** Validate-only write, used while planning. Throws a NamewireError if it would fail. */
   validateChanges?(zone: string, changes: readonly Change[]): Promise<void>
   checkAvailability?(names: readonly string[]): Promise<Quote[]>
 }
@@ -72,7 +72,7 @@ export interface Inspection {
   attached: boolean
   /** Exactly the records the platform needs for this domain (CNAME/A plus any verification TXT). */
   records: DnsRecord[]
-  /** Set when the domain is attached to a *different* project. domainkit never takes it over. */
+  /** Set when the domain is attached to a *different* project. namewire never takes it over. */
   ownedBy?: string
 }
 
@@ -148,7 +148,7 @@ export const defineTarget = (p: Omit<TargetPlugin, 'kind'>): TargetPlugin => ({ 
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-/** One managed domain in `domainkit.lock`: exactly which records domainkit owns. */
+/** One managed domain in `namewire.lock`: exactly which records namewire owns. */
 export interface LockEntry {
   domain: string
   zone: string

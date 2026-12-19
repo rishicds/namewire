@@ -6,7 +6,7 @@ import { readProjectConfig, writeProjectConfig } from '../src/settings.ts'
 
 describe('domains.config.ts', () => {
   it('round-trips through a real TypeScript module', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'domainkit-'))
+    const dir = await mkdtemp(join(tmpdir(), 'namewire-'))
     expect(await readProjectConfig(dir)).toEqual({})
     const config = {
       domain: 'app.shop.com',

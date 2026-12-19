@@ -1,4 +1,4 @@
-# domainkit
+# namewire
 
 Connects a domain a person owns to a site they deployed, across registrars, DNS hosts and deploy platforms, and never changes anything the person has not seen and approved.
 
@@ -31,7 +31,7 @@ The site on a **Target** that a **Domain** is attached to (a Vercel project, a F
 _Avoid_: app, site (in code)
 
 **Plugin**:
-A package that teaches domainkit one new **Provider** or **Target**.
+A package that teaches namewire one new **Provider** or **Target**.
 _Avoid_: integration, adapter (adapter is the code role, plugin is the shipped package)
 
 ### Changing things
@@ -61,20 +61,20 @@ _Avoid_: check (too vague), propagate
 ### Ownership
 
 **Managed record**:
-A **Record** domainkit created or adopted, listed in the **Lockfile**. Only managed records are ever updated or deleted, except pointing records at a name being connected.
+A **Record** namewire created or adopted, listed in the **Lockfile**. Only managed records are ever updated or deleted, except pointing records at a name being connected.
 
 **Pointing record**:
-An A, AAAA, CNAME or ALIAS **Record**: it decides where a name sends visitors. Connecting a name takes ownership of every pointing record at that name, and the **Plan** says so when it replaces one domainkit did not create (a **Takeover**).
+An A, AAAA, CNAME or ALIAS **Record**: it decides where a name sends visitors. Connecting a name takes ownership of every pointing record at that name, and the **Plan** says so when it replaces one namewire did not create (a **Takeover**).
 
 **Takeover**:
-A **Change** that replaces a **Pointing record** domainkit did not create. Allowed, always shown as a warning in the **Plan**.
+A **Change** that replaces a **Pointing record** namewire did not create. Allowed, always shown as a warning in the **Plan**.
 
 **Adopt**:
 Recording a **Domain** that is already set up correctly as managed, with zero **Changes** to DNS.
 _Avoid_: import, claim
 
 **Lockfile**:
-`domainkit.lock`, the local list of **Managed records** per **Domain**.
+`namewire.lock`, the local list of **Managed records** per **Domain**.
 _Avoid_: state file, cache
 
 **Snapshot**:
@@ -82,12 +82,12 @@ A copy of every **Record** in a **Zone**, taken before each **Apply**, so any ch
 _Avoid_: backup
 
 **Drift**:
-A **Managed record** that was edited or removed by hand after domainkit wrote it.
+A **Managed record** that was edited or removed by hand after namewire wrote it.
 
 ### People and surfaces
 
 **Builder**:
-A site builder with no public domain API (Lovable, Bolt, Framer, Webflow). Its user pastes the records it shows into domainkit (**Paste-records mode**).
+A site builder with no public domain API (Lovable, Bolt, Framer, Webflow). Its user pastes the records it shows into namewire (**Paste-records mode**).
 
 **Surface**:
 One way into the engine: the web app, the CLI, or the MCP server. Every surface uses the same **Plan** and **Apply**.
