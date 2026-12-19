@@ -21,10 +21,10 @@ const { followUp } = await kit.apply(plan.id) // refuses a stale plan; snapshots
 await kit.verify(plan.domain, { onStep: (step, state) => console.log(step, state) })
 ```
 
-| Entry | What | Runs in |
-| --- | --- | --- |
-| `@domainkit/core` | Kit, records, plans, rules, paste parser, errors, ports, HTTP client, memory store | Node and browsers |
-| `@domainkit/core/node` | `fileStore` (lockfile + `~/.domainkit`), `nodeDns` | Node |
-| `@domainkit/core/testing` | `memoryProvider`, `fakeTarget`, `fakeDns`, `memoryStore`, `runProviderContract` | Tests |
+| Entry                     | What                                                                               | Runs in           |
+| ------------------------- | ---------------------------------------------------------------------------------- | ----------------- |
+| `@domainkit/core`         | Kit, records, plans, rules, paste parser, errors, ports, HTTP client, memory store | Node and browsers |
+| `@domainkit/core/node`    | `fileStore` (lockfile + `~/.domainkit`), `nodeDns`                                 | Node              |
+| `@domainkit/core/testing` | `memoryProvider`, `fakeTarget`, `fakeDns`, `memoryStore`, `runProviderContract`    | Tests             |
 
 Writing a provider or target? Start with [docs/writing-a-plugin.md](../../docs/writing-a-plugin.md).

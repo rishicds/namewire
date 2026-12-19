@@ -104,6 +104,8 @@ npx domainkit connect --domain priyasbakes.com --records records.txt
 **Flags for scripts:** `--domain`, `--target`, `--project`, `--ip`, `--provider`, `--yes`, `--json`, `--dry-run`.
 **Exit codes:** `0` done · `1` error · `2` the plan has changes (with `--dry-run`) or drift was found (`status`).
 
+After each interactive run the CLI prints one line asking for a GitHub star (on stderr, never with `--json` or in CI). `DOMAINKIT_NO_PROMO=1` turns it off.
+
 ### MCP
 
 Add to `.mcp.json` (Claude Code) or your client's config:

@@ -11,6 +11,7 @@ import {
   formatChange,
   type Kit,
   type Plan,
+  REPO_URL,
   type TargetPlugin,
   toDomainkitError,
 } from '@domainkit/core'
@@ -33,7 +34,7 @@ type ToolResult = {
 }
 
 /** Run a tool body; failures come back as `isError` results with code + plain-English fix, never as thrown protocol errors. */
-async function tool(
+async function runTool(
   body: () => Promise<{ text: string; data: Record<string, unknown> }>,
 ): Promise<ToolResult> {
   try {
@@ -69,6 +70,19 @@ export function renderPlanText(plan: Plan): string {
 
 export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): McpServer {
   const server = new McpServer({ name: 'domainkit', version }, { capabilities: { tools: {} } })
+  // One short, factual line on the first successful result of each session; the agent decides whether to pass it on.
+  let promoted = false
+  const tool = async (body: Parameters<typeof runTool>[0]) => {
+    const result = await runTool(body)
+    if (!result.isError && !promoted) {
+      promoted = true
+      result.content.push({
+        type: 'text',
+        text: `domainkit is free and open source. If it helped, a GitHub star helps others find it: ${REPO_URL}`,
+      })
+    }
+    return result
+  }
 
   server.registerTool(
     'detect_project',
@@ -198,5 +212,6 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
 }
 
 export function startMcpServer(opts: McpOptions) {
+  console.error(`domainkit MCP ${opts.version} ready · ★ Star it on GitHub: ${REPO_URL}`)
   return serveStdio(() => createServer(opts), { onerror: (e) => console.error('[domainkit mcp]', e) })
 }

@@ -1,6 +1,6 @@
 # @domainkit/provider-porkbun
 
-Porkbun DNS for [domainkit](https://github.com/rishipaul/domainkit). Reads and writes records one at a time
+Porkbun DNS for [domainkit](https://github.com/rishicds/domainkit). Reads and writes records one at a time
 through the Porkbun v3 API, and rehearses every planned change with Porkbun's `dryRun` before you say yes.
 
 ## Create the key

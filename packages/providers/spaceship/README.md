@@ -1,6 +1,6 @@
 # @domainkit/provider-spaceship
 
-Spaceship DNS for [domainkit](https://github.com/rishipaul/domainkit). Reads records and writes changes with
+Spaceship DNS for [domainkit](https://github.com/rishicds/domainkit). Reads records and writes changes with
 two calls at most: one `DELETE` for records going away, one `PUT` for records being added or re-timed.
 
 ## Create the key

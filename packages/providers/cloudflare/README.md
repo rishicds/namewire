@@ -1,6 +1,6 @@
 # @domainkit/provider-cloudflare
 
-Cloudflare DNS for [domainkit](https://github.com/rishipaul/domainkit). Lists your zones, reads records and
+Cloudflare DNS for [domainkit](https://github.com/rishicds/domainkit). Lists your zones, reads records and
 writes every change in a plan as one batch (`POST /zones/{id}/dns_records/batch`), which Cloudflare runs in a
 single transaction: deletes, then patches, then creates.
 

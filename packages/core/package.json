@@ -34,7 +34,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/rishipaul/domainkit",
+    "url": "https://github.com/rishicds/domainkit",
     "directory": "packages/core"
   }
 }

@@ -58,6 +58,19 @@ describe('mcp server', () => {
     expect(provider.calls).toHaveLength(1)
   })
 
+  it('adds the GitHub star line once per session, on the first successful result', async () => {
+    const { client } = await connect()
+    const footer = (r: unknown) =>
+      (r as { content: { text: string }[] }).content
+        .slice(1)
+        .map((c) => c.text)
+        .join('')
+    const first = await client.callTool({ name: 'status', arguments: {} })
+    const second = await client.callTool({ name: 'status', arguments: {} })
+    expect(footer(first)).toContain('github.com/rishicds/domainkit')
+    expect(footer(second)).toBe('')
+  })
+
   it('returns domainkit error codes with a fix instead of protocol errors', async () => {
     const { client } = await connect()
     const r = await client.callTool({
