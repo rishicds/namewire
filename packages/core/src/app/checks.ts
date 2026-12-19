@@ -1,4 +1,4 @@
-import { DomainkitError } from '../domain/errors.ts'
+import { NamewireError } from '../domain/errors.ts'
 import type { DnsRecord } from '../domain/records.ts'
 import type { DnsLookup } from '../ports.ts'
 
@@ -21,7 +21,7 @@ export async function checkCaa(dns: DnsLookup, name: string, zone: string, issue
     if (records.length > 0) {
       const allowed = records.some((r) => issuers.some((iss) => r.value.split(';')[0]?.trim() === iss))
       if (!allowed) {
-        throw new DomainkitError(
+        throw new NamewireError(
           'CAA_BLOCKED',
           `${candidate} only allows certificates from ${records.map((r) => r.value).join(', ')}.`,
           {
@@ -81,11 +81,12 @@ export async function rdapLookup(
   fetchFn: typeof fetch = globalThis.fetch,
 ): Promise<RdapInfo | null> {
   const res = await fetchFn(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
-    headers: { accept: 'application/rdap+json' },
+    // rdap.org rejects requests without a User-Agent (Node's fetch sends none).
+    headers: { accept: 'application/rdap+json', 'user-agent': 'namewire' },
     signal: AbortSignal.timeout(10_000),
   })
   if (res.status === 404) return null
-  if (!res.ok) throw new DomainkitError('NETWORK', `RDAP lookup for ${domain} failed (HTTP ${res.status}).`)
+  if (!res.ok) throw new NamewireError('NETWORK', `RDAP lookup for ${domain} failed (HTTP ${res.status}).`)
   const body = (await res.json()) as {
     events?: { eventAction: string; eventDate: string }[]
     nameservers?: { ldhName: string }[]
