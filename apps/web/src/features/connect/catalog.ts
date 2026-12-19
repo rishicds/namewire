@@ -237,7 +237,7 @@ export const APPROX_PRICES: Record<string, number> = {
   me: 18,
 }
 
-/** TLDs tried when someone types a bare name like "priyasbakes". */
+/** TLDs tried when someone types a bare name like "rishipaul". */
 export const SUGGESTED_TLDS = ['com', 'co', 'app', 'shop'] as const
 
 export const priceFor = (domain: string) => APPROX_PRICES[domain.split('.').pop() ?? '']

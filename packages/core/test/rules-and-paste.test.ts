@@ -81,9 +81,9 @@ describe('parsePastedRecords', () => {
   it('parses a table copied from a builder (tabs, TTL column)', () => {
     const text =
       'Type\tName\tValue\tTTL\nA\t@\t185.158.133.1\tAuto\nTXT\t_lovable\tlovable_verify=abc123\tAuto'
-    expect(parsePastedRecords(text, 'priyasbakes.com')).toEqual([
-      { name: 'priyasbakes.com', type: 'A', content: '185.158.133.1' },
-      { name: '_lovable.priyasbakes.com', type: 'TXT', content: 'lovable_verify=abc123' },
+    expect(parsePastedRecords(text, 'rishipaul.com')).toEqual([
+      { name: 'rishipaul.com', type: 'A', content: '185.158.133.1' },
+      { name: '_lovable.rishipaul.com', type: 'TXT', content: 'lovable_verify=abc123' },
     ])
   })
 

@@ -10,7 +10,7 @@ export function FieldDemos() {
     <div className="grid gap-6 md:grid-cols-2">
       <Field label="Default" hint="Helper text sits under the control.">
         {({ id, describedBy }) => (
-          <Input id={id} aria-describedby={describedBy} placeholder="priyasbakes.com" />
+          <Input id={id} aria-describedby={describedBy} placeholder="rishipaul.com" />
         )}
       </Field>
       <Field label="With icons">

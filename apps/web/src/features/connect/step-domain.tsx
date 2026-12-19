@@ -129,14 +129,14 @@ function HaveDomain({ state, dispatch }: { state: WizardState; dispatch: Dispatc
 
   return (
     <div className="grid max-w-xl gap-4">
-      <Field label="Your domain" hint="Just the name, like priyasbakes.com.">
+      <Field label="Your domain" hint="Just the name, like rishipaul.com.">
         {({ id, describedBy }) => (
           <Input
             id={id}
             aria-describedby={describedBy}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="priyasbakes.com"
+            placeholder="rishipaul.com"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -202,7 +202,7 @@ function FindDomain({ state, dispatch }: { state: WizardState; dispatch: Dispatc
               aria-describedby={describedBy}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="priyasbakes"
+              placeholder="rishipaul"
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}

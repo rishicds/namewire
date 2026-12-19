@@ -14,7 +14,7 @@ import { StepSite } from './step-site'
 
 const TITLES: Record<(typeof STEPS)[number]['id'], { title: string; sub: (s: WizardState) => string }> = {
   site: { title: 'Where is your site?', sub: () => 'Pick where you built or host it.' },
-  domain: { title: 'Do you have a domain?', sub: () => 'Your address on the web, like priyasbakes.com.' },
+  domain: { title: 'Do you have a domain?', sub: () => 'Your address on the web, like rishipaul.com.' },
   account: {
     title: 'Connect where your domain lives',
     sub: (s) => `So we can point ${s.domain} at your site for you.`,

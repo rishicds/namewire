@@ -84,7 +84,7 @@ npx namewire connect            # detect → pick domain → plan → yes → ap
 **Using a site builder without a domain API** (Lovable, Bolt, Framer)? Add the domain in the builder, copy the records it shows into a file, and:
 
 ```bash
-npx namewire connect --domain priyasbakes.com --records records.txt
+npx namewire connect --domain rishipaul.com --records records.txt
 ```
 
 ### Commands

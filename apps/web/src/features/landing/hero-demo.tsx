@@ -164,7 +164,7 @@ function WebPanel({ frame }: { frame: number }) {
   return (
     <div
       role="img"
-      aria-label="The same connection in the namewire web app: point priyasbakes.com at your Lovable site"
+      aria-label="The same connection in the namewire web app: point rishipaul.com at your Lovable site"
       className="overflow-hidden rounded-lg border border-border bg-surface"
     >
       <div className="flex h-10 items-center gap-3 border-b border-border bg-bg-subtle px-4">
@@ -209,7 +209,7 @@ function WebPanel({ frame }: { frame: number }) {
         <Layer active={frame >= 3 && phase === null} className="grid gap-4">
           <span className="font-mono text-xs text-fg-subtle">Step 4 of 5</span>
           <p className="text-2xl leading-tight font-medium sm:text-[1.7rem]">
-            Point priyasbakes.com at your Lovable site
+            Point rishipaul.com at your Lovable site
           </p>
           <p className="text-sm text-fg-muted">Nothing else on the domain changes.</p>
           <span
@@ -254,7 +254,7 @@ function WebPanel({ frame }: { frame: number }) {
               className="mt-1 rounded-md border border-accent-line bg-accent-soft px-4 py-3"
             >
               <span className="font-mono text-sm">
-                <span className="text-accent">●</span> priyasbakes.com is live
+                <span className="text-accent">●</span> rishipaul.com is live
               </span>
             </motion.div>
           ) : null}

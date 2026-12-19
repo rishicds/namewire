@@ -122,8 +122,8 @@ describe('rendering', () => {
       id: 'plan_x',
       kind: 'connect' as const,
       createdAt: '',
-      domain: 'priyasbakes.com',
-      zone: 'priyasbakes.com',
+      domain: 'rishipaul.com',
+      zone: 'rishipaul.com',
       provider: 'cloudflare',
       adopted: [],
       scope: [],
@@ -132,12 +132,12 @@ describe('rendering', () => {
     }
     const s = describePlan({
       ...base,
-      changes: [{ action: 'create', record: a('priyasbakes.com', '1.2.3.4') }],
+      changes: [{ action: 'create', record: a('rishipaul.com', '1.2.3.4') }],
       target: { id: 'lovable', name: 'Lovable', project: 'bakery', attach: false },
     })
-    expect(s.headline).toBe('Point priyasbakes.com at your Lovable site.')
+    expect(s.headline).toBe('Point rishipaul.com at your Lovable site.')
     expect(s.notes).toContain('Nothing else on the domain changes.')
-    expect(describePlan({ ...base, changes: [] }).headline).toBe('No changes. Adopting priyasbakes.com.')
+    expect(describePlan({ ...base, changes: [] }).headline).toBe('No changes. Adopting rishipaul.com.')
     expect(JSON.stringify(s)).not.toMatch(/CNAME|TXT|nameserver|DNS/)
   })
 })

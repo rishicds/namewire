@@ -70,7 +70,7 @@ export function ThreeDoors() {
         <div className="grid h-full content-center gap-4 rounded-lg border border-border bg-surface p-6 sm:p-8">
           <span className="font-mono text-xs text-fg-subtle">Step 4 of 5</span>
           <p className="text-2xl leading-tight font-medium sm:text-3xl">
-            Point priyasbakes.com at your Lovable site
+            Point rishipaul.com at your Lovable site
           </p>
           <p className="text-sm text-fg-muted">Nothing else on the domain changes.</p>
           <Link href="/connect" className={buttonStyles({ className: 'w-fit' })}>

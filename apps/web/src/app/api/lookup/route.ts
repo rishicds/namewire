@@ -7,7 +7,7 @@ const DOMAIN = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2
 export async function GET(request: Request) {
   const domain = (new URL(request.url).searchParams.get('domain') ?? '').trim().toLowerCase()
   if (!DOMAIN.test(domain)) {
-    return Response.json({ error: 'Type a full domain, like priyasbakes.com.' }, { status: 400 })
+    return Response.json({ error: 'Type a full domain, like rishipaul.com.' }, { status: 400 })
   }
   try {
     const info = await rdapLookup(domain)

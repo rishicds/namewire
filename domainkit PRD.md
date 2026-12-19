@@ -62,10 +62,10 @@ npx domainkit set-base rishipaul.com   # optional default domain for new project
 1. Priya built a bakery site in Lovable. She has no domain and has never heard of a registrar.
 2. She opens domainkit.app and signs in with Google.
 3. **“Where is your site?”** She picks Lovable from a grid of logos. Lovable has no public domain API, so domainkit shows two screenshots: open Domains in Lovable, add the domain, choose Set up manually, then paste the records Lovable shows into one box.
-4. **“Do you have a domain?”** She taps No. domainkit checks names as she types and shows *priyasbakes.com is available, about $10/year*.
+4. **“Do you have a domain?”** She taps No. domainkit checks names as she types and shows *rishipaul.com is available, about $10/year*.
 5. **“Buy it at Cloudflare”**, with one line on why (at-cost price, free DNS). The button opens Cloudflare’s sign-up in a new tab; she pays there, never inside domainkit.
 6. Back in domainkit, she taps **Connect Cloudflare** and approves access on Cloudflare’s own consent screen.
-7. domainkit shows: *“We’ll point priyasbakes.com at your Lovable site. Nothing else on the domain changes.”* She taps **Connect**.
+7. domainkit shows: *“We’ll point rishipaul.com at your Lovable site. Nothing else on the domain changes.”* She taps **Connect**.
 8. A progress bar shows *Checking → Securing (HTTPS) → Live*, and an email arrives when the site is live.
 
 If her registrar has no API, step 6 becomes a guided page: one record at a time, a copy button for each value, a screenshot of where to paste it at that registrar, and a live check that turns green when it’s right.
@@ -438,7 +438,7 @@ Steps for each target:
    - Yes: type it; domainkit detects the registrar and DNS host from WHOIS/RDAP and NS records.
    - No: live availability search, then a hand-off to the recommended registrar’s sign-up in a new tab. The step polls until the new account is connected.
 4. **Connect the registrar** with the best method from the PRD’s “Connecting accounts” table: OAuth first, then guided token, then guided manual.
-5. **Plan in plain words** (“Point priyasbakes.com at your Lovable site. Nothing else changes.”), one Connect button, “Show details” for record-level info.
+5. **Plan in plain words** (“Point rishipaul.com at your Lovable site. Nothing else changes.”), one Connect button, “Show details” for record-level info.
 6. **Progress and alerts:** Checking → Securing → Live, plus an email when it’s done or if it stalls, with the one thing to fix.
 7. **Connections page:** list and revoke every linked account; tokens encrypted at rest with a per-user key.
 8. **Guided manual pages:** one per registrar and builder, with screenshots kept in a content folder so the community can update them when dashboards change.

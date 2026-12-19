@@ -13,17 +13,17 @@ describe('connect wizard', () => {
       { type: 'paste', text: LOVABLE },
       { type: 'next' },
       { type: 'hasDomain', value: false },
-      { type: 'chooseDomain', domain: 'PriyasBakes.com', companyId: 'cloudflare' },
+      { type: 'chooseDomain', domain: 'RishiPaul.com', companyId: 'cloudflare' },
       { type: 'next' },
       { type: 'accountConnected', label: 'Cloudflare' },
       { type: 'next' },
     )
     expect(s.step).toBe(3)
     const { plan } = buildPlan(s, 'p1', new Date(0))
-    expect(plan && describePlan(plan).headline).toBe('Point priyasbakes.com at your Lovable site.')
+    expect(plan && describePlan(plan).headline).toBe('Point rishipaul.com at your Lovable site.')
     expect(plan?.changes.map(formatChange)).toEqual([
-      '+ A priyasbakes.com → 185.158.133.1',
-      '+ TXT _lovable.priyasbakes.com → lovable_verify=abc123',
+      '+ A rishipaul.com → 185.158.133.1',
+      '+ TXT _lovable.rishipaul.com → lovable_verify=abc123',
     ])
   })
 
