@@ -13,4 +13,4 @@ coverage
 .vercel
 
 # local Claude Code session state
-.claude/handoff-nudge-state.json
+**/.claude/handoff-nudge-state.json
