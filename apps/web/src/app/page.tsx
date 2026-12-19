@@ -5,7 +5,6 @@ import { HowItWorks } from '@/features/landing/how-it-works'
 import { OssCta } from '@/features/landing/oss-cta'
 import { SafetyBento } from '@/features/landing/safety-bento'
 import { ThreeDoors } from '@/features/landing/three-doors'
-import { WorksWith } from '@/features/landing/works-with'
 
 /** `data-landing` pins this page to Orbit + dark (tokens.css), whatever the stored appearance. */
 export default function Home() {
@@ -18,7 +17,6 @@ export default function Home() {
       >
         <HeroDemo />
       </section>
-      <WorksWith />
       <HowItWorks />
       <ThreeDoors />
       <SafetyBento />
