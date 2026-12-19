@@ -1,17 +1,34 @@
 import { cn } from '@/design-system'
+import { BRAND_LOGOS } from '@/features/site/brand-logos'
+import { REPO_URL } from '@/lib/site'
 import { PROVIDERS, type Release, TARGETS } from './data'
 import { Section } from './section'
 
-/** Release as quiet mono text: mint for what ships in v1, muted for later, amber for the fallback. */
-const TONE: Record<Release, string> = {
-  v1: 'text-accent',
-  'v1.1': 'text-fg-subtle',
-  'v1.2': 'text-fg-subtle',
-  fallback: 'text-warning',
-}
+const LABEL: Record<Release, string> = { live: 'Available', soon: 'Soon', guided: 'Guided' }
+const TONE: Record<Release, string> = { live: 'text-accent', soon: 'text-fg-subtle', guided: 'text-warning' }
 const ReleaseTag = ({ release }: { release: Release }) => (
-  <span className={cn('font-mono text-xs whitespace-nowrap', TONE[release])}>{release}</span>
+  <span className={cn('font-mono text-xs whitespace-nowrap', TONE[release])}>{LABEL[release]}</span>
 )
+
+const LOGOS = new Map(BRAND_LOGOS.map((l) => [l.name, l]))
+
+/** The brand mark, or a quiet initial for providers that don't have one here yet. */
+function Mark({ name, logo }: { name: string; logo?: string }) {
+  const mark = logo ? LOGOS.get(logo) : undefined
+  return (
+    <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-surface text-fg-muted">
+      {mark ? (
+        <svg viewBox={mark.viewBox} aria-hidden="true" className="size-[18px] fill-current">
+          <path d={mark.path} />
+        </svg>
+      ) : (
+        <span aria-hidden="true" className="text-sm font-medium">
+          {name[0]}
+        </span>
+      )}
+    </span>
+  )
+}
 
 export function Coverage() {
   return (
@@ -26,21 +43,42 @@ export function Coverage() {
           <h3 className="mb-4 flex items-center justify-between font-medium">
             Providers
             <span className="flex gap-3">
-              <ReleaseTag release="v1" />
-              <ReleaseTag release="v1.1" />
-              <ReleaseTag release="v1.2" />
+              <ReleaseTag release="live" />
+              <ReleaseTag release="soon" />
             </span>
           </h3>
           <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
             {PROVIDERS.map((p) => (
-              <li key={p.name} className="flex items-start justify-between gap-3 bg-bg p-4">
-                <span>
-                  <span className="block font-medium">{p.name}</span>
+              <li
+                key={p.name}
+                className={cn('flex items-start gap-3 bg-bg p-4', p.release !== 'live' && 'text-fg-muted')}
+              >
+                <Mark name={p.name} logo={p.logo} />
+                <span className="min-w-0 flex-1">
+                  {/* The tag rides on the name line, so the note gets the tile's full width. */}
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="font-medium">{p.name}</span>
+                    <ReleaseTag release={p.release} />
+                  </span>
                   <span className="block text-sm text-fg-subtle">{p.note}</span>
                 </span>
-                <ReleaseTag release={p.release} />
               </li>
             ))}
+            {/* Fills the grid's last cell; doubles as the ask for the next provider. */}
+            <li className="flex items-center gap-3 bg-bg p-4 sm:col-span-1">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-dashed border-border-strong text-fg-subtle">
+                +
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">More coming soon</span>
+                <a
+                  href={`${REPO_URL}/issues/new?template=provider.yml`}
+                  className="block text-sm text-fg-subtle underline underline-offset-4 hover:text-fg"
+                >
+                  Request or build a provider
+                </a>
+              </span>
+            </li>
           </ul>
         </div>
         <div>

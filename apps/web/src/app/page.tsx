@@ -4,13 +4,17 @@ import { HeroDemo } from '@/features/landing/hero-demo'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { OssCta } from '@/features/landing/oss-cta'
 import { SafetyBento } from '@/features/landing/safety-bento'
+import { StarDrift } from '@/features/landing/star-drift'
 import { ThreeDoors } from '@/features/landing/three-doors'
+import { WorksWith } from '@/features/landing/works-with'
+import { Companion } from '@/features/site/companion'
 
 /** `data-landing` pins this page to Orbit + dark (tokens.css), whatever the stored appearance. */
 export default function Home() {
   return (
     <div data-landing>
       <Hero />
+      <WorksWith />
       <section
         aria-label="namewire running in a terminal and in a browser"
         className="mx-auto max-w-6xl px-5 py-16 sm:py-24"
@@ -22,6 +26,8 @@ export default function Home() {
       <SafetyBento />
       <Coverage />
       <OssCta />
+      <StarDrift />
+      <Companion />
     </div>
   )
 }

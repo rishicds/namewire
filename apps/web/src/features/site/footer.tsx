@@ -17,6 +17,7 @@ const COLUMNS = [
   {
     title: 'Developers',
     links: [
+      { href: '/docs', label: 'Docs' },
       { href: '/#cli', label: 'CLI' },
       { href: '/#mcp', label: 'MCP server' },
       { href: NPM_URL, label: 'npm package' },
@@ -33,29 +34,24 @@ const COLUMNS = [
   },
 ]
 
-/** What works today, as real marks. Everything still on the roadmap lives in the coverage table. */
+/** Compact strip of what works today; the full band sits under the hero on the home page. */
 function WorksWith() {
   return (
-    <section aria-labelledby="works-with" className="border-b border-border">
-      <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 md:grid-cols-[1.4fr_3fr] md:items-center">
-        <div className="grid gap-1.5">
-          <h2 id="works-with" className="text-sm text-fg">
-            Works today with
-          </h2>
-          <p className="max-w-xs text-sm text-fg-subtle">
-            Plus your own server, and site builders like Lovable, Bolt and Framer through paste-records mode.
-          </p>
-        </div>
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-6">
+    <section aria-labelledby="footer-works-with" className="border-b border-border">
+      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-8 md:flex-row md:items-center md:justify-between">
+        <h2 id="footer-works-with" className="text-sm text-fg-subtle">
+          Works today with
+        </h2>
+        <ul className="flex flex-wrap items-center gap-x-6 gap-y-4">
           {BRAND_LOGOS.map((logo) => (
             <li
               key={logo.name}
-              className="flex items-center gap-2 text-fg-muted transition-colors duration-200 hover:text-fg"
+              title={logo.name}
+              className="text-fg-subtle transition-colors duration-200 hover:text-fg"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px] shrink-0 fill-current">
+              <svg viewBox={logo.viewBox} role="img" aria-label={logo.name} className="size-5 fill-current">
                 <path d={logo.path} />
               </svg>
-              <span className="text-sm font-medium whitespace-nowrap">{logo.name}</span>
             </li>
           ))}
         </ul>
@@ -68,8 +64,8 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-border">
       <WorksWith />
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div className="grid content-start gap-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-5 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-12 md:py-16">
+        <div className="col-span-2 grid content-start gap-4 md:col-span-1">
           <span className="inline-flex items-center gap-2.5 text-lg font-medium">
             <LogoMark className="h-[1.1rem] w-7 overflow-visible" />
             namewire
@@ -88,9 +84,10 @@ export function SiteFooter() {
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
             <h2 className="text-sm text-fg-subtle">{col.title}</h2>
-            <ul className="mt-4 grid gap-2.5">
+            <ul className="mt-2 grid md:mt-4 md:gap-2.5">
               {col.links.map((l) => {
-                const cls = 'text-sm text-fg-muted transition-colors hover:text-fg'
+                const cls =
+                  'inline-flex min-h-11 items-center text-sm text-fg-muted transition-colors hover:text-fg md:min-h-0'
                 // Section links stay plain anchors so Lenis can glide to them.
                 return (
                   <li key={l.label}>

@@ -1,6 +1,7 @@
 /** Landing-page content, kept apart from layout so copy edits never touch components. Source: the PRD. */
 
-export type Release = 'v1' | 'v1.1' | 'v1.2' | 'fallback'
+/** live: works today. soon: on the roadmap. guided: no API, so namewire shows the steps instead. */
+export type Release = 'live' | 'soon' | 'guided'
 
 export const STEPS = [
   {
@@ -30,22 +31,30 @@ export const STEPS = [
   },
 ] as const
 
-export const PROVIDERS: { name: string; release: Release; note: string }[] = [
-  { name: 'Cloudflare', release: 'v1', note: 'Recommended DNS host · OAuth' },
-  { name: 'Porkbun', release: 'v1', note: 'Per-domain API opt-in, dry-run writes' },
-  { name: 'Spaceship', release: 'v1', note: 'Key + secret, no IP allow-list' },
-  { name: 'GoDaddy', release: 'v1.1', note: 'v3 API, scoped tokens' },
-  { name: 'Namecheap', release: 'v1.1', note: 'Whole-zone writes, merged safely' },
-  { name: 'Hostinger', release: 'v1.1', note: 'Never overwrites the zone' },
-  { name: 'Name.com', release: 'v1.1', note: 'Per-record REST' },
-  { name: 'NameSilo', release: 'v1.1', note: 'Per-record API' },
-  { name: 'DigitalOcean', release: 'v1.1', note: 'DNS only · OAuth' },
-  { name: 'Route 53', release: 'v1.2', note: 'Uses your AWS login' },
-  { name: 'Gandi', release: 'v1.2', note: 'LiveDNS v5' },
-  { name: 'IONOS', release: 'v1.2', note: 'Per-record calls' },
-  { name: 'Dynadot', release: 'v1.2', note: 'Whole-zone writes, merged safely' },
-  { name: 'Google · Azure · OVH', release: 'v1.2', note: 'Cloud DNS with existing logins' },
-  { name: 'Squarespace', release: 'fallback', note: 'No API: guided steps or move DNS' },
+/** `logo` names an entry in BRAND_LOGOS (features/site/brand-logos.ts). Live entries first. */
+export const PROVIDERS: { name: string; release: Release; note: string; logo?: string }[] = [
+  { name: 'Cloudflare', release: 'live', note: 'Recommended DNS host', logo: 'Cloudflare' },
+  { name: 'AWS Route 53', release: 'live', note: 'Atomic change batches, least-privilege IAM', logo: 'AWS' },
+  {
+    name: 'Google Cloud DNS',
+    release: 'live',
+    note: 'Service account, atomic changes',
+    logo: 'Google Cloud',
+  },
+  { name: 'Azure DNS', release: 'live', note: 'Service principal, ETag-safe writes', logo: 'Azure' },
+  { name: 'GoDaddy', release: 'live', note: 'Personal access token, per-record writes', logo: 'GoDaddy' },
+  { name: 'Namecheap', release: 'live', note: 'Whole-zone writes, merged and verified', logo: 'Namecheap' },
+  { name: 'Hostinger', release: 'live', note: 'Per-value writes, never overwrites', logo: 'Hostinger' },
+  { name: 'Porkbun', release: 'live', note: 'Per-domain API opt-in, dry-run writes', logo: 'Porkbun' },
+  { name: 'Spaceship', release: 'live', note: 'Key and secret, no IP allow-list', logo: 'Spaceship' },
+  { name: 'Name.com', release: 'soon', note: 'Per-record REST' },
+  { name: 'NameSilo', release: 'soon', note: 'Per-record API' },
+  { name: 'DigitalOcean', release: 'soon', note: 'DNS only' },
+  { name: 'Gandi', release: 'soon', note: 'LiveDNS v5' },
+  { name: 'IONOS', release: 'soon', note: 'Per-record calls' },
+  { name: 'Dynadot', release: 'soon', note: 'Whole-zone writes, merged safely' },
+  { name: 'OVHcloud', release: 'soon', note: 'DNS zone API' },
+  { name: 'Squarespace', release: 'guided', note: 'No API: guided steps or move DNS' },
 ]
 
 export const TARGETS: { tier: string; how: string; names: { name: string; release: Release }[] }[] = [
@@ -53,31 +62,31 @@ export const TARGETS: { tier: string; how: string; names: { name: string; releas
     tier: 'Platforms with a domain API',
     how: 'Attached through the API, fully automatic.',
     names: [
-      { name: 'Vercel', release: 'v1' },
-      { name: 'Netlify', release: 'v1' },
-      { name: 'Fly.io', release: 'v1' },
-      { name: 'Render', release: 'v1' },
-      { name: 'Railway', release: 'v1' },
-      { name: 'Cloudflare Pages', release: 'v1' },
+      { name: 'Vercel', release: 'live' },
+      { name: 'Netlify', release: 'live' },
+      { name: 'Fly.io', release: 'live' },
+      { name: 'Render', release: 'soon' },
+      { name: 'Railway', release: 'soon' },
+      { name: 'Cloudflare Pages', release: 'soon' },
     ],
   },
   {
     tier: 'Site builders',
     how: 'Paste-records mode: copy what the builder shows, we do the rest.',
     names: [
-      { name: 'Lovable', release: 'v1' },
-      { name: 'Bolt', release: 'v1' },
-      { name: 'Framer', release: 'v1.1' },
-      { name: 'Webflow', release: 'v1.1' },
+      { name: 'Lovable', release: 'live' },
+      { name: 'Bolt', release: 'live' },
+      { name: 'Framer', release: 'live' },
+      { name: 'Webflow', release: 'live' },
     ],
   },
   {
-    tier: 'Raw servers & cloud',
-    how: 'A/AAAA to your IP, or ALIAS to your load balancer, with an HTTPS snippet.',
+    tier: 'Raw servers and cloud',
+    how: 'A/AAAA to your IP, with an HTTPS snippet for your server.',
     names: [
-      { name: 'VPS / EC2 / Droplet', release: 'v1' },
-      { name: 'AWS CloudFront & ALB', release: 'v1.2' },
-      { name: 'Azure · GCP', release: 'v1.2' },
+      { name: 'VPS / EC2 / Droplet', release: 'live' },
+      { name: 'AWS CloudFront and ALB', release: 'soon' },
+      { name: 'Azure and GCP load balancers', release: 'soon' },
     ],
   },
 ]
