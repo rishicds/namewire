@@ -2,29 +2,6 @@
 
 export type Release = 'v1' | 'v1.1' | 'v1.2' | 'fallback'
 
-export const MARQUEE = [
-  'Cloudflare',
-  'Vercel',
-  'Porkbun',
-  'Netlify',
-  'Spaceship',
-  'Lovable',
-  'GoDaddy',
-  'Fly.io',
-  'Namecheap',
-  'Bolt',
-  'Hostinger',
-  'Render',
-  'Name.com',
-  'Framer',
-  'NameSilo',
-  'Railway',
-  'DigitalOcean',
-  'Route 53',
-  'Gandi',
-  'Webflow',
-]
-
 export const STEPS = [
   {
     title: 'Detect',
