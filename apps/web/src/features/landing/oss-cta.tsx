@@ -1,12 +1,18 @@
 import { BookOpen } from 'lucide-react'
 import { buttonStyles, CopyButton } from '@/design-system'
+import { Mascot } from '@/features/site/mascot'
 import { StarButton } from '@/features/site/star-button'
 import { REPO_URL } from '@/lib/site'
 
 export function OssCta() {
   return (
-    <section aria-labelledby="oss-title" className="mx-auto max-w-6xl px-5 pt-12 pb-24 sm:pt-16 sm:pb-32">
+    <section
+      id="oss"
+      aria-labelledby="oss-title"
+      className="mx-auto max-w-6xl px-5 pt-12 pb-24 sm:pt-16 sm:pb-32"
+    >
       <div className="rounded-xl border border-border bg-surface px-6 py-16 text-center sm:px-16 sm:py-20">
+        <Mascot pose="star" className="mx-auto mb-6 w-32" />
         <p className="text-sm text-fg-subtle">Open source</p>
         <h2 id="oss-title" className="mx-auto mt-3 max-w-3xl text-display font-medium">
           If namewire saves you an evening, star it

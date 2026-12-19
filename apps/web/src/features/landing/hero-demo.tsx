@@ -108,7 +108,7 @@ export function HeroDemo() {
               <button
                 type="button"
                 onClick={() => setPaused((p) => !p)}
-                className="inline-flex size-6 items-center justify-center rounded-sm text-term-dim hover:bg-white/10 hover:text-term-fg"
+                className="relative inline-flex size-6 items-center justify-center rounded-sm text-term-dim after:absolute after:-inset-2.5 hover:bg-white/10 hover:text-term-fg"
               >
                 <span className="sr-only">{paused ? 'Play demo' : 'Pause demo'}</span>
                 {paused ? <Play aria-hidden className="size-3" /> : <Pause aria-hidden className="size-3" />}
@@ -117,7 +117,7 @@ export function HeroDemo() {
           }
         >
           <div
-            className="min-h-[19rem] sm:min-h-[17rem]"
+            className="min-h-[19rem] max-sm:text-[0.75rem] sm:min-h-[17rem]"
             aria-label="namewire connect, running in a terminal"
             role="img"
           >
@@ -142,7 +142,7 @@ export function HeroDemo() {
                   initial={{ opacity: 0, x: -4 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="whitespace-pre-wrap"
+                  className="-indent-[2ch] whitespace-pre-wrap pl-[2ch]"
                 >
                   {l.node}
                 </motion.p>

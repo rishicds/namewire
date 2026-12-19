@@ -5,11 +5,12 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none transition-[background-color,color,border-color,scale] duration-(--duration-fast) ease-(--ease-out) disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-[1.1em] [&_svg]:shrink-0'
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium select-none transition-[background-color,color,border-color,scale,translate] duration-(--duration-fast) ease-(--ease-out) disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] [&_svg]:size-[1.1em] [&_svg]:shrink-0'
 
 /** The Orbit pair: a solid white button and a hairline ghost. Both invert on paper. */
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-solid text-ink-dark hover:bg-solid-hover',
+  // `magnetic`: the site cursor (features/site/cursor.tsx) leans primary buttons toward the pointer.
+  primary: 'magnetic bg-solid text-ink-dark hover:bg-solid-hover',
   outline: 'border border-hairline text-fg hover:bg-glass-hover',
   secondary: 'border border-glass-line bg-glass text-fg hover:bg-glass-hover',
   ghost: 'text-fg-muted hover:bg-glass-hover hover:text-fg',

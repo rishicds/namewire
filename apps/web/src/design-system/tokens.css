@@ -95,6 +95,14 @@
   /* Focus ring: the Orbit violet (#9b8cff), darkened on paper to keep 3:1. */
   --ring: light-dark(#5b47d6, #9b8cff);
 
+  /* Site cursor: a white arrow with a dark edge reads on black and on paper alike. */
+  --cursor-fill: oklch(1 0 0);
+  --cursor-line: oklch(0 0 0 / 0.85);
+
+  /* Scrollbars: a glass thumb on a transparent (page-colored) track. */
+  --scroll-thumb: light-dark(oklch(0 0 0 / 0.18), oklch(1 0 0 / 0.16));
+  --scroll-thumb-hover: light-dark(oklch(0 0 0 / 0.36), oklch(1 0 0 / 0.34));
+
   /* Terminal: always dark, whatever the page mode. */
   --term-bg: oklch(0.13 0 0);
   --term-bar: oklch(0.17 0 0);

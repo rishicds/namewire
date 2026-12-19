@@ -110,3 +110,56 @@
     }
   }
 }
+
+/* ── Site cursor (features/site/cursor.tsx): while it is mounted the native arrow is hidden,
+   except where typing or selecting happens, which keep the I-beam. ── */
+:root[data-cursor],
+:root[data-cursor] * {
+  cursor: none;
+}
+:root[data-cursor]
+  :is(
+    input:not(
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"]
+    ),
+    textarea,
+    [contenteditable="true"],
+    pre,
+    pre *,
+    code
+  ) {
+  cursor: text;
+}
+
+/* ── Scrollbars: thin glass thumb on a page-colored track, brighter on hover. Firefox uses the
+   standard properties; Chromium and Safari the ::-webkit-scrollbar ones (Chromium ignores those
+   once scrollbar-color is set, and only they can brighten on hover). ── */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--scroll-thumb) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}

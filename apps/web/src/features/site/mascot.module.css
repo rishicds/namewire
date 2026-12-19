@@ -1,0 +1,456 @@
+/* The mascot (mascot.tsx). Colors are tokens only. Every move is a CSS animation, so the global
+   reduced-motion switch in globals.css stills it; static pose transforms (a raised arm) remain. */
+
+.wrap {
+  position: relative;
+}
+
+.hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ── Ink ── */
+.line {
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.body {
+  fill: var(--surface-2);
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.panel {
+  fill: color-mix(in oklch, var(--accent-2) 16%, var(--bg));
+  stroke: var(--accent-2);
+  stroke-width: 1.75;
+}
+.panelGrid {
+  stroke: var(--accent-2);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.crater {
+  fill: none;
+  stroke: var(--fg-subtle);
+  stroke-width: 1.5;
+}
+.cut {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 6;
+}
+.light {
+  fill: var(--surface-2);
+  stroke: var(--fg);
+  stroke-width: 1.75;
+  transition: fill var(--duration-base) var(--ease-out);
+}
+.root[data-on] .light {
+  fill: var(--accent);
+}
+.cheek {
+  fill: var(--accent-2);
+  opacity: 0.45;
+}
+.eyes {
+  fill: var(--fg);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.3s infinite;
+}
+.happyEyes,
+.smile {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.grin,
+.oh {
+  fill: var(--fg);
+}
+
+/* ── Faces: calm (eyes + smile), happy (^ ^ + grin), oh (eyes + small round mouth) ── */
+.happyEyes,
+.grin,
+.oh,
+.root[data-mood="happy"] .eyes,
+.root[data-mood="happy"] .smile,
+.root[data-mood="oh"] .smile {
+  opacity: 0;
+}
+.root[data-mood="happy"] .happyEyes,
+.root[data-mood="happy"] .grin,
+.root[data-mood="oh"] .oh {
+  opacity: 1;
+}
+
+/* ── Scene: the wire draws to the planet once in view ── */
+.wire {
+  fill: none;
+  stroke: var(--fg-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.root[data-run] .wire {
+  animation: draw 1.4s var(--ease-out) 0.2s forwards;
+}
+.cord {
+  fill: none;
+  stroke: var(--fg-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* ── Idle life: bob, blink, an occasional look around, eyes on the cursor ── */
+.bob {
+  animation: bob 3.6s ease-in-out infinite;
+}
+.look {
+  transform: translate(calc(var(--lx, 0) * 2.4px), calc(var(--ly, 0) * 2px));
+  transition: transform 0.2s var(--ease-out);
+}
+.glance {
+  animation: glance 11s ease-in-out infinite;
+}
+.wiggle {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: wiggle 0.6s var(--ease-out);
+}
+
+/* ── Arms (solar panels) pivot where they meet the body ── */
+.wing {
+  transform-box: fill-box;
+  transition: transform 0.45s var(--ease-out);
+}
+.wingL {
+  transform-origin: 100% 50%;
+}
+.wingR {
+  transform-origin: 0% 50%;
+}
+
+.root[data-pose="wave"] .wingR {
+  transform: rotate(-30deg);
+  animation: wave 0.9s ease-in-out 3;
+}
+
+.root[data-pose="star"] .wingR {
+  transform: rotate(-38deg);
+  animation: sway 2.4s ease-in-out infinite;
+}
+.star {
+  fill: var(--accent);
+  stroke: var(--fg);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.root[data-pose="shield"] .wingR {
+  transform: rotate(28deg);
+}
+.shield {
+  fill: color-mix(in oklch, var(--accent) 22%, var(--bg));
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.check {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.root[data-pose="type"] .wingL {
+  transform: rotate(-14deg);
+  animation: tapL 0.36s ease-in-out infinite alternate;
+}
+.root[data-pose="type"] .wingR {
+  transform: rotate(14deg);
+  animation: tapR 0.36s ease-in-out infinite alternate;
+}
+.root[data-pose="type"] .glance {
+  animation: none;
+  transform: translateY(1.6px);
+}
+.screen {
+  fill: var(--term-bg);
+  stroke: var(--fg);
+  stroke-width: 1.6;
+}
+.screenText {
+  stroke: var(--term-dim);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.caret {
+  stroke: var(--term-add);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  animation: caret 0.9s steps(1) infinite;
+}
+
+.root[data-pose="celebrate"] .bob {
+  animation: hop 0.7s var(--ease-out) infinite;
+}
+.root[data-pose="celebrate"] .wingL {
+  transform: rotate(32deg);
+  animation: flapL 0.35s ease-in-out infinite alternate;
+}
+.root[data-pose="celebrate"] .wingR {
+  transform: rotate(-32deg);
+  animation: flapR 0.35s ease-in-out infinite alternate;
+}
+.confetti {
+  opacity: 0;
+  animation: burst 1.3s var(--ease-out) 3 both;
+}
+.mint {
+  fill: var(--accent);
+}
+.violet {
+  fill: var(--accent-2);
+}
+
+.root[data-pose="lost"] .glance {
+  animation-duration: 4s;
+}
+.root[data-pose="lost"] .wingL {
+  transform: rotate(-10deg);
+}
+.root[data-pose="lost"] .wingR {
+  transform: rotate(10deg);
+}
+
+/* ── Speech bubble ── */
+.bubble {
+  --bx: -50%;
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 10;
+  width: max-content;
+  max-width: 15rem;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--fg);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  translate: var(--bx) 0.35rem;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    translate var(--duration-base) var(--ease-out);
+}
+.bubble:empty {
+  visibility: hidden;
+}
+.bubble[data-show] {
+  opacity: 1;
+  translate: var(--bx) 0;
+}
+[data-scene] > .bubble {
+  bottom: 74%;
+  left: 28%;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes glance {
+  0%,
+  62%,
+  92%,
+  100% {
+    transform: translate(0, 0);
+  }
+  66%,
+  74% {
+    transform: translate(-2.2px, 0.4px);
+  }
+  79%,
+  87% {
+    transform: translate(2.2px, -0.6px);
+  }
+}
+@keyframes wiggle {
+  20% {
+    transform: rotate(-9deg) scale(1.04);
+  }
+  45% {
+    transform: rotate(7deg) scale(1.04);
+  }
+  70% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes wave {
+  50% {
+    transform: rotate(-52deg);
+  }
+}
+@keyframes sway {
+  50% {
+    transform: rotate(-44deg);
+  }
+}
+@keyframes tapL {
+  to {
+    transform: rotate(-20deg);
+  }
+}
+@keyframes tapR {
+  from {
+    transform: rotate(20deg);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes flapL {
+  to {
+    transform: rotate(48deg);
+  }
+}
+@keyframes flapR {
+  to {
+    transform: rotate(-48deg);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(200deg);
+  }
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire {
+    stroke-dashoffset: 0;
+  }
+  .confetti {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ── Landing companion (companion.tsx): lives in the right gutter, only where there is one ── */
+.companion {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  display: none;
+  width: 6.5rem;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 1.5rem;
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
+}
+@media (min-width: 1400px) {
+  .companion {
+    display: block;
+  }
+}
+.companion[data-show] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+.edgeBubble {
+  --bx: 0;
+  right: 0;
+  left: auto;
+}
+.dismiss {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.dismiss svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.companion:hover .dismiss,
+.companion .dismiss:focus-visible {
+  opacity: 1;
+}

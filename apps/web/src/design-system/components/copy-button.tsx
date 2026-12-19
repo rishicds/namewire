@@ -23,9 +23,10 @@ export function CopyButton({ value, label = 'Copy', className }: CopyButtonProps
   return (
     <button
       type="button"
+      data-cursor="copy"
       onClick={copy}
       className={cn(
-        'inline-flex size-8 items-center justify-center rounded-sm text-current opacity-70 transition-[opacity,background-color] hover:bg-white/10 hover:opacity-100',
+        'relative inline-flex size-8 items-center justify-center rounded-sm text-current opacity-70 transition-[opacity,background-color] hover:bg-white/10 hover:opacity-100 after:absolute after:-inset-1.5',
         className,
       )}
     >

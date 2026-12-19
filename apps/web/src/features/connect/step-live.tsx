@@ -3,7 +3,7 @@
 import { Check, ExternalLink, LoaderCircle, Mail } from 'lucide-react'
 import { motion } from 'motion/react'
 import { buttonStyles, cn, Lottie } from '@/design-system'
-import { Satellite } from '@/features/site/satellite'
+import { Mascot } from '@/features/site/mascot'
 import liveDrawing from './live.lottie.json'
 import type { Phase, WizardState } from './machine'
 
@@ -22,6 +22,8 @@ const PHASES: { id: Exclude<Phase, 'idle'>; label: string; doing: string; done: 
   },
   { id: 'live', label: 'Live', doing: 'Opening the doors…', done: 'Your site is live.' },
 ]
+
+const LIVE_SAY = { text: 'It’s live!' }
 
 export function StepLive({ state, onRestart }: { state: WizardState; onRestart: () => void }) {
   const current = PHASES.findIndex((p) => p.id === state.phase)
@@ -79,8 +81,14 @@ export function StepLive({ state, onRestart }: { state: WizardState; onRestart: 
             )
           })}
         </ol>
-        {/* The satellite reaches for the planet while we check, and lights it once the site is live. */}
-        <Satellite connected={live} className="max-sm:hidden" />
+        {/* The satellite reaches for the planet while we check, then celebrates once the site is live. */}
+        <Mascot
+          scene
+          connected={live}
+          pose={live ? 'celebrate' : 'idle'}
+          say={live ? LIVE_SAY : undefined}
+          className="max-sm:hidden"
+        />
       </div>
 
       {live ? (

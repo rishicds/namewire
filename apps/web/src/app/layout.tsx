@@ -4,21 +4,54 @@ import { Inter } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { DEFAULT_THEME, themeScript } from '@/design-system/theme'
 import { introHeadScript } from '@/features/landing/intro'
+import { Cursor } from '@/features/site/cursor'
 import { SiteFooter } from '@/features/site/footer'
 import { SiteHeader } from '@/features/site/header'
 import { SmoothScroll } from '@/features/site/smooth-scroll'
+import { StructuredData } from '@/features/site/structured-data'
+import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 // Inter v4 with its optical-size axis; elements set `opsz` themselves. `block` so the hero's
 // masked headline never reveals a fallback font.
 const inter = Inter({ subsets: ['latin'], axes: ['opsz'], display: 'block', variable: '--font-inter' })
 
+// Share images come from the `opengraph-image.tsx` files next to each route.
 export const metadata: Metadata = {
-  metadataBase: new URL('https://namewire.app'),
-  title: { default: 'namewire: point any domain at any site', template: '%s · namewire' },
-  description:
-    'Connect any domain to any website. Every change is shown to you first, and nothing moves until you say yes. A guided web app, a free CLI and an MCP server.',
-  openGraph: { title: 'namewire', description: 'Point any domain at any site. One yes.', type: 'website' },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'connect domain',
+    'custom domain',
+    'DNS',
+    'point domain to website',
+    'Vercel custom domain',
+    'Netlify custom domain',
+    'Cloudflare DNS',
+    'DNS CLI',
+    'MCP server',
+    'open source',
+  ],
+  authors: [AUTHOR],
+  creator: AUTHOR.name,
+  category: 'technology',
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: '/',
+    locale: 'en_US',
+  },
+  twitter: { card: 'summary_large_image', title: SITE_TITLE, description: SITE_DESCRIPTION },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large' },
+  },
 }
 
 export const viewport: Viewport = {
@@ -53,7 +86,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteHeader />
         <main id="main">{children}</main>
         <SiteFooter />
+        <StructuredData />
         <SmoothScroll />
+        <Cursor />
       </body>
     </html>
   )

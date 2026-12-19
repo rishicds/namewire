@@ -1,5 +1,5 @@
 import { Lottie } from '@/design-system'
-import { Satellite } from '@/features/site/satellite'
+import { Mascot } from '@/features/site/mascot'
 import { STEPS } from './data'
 import detect from './lottie/detect.lottie.json'
 import discover from './lottie/discover.lottie.json'
@@ -24,15 +24,16 @@ export function HowItWorks() {
       eyebrow="How it works"
       title="Every command runs the same five steps"
       lede="New project or a site that has been live for years, it all goes through one code path. Nothing changes until you confirm."
-      aside={<Satellite className="hidden w-64 md:block lg:w-72" />}
+      aside={<Mascot scene className="hidden w-64 md:block lg:w-72" />}
+      className="pb-0 sm:pb-0"
     >
       <ol className="grid border-t border-border">
         {STEPS.map((step, i) => (
           <li
             key={step.title}
-            className="grid gap-4 border-b border-border py-8 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-8"
+            className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-4 border-b border-border py-6 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-8 md:py-8"
           >
-            <Lottie data={ANIMATIONS[step.title]} className="size-12" />
+            <Lottie data={ANIMATIONS[step.title]} className="size-10 md:size-12" />
             <div>
               <h3 className="flex items-baseline gap-3 text-xl font-medium">
                 <span className="font-mono text-sm text-fg-subtle tabular-nums">
@@ -42,7 +43,7 @@ export function HowItWorks() {
               </h3>
               <p className="mt-2 text-fg-muted">{step.body}</p>
             </div>
-            <div className="overflow-x-auto rounded-md border border-white/10 bg-term-bg px-4 py-3 font-mono text-xs leading-6 whitespace-nowrap text-term-fg [color-scheme:dark] sm:text-[0.8125rem]">
+            <div className="col-span-2 overflow-x-auto rounded-md md:col-span-1 border border-white/10 bg-term-bg px-4 py-3 font-mono text-xs leading-6 whitespace-nowrap text-term-fg [color-scheme:dark] sm:text-[0.8125rem]">
               <span className={step.line.startsWith('+') ? 'text-term-add' : 'text-term-dim'}>
                 {step.line}
               </span>

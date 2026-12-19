@@ -15,6 +15,8 @@ pnpm install
 pnpm --filter @namewire/web dev     # http://localhost:3000
 pnpm --filter @namewire/web build   # production build + type check
 pnpm --filter @namewire/web test    # wizard state-machine tests (vitest)
+pnpm storybook                      # Storybook at http://localhost:6006
+pnpm --filter @namewire/web build-storybook   # static Storybook in apps/web/storybook-static
 ```
 
 No build of `@namewire/core` is needed. `next.config.ts` aliases `@namewire/core` to its
@@ -30,6 +32,7 @@ src/
     page.tsx               /          landing
     connect/page.tsx       /connect   guided flow
     design/page.tsx        /design    living design system
+    docs/page.tsx          /docs      install, CLI, providers, config, MCP, troubleshooting
     api/lookup/route.ts    GET /api/lookup?domain=…  registry lookup via core's rdapLookup
   design-system/           the only place visuals are defined
     tokens.css             every color (OKLCH + the Orbit ink tiers), themes, the hero's --u
@@ -39,7 +42,7 @@ src/
     theme.ts               theme names, storage keys, pre-paint script, toggle logic
     components/            Button, Card, Badge, Input/Textarea/Field, Kbd, Tabs, Terminal,
                            CodeBlock, CopyButton, Lottie, Steps, ThemeSwitcher
-    use-in-view.ts         IntersectionObserver hook (Lottie, satellite)
+    use-in-view.ts         IntersectionObserver hook (Lottie, mascot)
     index.ts               barrel: import { Button } from '@/design-system'
   features/
     landing/               landing sections + their copy (data.ts); hero.tsx, sky-video.tsx,
@@ -50,13 +53,34 @@ src/
       step-*.tsx, wizard.tsx   UI only; dispatches actions, calls lib/ for I/O
       live.lottie.json     the check that draws on when a site goes live
     site/                  header (+ mobile menu), footer, logo, GitHub star button,
-                           satellite.tsx (the mascot), smooth-scroll.tsx (Lenis)
+                           mascot.tsx (the satellite), companion.tsx (its landing ride-along),
+                           cursor.tsx (site cursor), smooth-scroll.tsx (Lenis)
     design/                client-only demos for /design
+    docs/                  /docs content: data.ts (commands, plugins, env vars, MCP tools, TOC;
+                           copied from the CLI and plugin sources), docs.tsx, toc.tsx (sidebar)
   lib/
     connect-service.ts     THE seam to the future backend (see below)
     lookup.ts              browser client for /api/lookup
     site.ts                repo/npm links (REPO_URL from core), live GitHub star count
 ```
+
+## Storybook
+
+Storybook 11 with `@storybook/nextjs-vite`. Every design-system component, the mascot and each
+Connect wizard step has a `*.stories.tsx` next to it, with all variants and a few interaction
+states (`play` functions). Config is in `.storybook/`:
+
+- `preview.tsx` loads `src/app/globals.css` (tokens, Tailwind, effects) and adds toolbar
+  switches for **Theme** (orbit, ember, mono) and **Mode** (dark, light). They set `data-theme` /
+  `data-mode` on `<html>`, like the app's pre-paint script. The default background is black.
+- `main.ts` adds Tailwind v4 as a Vite plugin and resolves `@namewire/core` to its TypeScript
+  source through the `@namewire/source` condition. The framework reads the `@/` alias from
+  `tsconfig.json`.
+- Fonts: the stories fall back to the system sans and mono; Inter and Geist Mono come from
+  `next/font` in `layout.tsx`, which Storybook doesn't render.
+
+Stories are type-checked with the app but never imported by a route, so `next build` ignores
+them. Add a story when you add a component (see below).
 
 Layers: `app/` composes, `features/` owns behaviour, `design-system/` owns looks, `lib/` owns I/O.
 Business rules (plans, paste parsing, plain-words copy) come from `@namewire/core`, so the web,
@@ -87,6 +111,28 @@ glass and hairlines, and the hero painting's mint (accent) and violet (accent-2)
   `prefers-reduced-motion`. Lottie files play once in view and show their last frame under reduced
   motion; the hero video stays on its poster.
 
+### Mascot and cursor
+
+- **Mascot** (`features/site/mascot.tsx`): one original SVG character, a satellite with solar-panel
+  arms. `<Mascot pose="idle|wave|type|shield|star|celebrate|lost" />`, or `scene` to draw it plugging
+  its wire into the planet (`connected` lights the port). It bobs, blinks, glances around, follows
+  the cursor with its eyes, and answers a poke (it's a button) with a wiggle and a short line from
+  `LINES`. Pass `say={{ text }}` to make it talk. It's on how-it-works, the OSS card, the wizard's
+  Live step (celebrates), `/design` (every pose) and the 404 page.
+- **Companion** (`companion.tsx`, landing only): rides in the right gutter after the hero, only at
+  1400px+ where the gutter is empty; types on the CLI section, holds a shield on Safety, and steps
+  aside while another mascot (`data-mascot-stage`) is on screen. Dismissible (`nw-mascot` in
+  localStorage). Easter eggs: type "yes", or the Konami code for a lap around the screen.
+- **Cursor** (`cursor.tsx`, mounted once in the root layout): a white arrow with its tip on the
+  hotspot; it tilts with motion, squishes on press, turns mint on text links, and morphs into an
+  outline around buttons (their own radius), with a "copy" tag on `[data-cursor="copy"]`.
+  `data-cursor="arrow"` opts a button out of the morph. Primary buttons carry `magnetic` and lean
+  toward it. It only mounts for `(pointer: fine)` without reduced motion, and only hides the native
+  cursor after its first paint; inputs, textareas and code keep the I-beam (`effects.css`).
+- **Stars** (`landing/star-drift.tsx`): two faint star layers behind the landing sections that
+  drift at different speeds on scroll (static under reduced motion). Under reduced motion every
+  mascot animation stops too (the global switch in `globals.css`); faces and words still change.
+
 ### Add a theme
 
 1. In `design-system/tokens.css`, add a primitives block:
@@ -116,7 +162,8 @@ paints with theme tokens, so one file works in every theme and mode. Render with
    `xStyles()` recipe if links need the same look.
 3. Add `'use client'` only if it needs state, effects or event handlers.
 4. Put spatial animation behind `motion-safe:` or `prefers-reduced-motion`.
-5. Export it from `design-system/index.ts` and show every state on `/design`.
+5. Export it from `design-system/index.ts`, show every state on `/design`, and add a
+   `<name>.stories.tsx` next to it.
 
 ## Seams for v0.2 (sign-in, OAuth, encrypted token store)
 
