@@ -1,6 +1,8 @@
 import { BRAND_LOGOS } from '@/features/site/brand-logos'
+import { PROVIDERS } from './data'
 
-const dns = BRAND_LOGOS.filter((l) => l.kind === 'dns').length
+/** Count what works, not what has a logo: some live providers (Namify) have no mark yet. */
+const dns = PROVIDERS.filter((p) => p.release === 'live').length
 const hosts = BRAND_LOGOS.filter((l) => l.kind === 'host').length
 
 /** Right under the hero: everything that works today, as real marks. The roadmap lives in the coverage table. */

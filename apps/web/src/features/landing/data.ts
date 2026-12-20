@@ -47,6 +47,7 @@ export const PROVIDERS: { name: string; release: Release; note: string; logo?: s
   { name: 'Hostinger', release: 'live', note: 'Per-value writes, never overwrites', logo: 'Hostinger' },
   { name: 'Porkbun', release: 'live', note: 'Per-domain API opt-in, dry-run writes', logo: 'Porkbun' },
   { name: 'Spaceship', release: 'live', note: 'Key and secret, no IP allow-list', logo: 'Spaceship' },
+  { name: 'Namify', release: 'live', note: 'Partner API key' },
   { name: 'Name.com', release: 'soon', note: 'Per-record REST' },
   { name: 'NameSilo', release: 'soon', note: 'Per-record API' },
   { name: 'DigitalOcean', release: 'soon', note: 'DNS only' },

@@ -32,6 +32,7 @@
     "@namewire/provider-godaddy": "workspace:*",
     "@namewire/provider-hostinger": "workspace:*",
     "@namewire/provider-namecheap": "workspace:*",
+    "@namewire/provider-namify": "workspace:*",
     "@namewire/provider-porkbun": "workspace:*",
     "@namewire/provider-spaceship": "workspace:*",
     "@namewire/target-fly": "workspace:*",

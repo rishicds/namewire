@@ -297,6 +297,9 @@ importers:
       '@namewire/provider-namecheap':
         specifier: workspace:*
         version: link:../providers/namecheap
+      '@namewire/provider-namify':
+        specifier: workspace:*
+        version: link:../providers/namify
       '@namewire/provider-porkbun':
         specifier: workspace:*
         version: link:../providers/porkbun
@@ -447,6 +450,24 @@ importers:
         version: 4.6.7
 
   packages/targets/netlify:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/targets/railway:
+    dependencies:
+      '@namewire/core':
+        specifier: workspace:*
+        version: link:../../core
+      zod:
+        specifier: ^4.3.0
+        version: 4.6.7
+
+  packages/targets/render:
     dependencies:
       '@namewire/core':
         specifier: workspace:*

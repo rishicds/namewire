@@ -20,6 +20,7 @@ import gcp from '@namewire/provider-gcp'
 import godaddy from '@namewire/provider-godaddy'
 import hostinger from '@namewire/provider-hostinger'
 import namecheap from '@namewire/provider-namecheap'
+import namify from '@namewire/provider-namify'
 import porkbun from '@namewire/provider-porkbun'
 import spaceship from '@namewire/provider-spaceship'
 import fly from '@namewire/target-fly'
@@ -35,6 +36,7 @@ export const BUILTIN_PLUGINS: readonly Plugin[] = [
   godaddy,
   namecheap,
   hostinger,
+  namify,
   aws,
   gcp,
   azure,
