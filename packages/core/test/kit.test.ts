@@ -170,7 +170,7 @@ describe('disconnect, drift and rollback', () => {
     expect(provider.zones.get('shop.com')?.map((r) => `${r.type} ${r.content}`)).toEqual(['A 1.1.1.1'])
   })
 
-  it('a record broken mid-apply is fully restored by rollback', async () => {
+  it('when every write fails part-way, undo still restores the snapshot', async () => {
     const { kit, provider } = setup({
       'shop.com': [
         { name: 'app', type: 'A', content: '1.1.1.1' },
@@ -183,8 +183,8 @@ describe('disconnect, drift and rollback', () => {
       await original(zone, changes.slice(0, 1)) // the delete lands…
       throw new Error('network dropped') // …then the create never happens
     }
-    await expect(kit.apply(plan.id)).rejects.toThrow('network dropped')
-    expect(provider.zones.get('shop.com')?.some((r) => r.name === 'app.shop.com')).toBe(false)
+    // The automatic put-back fails the same way, so the user is told to run undo.
+    await expect(kit.apply(plan.id)).rejects.toMatchObject({ code: 'ROLLBACK_FAILED' })
 
     provider.applyChanges = original
     await kit.apply((await kit.planRestore('app.shop.com')).id)
@@ -353,5 +353,58 @@ describe('detach: the old project lets go, only as an approved plan step', () =>
     await connected()
     const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
     expect(plan.detach).toBeUndefined()
+  })
+})
+
+describe('apply that fails part-way', () => {
+  // Like GoDaddy's adapter: deletes first, then the create is refused.
+  function halfFailing(zone: Parameters<typeof memoryProvider>[0], failRollback = false) {
+    const s = setup(zone)
+    const real = s.provider.applyChanges.bind(s.provider)
+    let calls = 0
+    s.provider.applyChanges = async (z, changes) => {
+      calls++
+      if (calls === 1 || failRollback) {
+        await real(
+          z,
+          changes.filter((c) => c.action === 'delete'),
+        )
+        throw new NamewireError('PROVIDER_ERROR', 'create refused')
+      }
+      return real(z, changes)
+    }
+    return s
+  }
+  const takeover = {
+    'shop.com': [
+      { name: 'app', type: 'A' as const, content: '203.0.113.9' },
+      { name: '@', type: 'MX' as const, content: 'mx.mail.com' },
+    ],
+  }
+
+  it('puts the records back, so the domain never resolves to nothing', async () => {
+    const { kit, provider, store } = halfFailing(takeover)
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    expect(plan.changes.some((c) => c.action === 'delete')).toBe(true)
+
+    const err = await kit.apply(plan.id).catch((e) => e)
+    expect(err).toBeInstanceOf(NamewireError)
+    expect(err.code).toBe('PROVIDER_ERROR')
+    expect(err.message).toMatch(/back the way it was/)
+    expect(
+      provider.zones
+        .get('shop.com')
+        ?.map((r) => `${r.type} ${r.content}`)
+        .sort(),
+    ).toEqual(['A 203.0.113.9', 'MX mx.mail.com'])
+    expect(await store.getLock('app.shop.com')).toBeUndefined()
+  })
+
+  it('says how to undo by hand when putting it back fails too', async () => {
+    const { kit } = halfFailing(takeover, true)
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    const err = await kit.apply(plan.id).catch((e) => e)
+    expect(err.code).toBe('ROLLBACK_FAILED')
+    expect(err.fix).toMatch(/namewire undo app\.shop\.com/)
   })
 })

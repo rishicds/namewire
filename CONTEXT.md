@@ -45,7 +45,7 @@ One create, update or delete of a **Record** inside a **Plan**.
 _Avoid_: operation, mutation, patch
 
 **Apply**:
-Carrying out a **Plan** after the user says yes: **Snapshot**, attach on the **Target**, write the **Changes**, then **Detach** if the plan says so.
+Carrying out a **Plan** after the user says yes: **Snapshot**, attach on the **Target**, write the **Changes**, then **Detach** if the plan says so. If writing the changes fails part-way, the names the plan touched are put back from that snapshot before the error is shown.
 _Avoid_: deploy, push, execute
 
 **Detach**:

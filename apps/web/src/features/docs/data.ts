@@ -1029,6 +1029,8 @@ export const ERROR_WHEN: Record<ErrorCode, string> = {
   CAA_BLOCKED: '“… only allows certificates from …”. Checked while planning.',
   NOT_DETECTED: '“Could not tell where … is deployed.” In scripts only; a terminal asks instead.',
   NOT_CONFIGURED: '“No … key found”, “No DNS provider connected”, or an unknown service id.',
+  ROLLBACK_FAILED:
+    'Raised at apply when the provider failed part-way through the changes and putting the records back from the snapshot failed too. Otherwise a part-way failure is rolled back automatically and you see the provider’s own error.',
   DETACH_FAILED:
     'After disconnect or move changed DNS, the old project still holds the domain: the platform refused, or the new site wasn’t live yet. DNS is not rolled back.',
   NETWORK: 'A provider or the domain registry couldn’t be reached.',

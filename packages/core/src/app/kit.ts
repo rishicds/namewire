@@ -322,6 +322,34 @@ export function createKit(deps: KitDeps) {
     })
   }
 
+  /**
+   * A write that fails part-way (say a provider deleted, then refused the create) must not
+   * leave the name resolving to nothing. Put the names this plan touched back to the
+   * snapshot just taken; only if that fails too does the user have to run undo.
+   */
+  async function rollBack(provider: Provider, plan: Plan, snapshot: Snapshot, cause: unknown) {
+    const err = toNamewireError(cause)
+    try {
+      const live = await readLive(provider, plan.zone)
+      const changes = diffRestore(snapshot.records, live, plan.scope)
+      if (changes.length > 0) await provider.applyChanges(plan.zone, changes)
+      return new NamewireError(
+        err.code,
+        `${err.message} Nothing was left half-done: ${plan.domain} is back the way it was.`,
+        { fix: err.fix, cause },
+      )
+    } catch (again) {
+      return new NamewireError(
+        'ROLLBACK_FAILED',
+        `Changing ${plan.domain} failed part-way (${err.message}), and putting it back failed too.`,
+        {
+          fix: `Run \`namewire undo ${plan.domain}\` to restore snapshot ${snapshot.id}, taken just before. (${err.fix})`,
+          cause: again,
+        },
+      )
+    }
+  }
+
   /** Detaching never undoes DNS: a failure comes back as a fix for the user, not a throw. */
   async function detachOld(plan: Plan, old: Target, d: PlanDetach) {
     try {
@@ -364,7 +392,13 @@ export function createKit(deps: KitDeps) {
 
     const target = plan.target ? targetById(plan.target.id) : undefined
     if (target && plan.target?.attach) await target.attach(plan.target.project, plan.domain)
-    if (plan.changes.length > 0) await provider.applyChanges(plan.zone, plan.changes)
+    if (plan.changes.length > 0) {
+      try {
+        await provider.applyChanges(plan.zone, plan.changes)
+      } catch (e) {
+        throw await rollBack(provider, plan, snapshot, e)
+      }
+    }
 
     const after = await readLive(provider, plan.zone)
     if (plan.kind === 'disconnect') {
