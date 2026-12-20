@@ -43,9 +43,11 @@ export function SwipeRow({
       <div
         ref={ref}
         onScroll={onScroll}
+        // `relative`: an absolutely positioned child (an sr-only label) must be clipped by the scroll, or
+        // the far cards' labels widen the whole page on phones.
         className={cn(
           className,
-          'max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] max-md:*:w-[85%] max-md:*:shrink-0 max-md:*:snap-start',
+          'relative max-md:-mx-5 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:scroll-px-5 max-md:overflow-x-auto max-md:px-5 max-md:[scrollbar-width:none] max-md:*:w-[85%] max-md:*:shrink-0 max-md:*:snap-start',
         )}
       >
         {children}

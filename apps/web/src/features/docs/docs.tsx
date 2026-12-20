@@ -99,7 +99,7 @@ function List({ items, ordered }: { items: ReactNode[]; ordered?: boolean }) {
           ) : (
             <span aria-hidden className="mt-3 size-1 shrink-0 rounded-full bg-fg-subtle" />
           )}
-          <span className="min-w-0">{item}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{item}</span>
         </li>
       ))}
     </Tag>
