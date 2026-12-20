@@ -5,6 +5,7 @@
 import { join } from 'node:path'
 import {
   createKit,
+  type DnsLookup,
   type Plugin,
   type Provider,
   type ProviderPlugin,
@@ -55,8 +56,9 @@ export async function loadPlugins(cwd: string): Promise<Plugin[]> {
 export const isProvider = (p: Plugin): p is ProviderPlugin => p.kind === 'provider'
 export const isTarget = (p: Plugin): p is TargetPlugin => p.kind === 'target'
 
-export async function createRuntime(cwd = process.cwd()) {
-  const plugins = await loadPlugins(cwd)
+/** `plugins` and `dns` default to the real ones; tests pass fakes so nothing touches the network. */
+export async function createRuntime(cwd = process.cwd(), opts: { plugins?: Plugin[]; dns?: DnsLookup } = {}) {
+  const plugins = opts.plugins ?? (await loadPlugins(cwd))
   const providers: Provider[] = []
   const targets: Record<string, Target> = {}
   for (const plugin of plugins) {
@@ -69,7 +71,7 @@ export async function createRuntime(cwd = process.cwd()) {
     providers,
     targets,
     store: fileStore({ lockPath: join(cwd, 'namewire.lock') }),
-    dns: nodeDns(),
+    dns: opts.dns ?? nodeDns(),
   })
   return {
     kit,
