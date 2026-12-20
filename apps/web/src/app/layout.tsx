@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next'
 import { GeistMono } from 'geist/font/mono'
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
@@ -89,6 +90,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <StructuredData />
         <SmoothScroll />
         <Cursor />
+        {/* Cookieless page views; only reports when deployed on Vercel with Web Analytics enabled. */}
+        <Analytics />
       </body>
     </html>
   )
