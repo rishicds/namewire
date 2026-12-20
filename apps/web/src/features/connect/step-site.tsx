@@ -1,8 +1,9 @@
 'use client'
 
 import { explainRecord, relativeName } from '@rishicds/namewire-core'
-import { CircleCheckBig, ClipboardPaste, Info, Server, Zap } from 'lucide-react'
+import { CircleCheckBig, ClipboardPaste, Globe, Info, Server, Zap } from 'lucide-react'
 import { cn, Field, Input, Textarea } from '@/design-system'
+import { logoFor } from '@/features/site/brand-logos'
 import { PLATFORMS, type Platform, platformById } from './catalog'
 import { Details, RawLines } from './details'
 import { type Action, desiredRecords, isIp, PLACEHOLDER_ZONE, type WizardState } from './machine'
@@ -65,17 +66,13 @@ function PlatformTile({
       <span
         aria-hidden
         className={cn(
-          'flex size-9 items-center justify-center rounded-md font-mono text-sm font-medium transition-colors',
-          selected ? 'bg-accent text-accent-fg' : 'bg-surface-2 text-fg-muted',
+          'flex size-10 items-center justify-center rounded-lg border transition-colors duration-(--duration-fast)',
+          selected
+            ? 'border-transparent bg-accent text-accent-fg'
+            : 'border-border bg-surface-2 text-fg group-hover:border-border-strong',
         )}
       >
-        {platform.kind === 'server' ? (
-          <Server className="size-4" />
-        ) : platform.id === 'other' ? (
-          '…'
-        ) : (
-          platform.name[0]
-        )}
+        <PlatformMark platform={platform} />
       </span>
       <span>
         <span className="block text-sm font-medium">{platform.name}</span>
@@ -83,6 +80,18 @@ function PlatformTile({
       </span>
       {selected ? <CircleCheckBig aria-hidden className="absolute top-3 right-3 size-4 text-accent" /> : null}
     </label>
+  )
+}
+
+/** The platform's own mark; a server or "somewhere else" gets a plain icon. */
+function PlatformMark({ platform }: { platform: Platform }) {
+  if (platform.kind === 'server') return <Server className="size-5" />
+  const logo = logoFor(platform.name)
+  if (!logo) return <Globe className="size-5" />
+  return (
+    <svg viewBox={logo.viewBox} className="size-5 fill-current" aria-hidden="true">
+      <path d={logo.path} fillRule={logo.evenOdd ? 'evenodd' : undefined} />
+    </svg>
   )
 }
 

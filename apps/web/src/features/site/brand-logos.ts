@@ -2,7 +2,13 @@
  * Brand marks for what works today. Simple Icons (CC0, simpleicons.org); AWS and Azure from Devicon (MIT,
  * devicon.dev). Trademarks belong to their owners. kind: dns = where records live, host = where the site runs.
  */
-export type BrandLogo = { name: string; kind: 'dns' | 'host'; viewBox: string; path: string }
+export type BrandLogo = {
+  name: string
+  kind: 'dns' | 'host'
+  viewBox: string
+  path: string
+  evenOdd?: boolean
+}
 
 export const BRAND_LOGOS: BrandLogo[] = [
   {
@@ -85,3 +91,29 @@ export const BRAND_LOGOS: BrandLogo[] = [
     path: 'M.113 10.27A13.026 13.026 0 000 11.48h18.23c-.064-.125-.15-.237-.235-.347-3.117-4.027-4.793-3.677-7.19-3.78-.8-.034-1.34-.048-4.524-.048-1.704 0-3.555.005-5.358.01-.234.63-.459 1.24-.567 1.737h9.342v1.216H.113v.002zm18.26 2.426H.009c.02.326.05.645.094.961h16.955c.754 0 1.179-.429 1.315-.96zm-17.318 4.28s2.81 6.902 10.93 7.024c4.855 0 9.027-2.883 10.92-7.024H1.056zM11.988 0C7.5 0 3.593 2.466 1.531 6.108l4.75-.005v-.002c3.71 0 3.849.016 4.573.047l.448.016c1.563.052 3.485.22 4.996 1.364.82.621 2.007 1.99 2.712 2.965.654.902.842 1.94.396 2.934-.408.914-1.289 1.458-2.353 1.458H.391s.099.42.249.886h22.748A12.026 12.026 0 0024 12.005C24 5.377 18.621 0 11.988 0z',
   },
 ]
+
+/**
+ * Site builders, connected by pasting their settings (not part of the works-today band). Lovable and Bolt
+ * marks are traced from their own site icons (lovable.dev, bolt.new); Framer from Simple Icons (CC0).
+ */
+export const BUILDER_LOGOS: BrandLogo[] = [
+  {
+    name: 'Lovable',
+    kind: 'host',
+    viewBox: '0 0 180 180',
+    path: 'M54.6052 0C83.9389 0 107.719 23.8424 107.719 53.2535V73.4931H125.395C154.729 73.4931 178.508 97.3355 178.508 126.747C178.508 156.158 154.729 180 125.395 180H1.4917V53.2535C1.4917 23.8424 25.2714 0 54.6052 0Z',
+  },
+  {
+    name: 'Bolt',
+    kind: 'host',
+    viewBox: '2.5 2.5 11 11',
+    evenOdd: true,
+    path: 'M8.64368 11.7731C7.91976 11.7731 7.20901 11.5147 6.80099 10.9591L6.65707 11.6143L4 13L4.28684 11.6143L6.22186 3H8.59103L7.9066 6.03634C8.45941 5.44199 8.97273 5.22234 9.63083 5.22234C11.0523 5.22234 12 6.1397 12 7.81938C12 9.55074 10.9076 11.7731 8.64368 11.7731ZM9.55186 8.31036C9.55186 9.11144 8.97273 9.71871 8.22249 9.71871C7.8013 9.71871 7.4196 9.56366 7.16952 9.29233L7.53806 7.70309C7.81447 7.43176 8.13036 7.27671 8.49889 7.27671C9.06486 7.27671 9.55186 7.69017 9.55186 8.31036Z',
+  },
+  { name: 'Framer', kind: 'host', viewBox: '0 0 24 24', path: 'M4 0h16v8h-8zM4 8h8l8 8H4zM4 16h8v8z' },
+]
+
+const BY_NAME = new Map([...BRAND_LOGOS, ...BUILDER_LOGOS].map((l) => [l.name, l]))
+
+/** Any known mark by its display name. */
+export const logoFor = (name: string) => BY_NAME.get(name)
