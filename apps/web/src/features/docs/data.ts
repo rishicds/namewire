@@ -952,7 +952,7 @@ export const PLUGINS: PluginDoc[] = [
 ]
 
 export const GAPS = [
-  'More DNS providers are planned: Name.com, NameSilo and DigitalOcean (v1.1), then Gandi, IONOS and Dynadot (v1.2).',
+  'More DNS providers are planned: Name.com and DigitalOcean (v1.1), then Gandi, IONOS and Dynadot (v1.2).',
   'More targets are planned: Cloudflare Pages, DigitalOcean, Firebase and Amplify. Until then, the server target or paste-records mode covers many of them.',
   'Site builders without a domain API (Lovable, Bolt, Framer, Webflow) work through paste-records mode, in the CLI with --records.',
   'The MCP server plans with a target only; paste-records mode is CLI-only.',

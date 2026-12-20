@@ -46,7 +46,7 @@ export default function DocsPage() {
           .
         </p>
       </header>
-      <div className="mt-14 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+      <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         <aside className="max-lg:hidden">
           <DocsToc items={TOC} variant="sidebar" />
         </aside>

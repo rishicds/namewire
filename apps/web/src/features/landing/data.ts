@@ -49,7 +49,6 @@ export const PROVIDERS: { name: string; release: Release; note: string; logo?: s
   { name: 'Spaceship', release: 'live', note: 'Key and secret, no IP allow-list', logo: 'Spaceship' },
   { name: 'Namify', release: 'live', note: 'Partner API key' },
   { name: 'Name.com', release: 'soon', note: 'Per-record REST' },
-  { name: 'NameSilo', release: 'soon', note: 'Per-record API' },
   { name: 'DigitalOcean', release: 'soon', note: 'DNS only' },
   { name: 'Gandi', release: 'soon', note: 'LiveDNS v5' },
   { name: 'IONOS', release: 'soon', note: 'Per-record calls' },

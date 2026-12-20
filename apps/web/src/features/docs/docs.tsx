@@ -79,7 +79,7 @@ const Strong = ({ children }: { children: ReactNode }) => (
 /** Inline code. */
 function C({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded-xs border border-border bg-surface px-1 py-px font-mono text-[0.85em] text-fg">
+    <code className="rounded-xs border border-border bg-surface px-1 py-px font-mono text-[0.85em] text-fg [overflow-wrap:anywhere]">
       {children}
     </code>
   )
