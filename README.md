@@ -152,8 +152,6 @@ npx namewire connect --domain rishipaul.com --records records.txt
 
 After each interactive run the CLI prints one line asking for a GitHub star (on stderr, never with `--json` or in CI). `NAMEWIRE_NO_PROMO=1` turns it off.
 
-**Usage count.** When a connect finishes, the CLI and MCP server send one anonymous ping, `{"via":"cli"}` or `{"via":"mcp"}`, to `namewire.rishipaul.com/api/count`, so we know how many domains namewire has connected. No domain, record, IP or machine ID is sent or stored. It is on by default; `NAMEWIRE_TELEMETRY=0` (or `DO_NOT_TRACK=1`) turns it off. The running total is public at [/api/count](https://namewire.rishipaul.com/api/count).
-
 ### MCP
 
 Add to `.mcp.json` (Claude Code) or your client's config:
