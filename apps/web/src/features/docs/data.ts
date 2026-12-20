@@ -68,7 +68,7 @@ const planFlags: Arg[] = [
     type: 'string',
     default: 'every connected account',
     description:
-      'Use this DNS provider (cloudflare, porkbun, spaceship, godaddy, namecheap, hostinger, aws, gcp, azure) instead of searching every connected account.',
+      'Use this DNS provider (cloudflare, porkbun, spaceship, godaddy, namecheap, hostinger, namify, aws, gcp, azure) instead of searching every connected account.',
   },
   yes,
   dryRun,
@@ -93,7 +93,7 @@ export const COMMANDS: Command[] = [
         name: '--target',
         type: 'string',
         default: 'domains.config.ts, then detected',
-        description: 'Where the site runs: vercel, netlify, fly, server.',
+        description: 'Where the site runs: vercel, netlify, fly, render, railway, server.',
       },
       planFlags[0] as Arg,
       planFlags[1] as Arg,
@@ -143,7 +143,7 @@ export const COMMANDS: Command[] = [
         type: 'positional',
         default: 'asked',
         description:
-          'cloudflare, porkbun, spaceship, godaddy, namecheap, hostinger, aws, gcp, azure, vercel, netlify, fly, or a plugin’s id.',
+          'cloudflare, porkbun, spaceship, godaddy, namecheap, hostinger, namify, aws, gcp, azure, vercel, netlify, fly, render, railway, or a plugin’s id.',
       },
       {
         name: '--env',
@@ -239,7 +239,8 @@ export const COMMANDS: Command[] = [
         name: '--to',
         type: 'string',
         default: 'required',
-        description: 'New target: vercel, netlify, fly, server. It takes the place of --target.',
+        description:
+          'New target: vercel, netlify, fly, render, railway, server. It takes the place of --target.',
       },
       {
         name: '--domain',
@@ -286,7 +287,7 @@ export const COMMANDS: Command[] = [
       { code: 'namewire disconnect app.rishipaul.com --dry-run', caption: 'Preview only.' },
     ],
     changes:
-      'Deletes the domain’s managed records that are still exactly as namewire wrote them, saves a snapshot first, removes the domain from namewire.lock, then detaches it from the project on Vercel, Netlify or Fly. The detach is a line in the plan, so it only happens after your yes.',
+      'Deletes the domain’s managed records that are still exactly as namewire wrote them, saves a snapshot first, removes the domain from namewire.lock, then detaches it from the project on Vercel, Netlify, Fly, Render or Railway. The detach is a line in the plan, so it only happens after your yes.',
     never:
       'Records namewire didn’t create, and managed records you edited by hand. If the platform refuses to detach, the DNS change still stands and namewire prints how to remove it there.',
     notes: [
@@ -568,6 +569,44 @@ export const PLUGINS: PluginDoc[] = [
     ],
   },
   {
+    id: 'namify',
+    name: 'Namify',
+    kind: 'provider',
+    what: 'DNS host for domains sold through Namify partners. Every change adds, changes or deletes one record; records the plan doesn’t name are never touched.',
+    tokenUrl: 'https://docs.namify.tech/authentication',
+    scopes: ['Partner API key (Settings → API Key); nk_test_ for the sandbox, nk_live_ for production'],
+    credentials: [
+      { label: 'API key', env: 'NAMIFY_API_KEY' },
+      { label: 'Customer ID that owns the domains', env: 'NAMIFY_CUSTOMER_ID' },
+      {
+        label: 'API base URL (overrides the one picked from the key)',
+        env: 'NAMIFY_BASE_URL',
+        optional: true,
+      },
+    ],
+    setup: [
+      'In your Namify partner dashboard, open Settings → API Key and copy a key. nk_test_ keys work in the sandbox, nk_live_ keys in production.',
+      'Find the customer ID that owns the domains. Namify returns it when the customer signs up, and GET /api/v1/customers/details?email=… returns it later.',
+      'Activate DNS once for each domain (POST /api/v1/dns/activate). Namify won’t read or write records until you do, and namewire doesn’t do it for you.',
+      'Run namewire login namify, or set NAMIFY_API_KEY and NAMIFY_CUSTOMER_ID. nk_test_ keys go to the sandbox automatically; set NAMIFY_BASE_URL only to use another API address.',
+    ],
+    capabilities: [
+      'Lists the customer’s domain orders.',
+      'Reads A, AAAA, CNAME, MX, TXT, NS and SRV records. Creates, changes and deletes A, AAAA, CNAME, MX and TXT.',
+      'Namify records have no IDs, so a change replaces one value in place by its name and current value. It never moves a record to another name or type.',
+      'Lowest TTL 300 seconds; lower values are raised and the plan says so.',
+    ],
+    caveats: [
+      'The API key belongs to the partner account, and namewire only sees domains owned by the customer ID you set. A domain owned by another customer fails with ZONE_NOT_FOUND.',
+      'No CNAME at the root and no ALIAS: connect www and redirect the root to it.',
+      'ALIAS, CAA, NS and SRV records can’t be written. A plan that needs one is refused before anything is written.',
+      'No dry run: namewire checks the plan against the record types above instead.',
+      'Writes are never retried. If one times out it may still have happened: run namewire status, then make a new plan.',
+      'Records only take effect while the domain uses Namify’s nameservers.',
+      'About 10 requests a second per key. Reading a zone takes 7 calls, one per record type.',
+    ],
+  },
+  {
     id: 'aws',
     name: 'AWS Route 53',
     kind: 'provider',
@@ -820,6 +859,76 @@ export const PLUGINS: PluginDoc[] = [
     ],
   },
   {
+    id: 'render',
+    name: 'Render',
+    kind: 'target',
+    what: 'Adds the domain to a web service or static site, writes the records Render needs and waits for Render to verify them.',
+    tokenUrl: 'https://dashboard.render.com/u/settings?add-api-key',
+    scopes: [
+      'Workspace: only the one that owns the service',
+      'Services: Read & write (custom domains belong to the service; Render has no narrower permission)',
+    ],
+    credentials: [{ label: 'API key', env: 'RENDER_API_KEY' }],
+    setup: [
+      'Open the API keys page and click Create API key.',
+      'Workspace: pick only the workspace that owns the service.',
+      'Permissions: give Services Read & write. Leave everything else cleared.',
+      'Copy the key; Render shows it once. Run namewire login render, or set RENDER_API_KEY.',
+      'Find the service ID: open the service in the dashboard. It is the srv-… part of the URL. The exact service name also works if no other service has it.',
+    ],
+    capabilities: [
+      'Detected from render.yaml: the first service name in it, which you confirm. A Blueprint can hold several services; pick one with --project.',
+      'Subdomain: a CNAME to the service’s own onrender.com host. Root: an A record to 216.24.57.1, Render’s load balancer.',
+      'Disconnect and move detach the domain from the service as a step in the plan.',
+    ],
+    caveats: [
+      'Adding shop.com makes Render add www.shop.com as a redirect, and the other way round. namewire points only the name you connect and says so in the plan; connect the other name too for the redirect to work.',
+      'If Cloudflare hosts your DNS, check a root domain in Render’s dashboard: Render asks Cloudflare users for a CNAME, but namewire writes the A record.',
+      'Render is IPv4 only. The plan replaces other pointing records at the connected name, AAAA included.',
+      'Render doesn’t say which service owns a domain. If another service holds it, attach stops with a conflict and changes nothing on Render.',
+      'Live means Render reports the domain as verified. Render issues the certificate shortly after.',
+      'Background workers, cron jobs and private services have no public address and are refused. Wildcard domains aren’t supported.',
+      'If your domain has CAA records, they must allow letsencrypt.org and pki.goog.',
+      'Each Render plan includes a few custom domains (Hobby 2, Pro 15); extra ones are billed.',
+    ],
+  },
+  {
+    id: 'railway',
+    name: 'Railway',
+    kind: 'target',
+    what: 'Adds the domain to a service, then writes the exact records Railway makes for it and waits for HTTPS.',
+    tokenUrl: 'https://railway.com/account/tokens',
+    scopes: [
+      'Workspace: only the workspace that owns the project (a workspace token, not "No workspace")',
+      'Project tokens do not work here: they use a different header and are not supported yet',
+    ],
+    credentials: [{ label: 'Account or workspace token', env: 'RAILWAY_API_TOKEN' }],
+    setup: [
+      'Create a token on the tokens page. Choose the workspace that owns the project: a workspace token can’t reach your other workspaces.',
+      'Run namewire login railway, or set RAILWAY_API_TOKEN. Project tokens (RAILWAY_TOKEN) don’t work.',
+      {
+        text: 'Run railway link in the repo and namewire reads the project and service from it. Otherwise give the project as <projectId>/<serviceId>, both from the service’s URL on Railway (railway.com/project/<projectId>/service/<serviceId>).',
+        label: 'terminal',
+        code: 'railway link',
+      },
+      'namewire uses the production environment. For another one, add it as a third part: <projectId>/<serviceId>/<environment name or ID>.',
+    ],
+    capabilities: [
+      'Detected from railway link (confidence 0.9). railway.json or railway.toml alone hold no IDs, so you are asked for them.',
+      'Connecting takes two plans. Railway only makes the domain’s address once the domain is added, so the first plan adds it. The second, short plan writes the CNAME and ownership TXT record Railway then names. You approve each one.',
+      'Live means Railway has seen the TXT record and issued the HTTPS certificate.',
+      'Disconnect and move remove the domain from the service as a step in the plan.',
+    ],
+    caveats: [
+      'A root domain gets a CNAME too. namewire writes it as an ALIAS where your DNS host has one, and otherwise stops and suggests www.',
+      'Railway needs both records: without the TXT record the site answers 404.',
+      'Cloudflare proxy: set SSL/TLS to Full, not Full (strict). Names deeper than one level (a.b.shop.com) must be DNS only.',
+      'If the domain is already on another Railway service, adding it fails with a conflict. namewire never moves it.',
+      'If your domain has CAA records, they must allow letsencrypt.org.',
+      'Custom domain limits: Trial 1, Hobby 2 per service, Pro 20 per service.',
+    ],
+  },
+  {
     id: 'server',
     name: 'Server',
     kind: 'target',
@@ -832,7 +941,7 @@ export const PLUGINS: PluginDoc[] = [
       'Add the Caddyfile or certbot command connect prints, so the server serves HTTPS.',
     ],
     capabilities: [
-      'Detected from a Dockerfile with no Vercel, Netlify or Fly config; you are asked for the IP.',
+      'Detected from a Dockerfile with no Vercel, Netlify, Fly, Render or Railway config; you are asked for the IP.',
       'Private and reserved addresses are refused.',
     ],
     caveats: [
@@ -844,7 +953,7 @@ export const PLUGINS: PluginDoc[] = [
 
 export const GAPS = [
   'More DNS providers are planned: Name.com, NameSilo and DigitalOcean (v1.1), then Gandi, IONOS and Dynadot (v1.2).',
-  'More targets are planned: Cloudflare Pages, Render, Railway, DigitalOcean, Firebase and Amplify. Until then, the server target or paste-records mode covers many of them.',
+  'More targets are planned: Cloudflare Pages, DigitalOcean, Firebase and Amplify. Until then, the server target or paste-records mode covers many of them.',
   'Site builders without a domain API (Lovable, Bolt, Framer, Webflow) work through paste-records mode, in the CLI with --records.',
   'The MCP server plans with a target only; paste-records mode is CLI-only.',
 ]
@@ -877,7 +986,7 @@ export const MCP_TOOL_DOCS = [
   {
     name: 'plan_connect',
     inputs:
-      'domain (string), target (vercel, netlify, fly, server), project (string; the IP for server), provider? (string)',
+      'domain (string), target (vercel, netlify, fly, render, railway, server), project (string; the IP for server), provider? (string)',
     does: 'Builds a plan and returns its ID and the exact changes to show you. Changes nothing.',
     writes: false,
   },

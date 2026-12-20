@@ -17,3 +17,6 @@ coverage
 
 # Storybook build output
 storybook-static
+
+# Launch video renders (large media, not source)
+brag-output*/

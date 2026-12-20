@@ -49,3 +49,7 @@ second, short plan with:
   counts as done.
 - If the domain is already on another Railway service, adding it fails and namewire stops with a conflict. It never
   moves the domain.
+
+## Tests
+
+`pnpm test` runs offline against a fake API. The live contract test is skipped unless `NAMEWIRE_LIVE_RAILWAY_TOKEN` and `NAMEWIRE_LIVE_RAILWAY_PROJECT` (`<projectId>/<serviceId>`) are set; it is read-only.

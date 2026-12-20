@@ -69,7 +69,7 @@ namewire is for the person: any registrar, any host, sites that are already live
 **Once per machine**
 
 ```bash
-npx namewire login              # connect your DNS provider (Cloudflare, Porkbun, GoDaddy, Route 53…) and Vercel/Netlify/Fly (keys stay in your OS keychain)
+npx namewire login              # connect your DNS provider (Cloudflare, Porkbun, GoDaddy, Route 53…) and Vercel/Netlify/Fly/Render/Railway (keys stay in your OS keychain)
 npx namewire set-base rishipaul.com   # optional: new projects get <project>.rishipaul.com
 ```
 
@@ -96,7 +96,7 @@ npx namewire connect --domain rishipaul.com --records records.txt
 | `connect` | Detect, pick a domain, plan, apply, verify. Adopts domains already connected |
 | `status [domain]` | Connected? HTTPS valid? Anything drifted? When does it expire? |
 | `move --to <target>` | Move a domain to a new deploy target; the old project lets go once the new site is live |
-| `disconnect [domain]` | Remove only the records namewire created, then detach the domain from its Vercel, Netlify or Fly project |
+| `disconnect [domain]` | Remove only the records namewire created, then detach the domain from its Vercel, Netlify, Fly, Render or Railway project |
 | `undo [domain]` | Restore the snapshot taken before the last apply |
 | `doctor` | Check every key, API opt-in and allow-list, with a fix for each problem |
 | `mcp` | Run the MCP server on stdio |
@@ -134,7 +134,7 @@ flowchart LR
   E --> F[Verify<br/><sub>authoritative DNS → HTTPS</sub>]
 ```
 
-1. **Detect** the deploy target and project from files in the repo (`.vercel/project.json`, `fly.toml`, `netlify.toml`…). Asks when unsure.
+1. **Detect** the deploy target and project from files in the repo (`.vercel/project.json`, `fly.toml`, `netlify.toml`, `render.yaml`, `railway.json`…). Asks when unsure.
 2. **Discover** what is live now, at the platform and the DNS host.
 3. **Plan** the exact changes, Terraform-style (`+ CNAME app → …`), validated against DNS rules (no CNAME beside other records, apex flattening, CAA, provider TTL minimums).
 4. **Apply** after you type yes: re-check nothing changed since planning, snapshot the zone, attach, write.
@@ -179,9 +179,11 @@ flowchart LR
 | Vercel (and v0) | Domain API, fully automatic | v1 |
 | Netlify | Domain API, fully automatic | v1 |
 | Fly.io | Certificates API, fully automatic | v1 |
+| Render | Custom domains API, fully automatic | available now |
+| Railway | GraphQL API, fully automatic (a second short plan adds the records Railway names after attaching) | available now |
 | Any server / VPS | A/AAAA to its IP, plus a Caddy or certbot snippet | v1 |
 | Lovable · Bolt · Framer · Webflow | Paste-records mode | v1 (CLI `--records`, web app) |
-| Cloudflare Pages · Render · Railway · DigitalOcean · Firebase · Amplify | — | planned |
+| Cloudflare Pages · DigitalOcean · Firebase · Amplify | — | planned |
 
 ## Repository
 

@@ -120,7 +120,9 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
         'Build a plan to point a domain at a deployment. Changes nothing. Returns a plan ID and the exact changes, which must be shown to the user before apply_plan.',
       inputSchema: z.object({
         domain: z.string().describe('e.g. app.example.com'),
-        target: z.string().describe('Target id from detect_project: vercel, netlify, fly, server'),
+        target: z
+          .string()
+          .describe('Target id from detect_project: vercel, netlify, fly, render, railway, server'),
         project: z.string().describe('Project/app/site on the target, or the IP for target "server"'),
         provider: z
           .string()

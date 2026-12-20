@@ -87,6 +87,9 @@ const PLATFORM_FILES = [
   '.netlify/state.json',
   'netlify.toml',
   'fly.toml',
+  'render.yaml',
+  'railway.json',
+  'railway.toml',
 ]
 
 export const server = defineTarget({

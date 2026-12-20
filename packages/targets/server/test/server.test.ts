@@ -13,6 +13,13 @@ describe('server detect', () => {
     await writeFile(join(dir, 'fly.toml'), 'app = "x"\n')
     expect(await server.detect?.(dir)).toBeNull()
   })
+
+  it.each(['render.yaml', 'railway.json', 'railway.toml'])('steps aside for %s', async (file) => {
+    const dir = await mkdtemp(join(tmpdir(), 'dk-server-'))
+    await writeFile(join(dir, 'Dockerfile'), 'FROM node:26\n')
+    await writeFile(join(dir, file), '')
+    expect(await server.detect?.(dir)).toBeNull()
+  })
 })
 
 describe('server target', () => {
