@@ -20,6 +20,7 @@ const COLUMNS = [
     title: 'Developers',
     links: [
       { href: '/docs', label: 'Docs' },
+      { href: '/blogs', label: 'Guides' },
       { href: '/#cli', label: 'CLI' },
       { href: '/#mcp', label: 'MCP server' },
       { href: NPM_URL, label: 'npm package' },
