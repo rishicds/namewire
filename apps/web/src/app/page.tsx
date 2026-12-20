@@ -2,6 +2,7 @@ import { Coverage } from '@/features/landing/coverage'
 import { Hero } from '@/features/landing/hero'
 import { HeroDemo } from '@/features/landing/hero-demo'
 import { HowItWorks } from '@/features/landing/how-it-works'
+import { LaunchVideo } from '@/features/landing/launch-video'
 import { OssCta } from '@/features/landing/oss-cta'
 import { SafetyBento } from '@/features/landing/safety-bento'
 import { StarDrift } from '@/features/landing/star-drift'
@@ -15,6 +16,7 @@ export default function Home() {
     <div data-landing>
       <Hero />
       <WorksWith />
+      <LaunchVideo />
       <section
         aria-label="namewire running in a terminal and in a browser"
         className="mx-auto max-w-6xl px-5 py-12 sm:py-16 lg:py-24"
