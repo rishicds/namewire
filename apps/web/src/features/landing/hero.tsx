@@ -34,7 +34,10 @@ export function Hero() {
               <span className={s.lnI}>at any site</span>
             </span>
           </h1>
-          <p>See every change first. Nothing moves until you say yes</p>
+          <p>
+            No more fiddling with DNS records:{' '}
+            <span className="max-sm:block">see the plan, say yes, you&apos;re live</span>
+          </p>
           <div className={s.cta}>
             <CopyCommand />
             <Link href="/connect" className={cn(s.btn, s.solid)} data-intro-last>
