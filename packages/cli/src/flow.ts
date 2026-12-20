@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 import {
   type ApplyOutcome,
+  countConnect,
   NamewireError,
   type Plan,
   type VerifyResult,
@@ -80,6 +81,8 @@ export async function confirmAndApply(
     plan = outcome.followUp
   }
 
+  // Not awaited: the ping (≤2s) runs alongside verify instead of before it.
+  if (plan.kind === 'connect') void countConnect('cli', process.env)
   if (opts.verify === false || plan.kind === 'disconnect') return { plan, applied: true, outcome }
   return { plan, applied: true, outcome, verify: await verifyLive(rt, io, plan.domain) }
 }

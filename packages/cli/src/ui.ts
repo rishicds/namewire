@@ -1,5 +1,12 @@
 import * as p from '@clack/prompts'
-import { describePlan, formatChange, type Plan, toNamewireError } from '@rishicds/namewire-core'
+import {
+  describePlan,
+  formatChange,
+  type Plan,
+  TELEMETRY_NOTICE,
+  telemetryEnabled,
+  toNamewireError,
+} from '@rishicds/namewire-core'
 import pc from 'picocolors'
 
 /** How this run talks to the user: interactive prompts, or `--yes` / `--json` script mode. */
@@ -77,3 +84,31 @@ export function task(io: Io, message: string) {
 }
 
 export { p, pc }
+
+const ART = [
+  '███╗   ██╗ █████╗ ███╗   ███╗███████╗██╗    ██╗██╗██████╗ ███████╗',
+  '████╗  ██║██╔══██╗████╗ ████║██╔════╝██║    ██║██║██╔══██╗██╔════╝',
+  '██╔██╗ ██║███████║██╔████╔██║█████╗  ██║ █╗ ██║██║██████╔╝█████╗',
+  '██║╚██╗██║██╔══██║██║╚██╔╝██║██╔══╝  ██║███╗██║██║██╔══██╗██╔══╝',
+  '██║ ╚████║██║  ██║██║ ╚═╝ ██║███████╗╚███╔███╔╝██║██║  ██║███████╗',
+  '╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝ ╚══╝╚══╝ ╚═╝╚═╝  ╚═╝╚══════╝',
+]
+// One 256-colour shade per row: cyan at the top fading to violet.
+const SHADES = [51, 45, 39, 33, 63, 99]
+
+/** The startup banner: block letters, tagline, and the telemetry notice. */
+export function banner(
+  version: string,
+  color = pc.isColorSupported,
+  telemetry = telemetryEnabled(process.env),
+): string {
+  const paint = (s: string, i: number) => (color ? `\x1b[38;5;${SHADES[i]}m${s}\x1b[39m` : s)
+  return [
+    '',
+    ...ART.map((row, i) => `  ${paint(row, i)}`),
+    '',
+    `  ${pc.bold('Point any domain at any site.')} ${pc.dim(`v${version} · every change shown first`)}`,
+    ...(telemetry ? [`  ${pc.dim(TELEMETRY_NOTICE)}`] : []),
+    '',
+  ].join('\n')
+}

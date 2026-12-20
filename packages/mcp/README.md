@@ -17,3 +17,5 @@ namewire's engine as MCP tools, for AI agents. Usually run through the CLI:
 Nameserver changes, transfers, migrations and registration are never exposed. Errors come back as tool results with the same code and plain-English fix the CLI prints.
 
 Embedding it: `startMcpServer({ kit, targetPlugins, cwd, version })` serves stdio; `createServer(...)` returns the `McpServer` for other transports.
+
+Usage count: when `apply_plan` finishes a connect, the server sends one anonymous ping (`{"via":"mcp"}`, no domain or ID). `NAMEWIRE_TELEMETRY=0` or `DO_NOT_TRACK=1` in the server's environment turns it off.

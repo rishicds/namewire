@@ -2,6 +2,7 @@
 import { REPO_URL } from '@rishicds/namewire-core'
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
+import { banner } from './ui.ts'
 import { VERSION } from './version.ts'
 
 const main = defineCommand({
@@ -23,10 +24,15 @@ const main = defineCommand({
   },
 })
 
-// A one-line ask after every human run. stderr, so pipes stay clean; never in --json,
-// in the MCP server (stdout is the protocol) or CI. NAMEWIRE_NO_PROMO=1 turns it off.
+// Banner on open and a one-line star ask on exit, both on stderr so pipes stay clean;
+// never in --json, in the MCP server (stdout is the protocol) or CI.
 const args = process.argv.slice(2)
-if (!args.includes('--json') && args[0] !== 'mcp' && !process.env.CI && !process.env.NAMEWIRE_NO_PROMO) {
+const human = !args.includes('--json') && args[0] !== 'mcp' && !process.env.CI
+if (human && process.stderr.isTTY && !args.some((a) => a === '--version' || a === '-v')) {
+  process.stderr.write(banner(VERSION))
+}
+// NAMEWIRE_NO_PROMO=1 turns the star ask off.
+if (human && !process.env.NAMEWIRE_NO_PROMO) {
   process.once('exit', () =>
     process.stderr.write(`\n  ${pc.yellow('★')} Like namewire? Star it on GitHub: ${pc.cyan(REPO_URL)}\n\n`),
   )

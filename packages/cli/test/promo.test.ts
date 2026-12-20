@@ -53,3 +53,14 @@ describe('star promo', { timeout: 30_000 }, () => {
     expect((await namewire(['set-base'], { NAMEWIRE_NO_PROMO: '1' })).stderr).not.toContain(STAR)
   })
 })
+
+describe('banner', () => {
+  it('names the telemetry opt-out while telemetry is on', async () => {
+    const { banner } = await import('../src/ui.ts')
+    const on = banner('1.2.3', false, true)
+    expect(on).toContain('███╗   ██╗')
+    expect(on).toContain('v1.2.3')
+    expect(on).toContain('NAMEWIRE_TELEMETRY=0')
+    expect(banner('1.2.3', false, false)).not.toContain('NAMEWIRE_TELEMETRY')
+  })
+})

@@ -21,4 +21,6 @@ Keys can also come from environment variables (`CLOUDFLARE_API_TOKEN`, `VERCEL_T
 
 Files it writes: `namewire.lock` (records it manages) and `domains.config.ts` (your choices) in the project folder; plans and snapshots in `~/.namewire` (override with `NAMEWIRE_HOME`).
 
+Usage count: when a connect finishes, the CLI sends one anonymous ping (`{"via":"cli"}`, no domain or ID) so we know how many domains namewire has connected. `NAMEWIRE_TELEMETRY=0` or `DO_NOT_TRACK=1` turns it off.
+
 Full docs: [namewire.rishipaul.com/docs](https://namewire.rishipaul.com/docs) · Source: [github.com/rishicds/namewire](https://github.com/rishicds/namewire) · MIT

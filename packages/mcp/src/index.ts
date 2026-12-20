@@ -9,6 +9,7 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import { serveStdio } from '@modelcontextprotocol/server/stdio'
 import {
+  countConnect,
   describePlan,
   detectTargets,
   formatChange,
@@ -160,6 +161,7 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
             data: { outcome },
           }
         }
+        if (outcome.plan.kind === 'connect') void countConnect('mcp', process.env)
         const verify = await kit.verify(outcome.plan.domain, { timeoutMs: 120_000 })
         const text = `${
           verify.live
