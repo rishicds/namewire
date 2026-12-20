@@ -6,6 +6,7 @@
       "!**/dist",
       "!**/.next",
       "!**/storybook-static",
+      "!**/brag-output*",
       "!**/node_modules",
       "!**/next-env.d.ts",
       "!**/.claude",
