@@ -1,5 +1,31 @@
 # namewire
 
+## 0.2.1
+
+### Patch Changes
+
+- c434753: A root domain at GoDaddy can now be connected to a platform that needs a CNAME there (Railway, Render and others). namewire connects `www` and forwards the root to it with a 301, shown in the plan, removed on disconnect and restored by undo. GoDaddy forwarding needs your customer number (`GODADDY_SHOPPER_ID` or `namewire login godaddy`).
+- ac195eb: The CLI says when a newer version is out, from a once-a-day check of the npm registry. `NO_UPDATE_NOTIFIER=1` turns it off.
+- Updated dependencies [c434753]
+  - @rishicds/namewire-core@0.3.0
+  - @rishicds/namewire-provider-godaddy@0.2.0
+  - @rishicds/namewire-mcp@0.2.1
+  - @rishicds/namewire-provider-aws@0.1.2
+  - @rishicds/namewire-provider-azure@0.1.2
+  - @rishicds/namewire-provider-cloudflare@0.1.2
+  - @rishicds/namewire-provider-gcp@0.1.2
+  - @rishicds/namewire-provider-hostinger@0.1.2
+  - @rishicds/namewire-provider-namecheap@0.1.2
+  - @rishicds/namewire-provider-namify@0.1.2
+  - @rishicds/namewire-provider-porkbun@0.1.2
+  - @rishicds/namewire-provider-spaceship@0.1.2
+  - @rishicds/namewire-target-fly@0.1.2
+  - @rishicds/namewire-target-netlify@0.1.2
+  - @rishicds/namewire-target-railway@0.1.2
+  - @rishicds/namewire-target-render@0.1.2
+  - @rishicds/namewire-target-server@0.1.2
+  - @rishicds/namewire-target-vercel@0.1.2
+
 ## 0.2.0
 
 ### Minor Changes

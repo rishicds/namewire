@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-provider-porkbun",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Porkbun DNS adapter for namewire: records, per-domain API access and dry-run validation.",
   "license": "MIT",
   "type": "module",
