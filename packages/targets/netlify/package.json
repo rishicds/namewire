@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-target-netlify",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "namewire deploy target for Netlify: attaches domains to a site and reads the records it needs.",
   "license": "MIT",
   "type": "module",

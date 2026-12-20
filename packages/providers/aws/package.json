@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-provider-aws",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AWS Route 53 adapter for namewire.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-provider-cloudflare",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cloudflare DNS adapter for namewire: zones, records and batch writes over the Cloudflare API.",
   "license": "MIT",
   "type": "module",

@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-target-vercel",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "namewire deploy target for Vercel: attaches domains and reads the records each project needs.",
   "license": "MIT",
   "type": "module",

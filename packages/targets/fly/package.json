@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-target-fly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "namewire deploy target for Fly.io: issues the certificate and reads the records an app needs.",
   "license": "MIT",
   "type": "module",
