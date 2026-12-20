@@ -7,11 +7,19 @@ import {
   hashRecords,
   type Plan,
   type PlanDetach,
+  type PlanForward,
   type PlanKind,
   type PlanTarget,
   planScope,
 } from '../domain/plan.ts'
-import { type DnsRecord, type LiveRecord, normalizeRecord, recordKey, zoneFor } from '../domain/records.ts'
+import {
+  type DnsRecord,
+  isApex,
+  type LiveRecord,
+  normalizeRecord,
+  recordKey,
+  zoneFor,
+} from '../domain/records.ts'
 import { validateRecords } from '../domain/rules.ts'
 import type {
   DnsLookup,
@@ -158,6 +166,7 @@ export function createKit(deps: KitDeps) {
     adopted?: LiveRecord[]
     target?: PlanTarget
     detach?: PlanDetach
+    forward?: PlanForward
     warnings?: string[]
     scopeExtra?: DnsRecord[]
   }): Promise<Plan> {
@@ -175,6 +184,7 @@ export function createKit(deps: KitDeps) {
       provider: input.provider.id,
       target: input.target,
       ...(input.detach && { detach: input.detach }),
+      ...(input.forward && { forward: input.forward }),
       changes: input.changes,
       adopted: input.adopted ?? [],
       scope,
@@ -203,8 +213,11 @@ export function createKit(deps: KitDeps) {
 
   const plan = (req: PlanRequest) => buildPlan(req)
 
-  /** `carried`: a move's detach that waits for a follow-up plan, so it isn't lost. */
-  async function buildPlan(req: PlanRequest, carried?: PlanDetach): Promise<Plan> {
+  /**
+   * `carried`: a move's detach that waits for a follow-up plan, so it isn't lost. `forwardFrom`: the
+   * root this www plan forwards (see below), also carried into the follow-up.
+   */
+  async function buildPlan(req: PlanRequest, carried?: PlanDetach, forwardFrom?: string): Promise<Plan> {
     const domain = req.domain.trim().toLowerCase().replace(/\.$/, '')
     const { provider, zone } = await locate(domain, req.provider)
     const lock = await store.getLock(domain)
@@ -225,6 +238,14 @@ export function createKit(deps: KitDeps) {
           },
         )
       }
+      // A root domain needs a CNAME (or, like Railway, a per-domain one we can't see yet) at a provider that
+      // can neither flatten nor ALIAS it, but can forward: connect www and forward the root to it.
+      const caps = provider.capabilities
+      const rootCname =
+        inspection.records.some((r) => r.type === 'CNAME' && isApex(normalizeRecord(r, zone).name, zone)) ||
+        (inspection.records.length === 0 && !inspection.attached)
+      if (domain === zone && !caps.apexFlattening && !caps.alias && provider.setForward && rootCname)
+        return buildPlan({ ...req, domain: `www.${zone}` }, carried, zone)
       desired = [...desired, ...inspection.records]
       target = { id: t.id, name: t.name, project: req.target.project, attach: !inspection.attached }
       issuers = t.certificateIssuers
@@ -257,6 +278,16 @@ export function createKit(deps: KitDeps) {
       warnings.push(`Replaces ${r.type} ${r.name} → ${r.content}, which was set up outside namewire.`)
     }
     warnings.push(...targetWarnings)
+    let forward: PlanForward | undefined
+    if (forwardFrom) {
+      forward = { from: forwardFrom, to: `https://${domain}/` }
+      warnings.push(
+        `Your DNS host can’t point the root of ${forwardFrom} at ${target?.name ?? 'this site'}, so namewire connects ${domain} and forwards ${forwardFrom} to it. While forwarding is on, the host manages ${forwardFrom}’s own records.`,
+      )
+      const current = await provider.getForward?.(forwardFrom)
+      if (current && current !== forward.to)
+        warnings.push(`${forwardFrom} forwards to ${current} now; this replaces that.`)
+    }
     const old = lock?.target
     const moved = old && (old.id !== req.target?.id || old.project !== req.target?.project)
     const detach = carried ?? (moved ? leaving(domain, old, warnings) : undefined)
@@ -270,6 +301,7 @@ export function createKit(deps: KitDeps) {
       adopted,
       target,
       detach,
+      forward,
       warnings,
       scopeExtra: records,
     })
@@ -294,6 +326,7 @@ export function createKit(deps: KitDeps) {
       live,
       changes,
       detach,
+      ...(lock.forward && { forward: { from: lock.forward, to: null } }),
       warnings,
       scopeExtra: lock.records,
     })
@@ -318,6 +351,7 @@ export function createKit(deps: KitDeps) {
       provider,
       live,
       changes,
+      forward: snapshot.forward,
       scopeExtra: snapshot.records.filter(under),
     })
   }
@@ -327,12 +361,21 @@ export function createKit(deps: KitDeps) {
    * leave the name resolving to nothing. Put the names this plan touched back to the
    * snapshot just taken; only if that fails too does the user have to run undo.
    */
-  async function rollBack(provider: Provider, plan: Plan, snapshot: Snapshot, cause: unknown) {
+  /** `forwardChanged`: apply already removed the plan's forward, so it goes back too. */
+  async function rollBack(
+    provider: Provider,
+    plan: Plan,
+    snapshot: Snapshot,
+    cause: unknown,
+    forwardChanged = false,
+  ) {
     const err = toNamewireError(cause)
     try {
       const live = await readLive(provider, plan.zone)
       const changes = diffRestore(snapshot.records, live, plan.scope)
       if (changes.length > 0) await provider.applyChanges(plan.zone, changes)
+      const f = snapshot.forward
+      if (f && forwardChanged) await provider.setForward?.(plan.zone, f.from, f.to)
       return new NamewireError(
         err.code,
         `${err.message} Nothing was left half-done: ${plan.domain} is back the way it was.`,
@@ -388,19 +431,45 @@ export function createKit(deps: KitDeps) {
       takenAt: now().toISOString(),
       records: live,
     }
+    const fwd = plan.forward
+    if (fwd) {
+      if (!provider.setForward)
+        throw new NamewireError('NOT_CONFIGURED', `${plan.provider} can't forward ${fwd.from}.`)
+      snapshot.forward = { from: fwd.from, to: (await provider.getForward?.(fwd.from)) ?? null }
+    }
     await store.saveSnapshot(snapshot)
 
     const target = plan.target ? targetById(plan.target.id) : undefined
     if (target && plan.target?.attach) await target.attach(plan.target.project, plan.domain)
+    // Removing a forward unlocks the name's own records, so it goes before the DNS changes.
+    if (fwd && !fwd.to) await provider.setForward?.(plan.zone, fwd.from, null)
     if (plan.changes.length > 0) {
       try {
         await provider.applyChanges(plan.zone, plan.changes)
       } catch (e) {
-        throw await rollBack(provider, plan, snapshot, e)
+        throw await rollBack(provider, plan, snapshot, e, Boolean(fwd && !fwd.to))
       }
     }
 
-    const after = await readLive(provider, plan.zone)
+    // Records the platform only names after attach (Railway) mean a follow-up plan, and a forward waits for it.
+    const pending =
+      target && plan.target && plan.kind === 'connect'
+        ? await target.inspect(plan.target.project, plan.domain, plan.zone)
+        : undefined
+    let after = await readLive(provider, plan.zone)
+    const missing = (pending?.records ?? []).some(
+      (r) => !after.some((a) => recordKey(a) === recordKey(normalizeRecord(r, plan.zone))),
+    )
+    const forwarded = Boolean(fwd?.to && !missing)
+    if (fwd?.to && forwarded) {
+      try {
+        await provider.setForward?.(plan.zone, fwd.from, fwd.to)
+      } catch (e) {
+        throw await rollBack(provider, plan, snapshot, e)
+      }
+      after = await readLive(provider, plan.zone)
+    }
+
     if (plan.kind === 'disconnect') {
       await store.deleteLock(plan.domain)
       const detachError = old && plan.detach ? await detachOld(plan, old, plan.detach) : undefined
@@ -414,6 +483,7 @@ export function createKit(deps: KitDeps) {
       ),
     ])
     const previous = await store.getLock(plan.domain)
+    const lockForward = plan.kind === 'connect' ? (forwarded ? fwd?.from : previous?.forward) : undefined
     const keepFromLock =
       plan.kind === 'restore' ? [] : (previous?.records ?? []).filter((r) => !plan.scope.includes(r.name))
     await store.putLock({
@@ -426,19 +496,17 @@ export function createKit(deps: KitDeps) {
           ? undefined
           : previous?.target,
       records: [...keepFromLock, ...after.filter((r) => wanted.has(recordKey(r)))],
+      ...(lockForward && { forward: lockForward }),
       updatedAt: now().toISOString(),
     })
 
     let followUp: Plan | undefined
-    if (target && plan.target) {
-      const inspection = await target.inspect(plan.target.project, plan.domain, plan.zone)
-      const have = new Set(after.map(recordKey))
-      if (inspection.records.some((r) => !have.has(recordKey(normalizeRecord(r, plan.zone))))) {
-        followUp = await buildPlan(
-          { domain: plan.domain, target: { id: plan.target.id, project: plan.target.project } },
-          plan.detach,
-        )
-      }
+    if (target && plan.target && missing) {
+      followUp = await buildPlan(
+        { domain: plan.domain, target: { id: plan.target.id, project: plan.target.project } },
+        plan.detach,
+        fwd?.to ? fwd.from : undefined,
+      )
     }
     if (followUp || !old || !plan.detach) return { plan, snapshotId: snapshot.id, followUp }
 

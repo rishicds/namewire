@@ -30,7 +30,13 @@ const CAPS: ProviderCapabilities = {
 /** A Provider adapter backed by a Map. Inspect or mutate `zones` from tests. */
 export function memoryProvider(
   zones: Record<string, DnsRecord[]>,
-  opts: { id?: string; capabilities?: Partial<ProviderCapabilities> } = {},
+  opts: {
+    id?: string
+    capabilities?: Partial<ProviderCapabilities>
+    /** Give it registrar forwarding, like GoDaddy. `forwards` seeds it: name → URL. */
+    forwarding?: boolean
+    forwards?: Record<string, string>
+  } = {},
 ) {
   let seq = 0
   const state = new Map<string, LiveRecord[]>(
@@ -44,11 +50,12 @@ export function memoryProvider(
     if (!records) throw new NamewireError('ZONE_NOT_FOUND', `Zone ${zone} not found.`)
     return records
   }
-  const provider: Provider & { zones: typeof state; calls: Change[][] } = {
+  const provider: Provider & { zones: typeof state; calls: Change[][]; forwards: Map<string, string> } = {
     id: opts.id ?? 'memory',
     capabilities: { ...CAPS, ...opts.capabilities },
     zones: state,
     calls: [],
+    forwards: new Map(Object.entries(opts.forwards ?? {})),
     listDomains: async () => [...state.keys()].map((name) => ({ name })),
     listRecords: async (zone) => structuredClone(zoneRecords(zone)),
     getNameservers: async () => ['ns1.memory.test', 'ns2.memory.test'],
@@ -64,6 +71,13 @@ export function memoryProvider(
       }
       state.set(zone, records)
     },
+  }
+  if (opts.forwarding) {
+    provider.getForward = async (fqdn) => provider.forwards.get(fqdn)
+    provider.setForward = async (_zone, fqdn, url) => {
+      if (url) provider.forwards.set(fqdn, url)
+      else provider.forwards.delete(fqdn)
+    }
   }
   return provider
 }

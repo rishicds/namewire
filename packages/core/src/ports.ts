@@ -7,7 +7,7 @@
  *   Store     lockfile, saved plans, snapshots    (files for the CLI, a DB for the web app)
  *   DnsLookup authoritative DNS queries           (node:dns, or a fake)
  */
-import type { Change, Plan } from './domain/plan.ts'
+import type { Change, Plan, PlanForward } from './domain/plan.ts'
 import type { DnsRecord, LiveRecord } from './domain/records.ts'
 
 // ── Provider ──────────────────────────────────────────────────────────────────
@@ -54,6 +54,14 @@ export interface Provider {
   /** Validate-only write, used while planning. Throws a NamewireError if it would fail. */
   validateChanges?(zone: string, changes: readonly Change[]): Promise<void>
   checkAvailability?(names: readonly string[]): Promise<Quote[]>
+  /**
+   * Registrar forwarding (GoDaddy): an HTTP redirect for a name, run by the provider. How a root domain
+   * reaches a site that needs a CNAME when the provider has neither flattening nor ALIAS.
+   * `getForward` is read-only and returns the URL the name forwards to, if any.
+   */
+  getForward?(fqdn: string): Promise<string | undefined>
+  /** Forward `fqdn` to `url` with a 301, replacing any forward it had; `null` removes it. */
+  setForward?(zone: string, fqdn: string, url: string | null): Promise<void>
 }
 
 // ── Target ────────────────────────────────────────────────────────────────────
@@ -163,6 +171,8 @@ export interface LockEntry {
   provider: string
   target?: { id: string; project: string }
   records: LiveRecord[]
+  /** A name namewire forwards to this domain (the root, when this is www). Disconnect removes it. */
+  forward?: string
   updatedAt: string
 }
 
@@ -171,6 +181,8 @@ export interface Snapshot {
   zone: string
   takenAt: string
   records: LiveRecord[]
+  /** The forward a plan changed, as it was before. */
+  forward?: PlanForward
 }
 
 export interface Store {

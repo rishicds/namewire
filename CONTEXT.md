@@ -58,6 +58,10 @@ A **Plan** whose live **Records** changed after it was built. Never applied; the
 **Follow-up plan**:
 A second **Plan** some **Targets** need after attach, when they only then reveal an ownership record.
 
+**Forward**:
+An HTTP redirect the **Provider** runs for a name, part of a **Plan**. Used when a root **Domain** needs a CNAME and the **Provider** has neither flattening nor ALIAS (GoDaddy): namewire connects `www` and forwards the root to it. Set after the DNS changes; disconnect removes it and undo puts back the one before.
+_Avoid_: redirect (that is the site's job), masking
+
 **Verify**:
 Asking the **Zone**'s own nameservers, the **Target** and the site over HTTPS whether the **Domain** is live.
 _Avoid_: check (too vague), propagate

@@ -36,7 +36,7 @@ export async function confirmAndApply(
   let plan = first
   let outcome: ApplyOutcome | undefined
   const providerName = rt.pluginById(plan.provider)?.name ?? plan.provider
-  const noop = (pl: Plan) => pl.changes.length === 0 && !pl.target?.attach && !pl.detach
+  const noop = (pl: Plan) => pl.changes.length === 0 && !pl.target?.attach && !pl.detach && !pl.forward
 
   for (;;) {
     if (!io.json) renderPlan(plan, providerName)

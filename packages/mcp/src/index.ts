@@ -13,6 +13,7 @@ import {
   describePlan,
   detectTargets,
   formatChange,
+  formatForward,
   type Kit,
   type Plan,
   REPO_URL,
@@ -62,10 +63,11 @@ export function renderPlanText(plan: Plan): string {
       ? [`↗ attach ${plan.domain} to ${plan.target.project} on ${plan.target.name}`]
       : []),
     ...plan.changes.map(formatChange),
+    ...(plan.forward ? [formatForward(plan.forward)] : []),
     ...(plan.detach ? [`↘ detach ${plan.domain} from ${plan.detach.project} on ${plan.detach.name}`] : []),
     ...plan.warnings.map((w) => `! ${w}`),
     `${s.counts} · provider ${plan.provider} · plan ${plan.id}`,
-    plan.changes.length || plan.target?.attach || plan.detach
+    plan.changes.length || plan.target?.attach || plan.detach || plan.forward
       ? 'Show this plan to the user and get an explicit yes before calling apply_plan with this plan ID.'
       : 'No DNS changes: applying only records this domain as managed.',
   ].join('\n')

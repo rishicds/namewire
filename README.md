@@ -204,6 +204,7 @@ flowchart LR
 | DNS changed between plan and apply | Refuses (`STALE_PLAN`) and asks you to re-plan |
 | Domain attached to another project | Stops and asks. Never takes it over |
 | CAA record blocks the certificate | Stops before apply and shows the record to add |
+| Root domain needs a CNAME the DNS host can't serve (GoDaddy + Railway, Render, Vercel…) | Connects `www` and forwards the root to it with a 301, if the host can forward. Shown in the plan; undone like everything else |
 | Anything went wrong | `namewire undo` restores the pre-apply snapshot through the same plan-and-confirm flow |
 | Keys | OS keychain (CLI) · narrowest scopes each provider offers · never sent to our servers |
 

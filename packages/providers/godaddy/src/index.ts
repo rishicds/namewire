@@ -33,7 +33,11 @@ const ACCESS_FIX =
   'then run `namewire login godaddy`.'
 const SCOPE_FIX =
   `The GoDaddy token is missing a permission. At ${TOKEN_URL} create a token with domains.domain:read and ` +
-  'domains.dns:update (or the whole "Domains & DNS" bundle), then run `namewire login godaddy`.'
+  'domains.dns:update (or the whole "Domains & DNS" bundle; forwarding the root domain also needs ' +
+  'domains.domain:update), then run `namewire login godaddy`.'
+const CUSTOMER_FIX =
+  'In GoDaddy, click your name (top right): the Customer number is listed there. Run `namewire login godaddy` ' +
+  'and enter it, or set GODADDY_SHOPPER_ID.'
 
 const Link = z.looseObject({ rel: z.string(), href: z.string() })
 const page = <T extends z.ZodType>(item: T) =>
@@ -65,6 +69,8 @@ export interface GoDaddyOptions {
   token: string
   /** `ote` uses GoDaddy's test environment. */
   environment?: 'production' | 'ote'
+  /** The account's customer number. Only forwarding needs it, to look up the v2 API's customer ID. */
+  shopperId?: string
   fetch?: typeof fetch
   backoffMs?: number
 }
@@ -72,9 +78,11 @@ export interface GoDaddyOptions {
 export function createGoDaddyProvider({
   token,
   environment = 'production',
+  shopperId,
   fetch,
   backoffMs,
 }: GoDaddyOptions): Provider {
+  const origin = new URL(BASE_URL[environment]).origin
   const options = {
     service: 'GoDaddy',
     baseUrl: BASE_URL[environment],
@@ -103,6 +111,27 @@ export function createGoDaddyProvider({
   }
 
   const details = (zone: string) => http(`domain-names/${zone}`, GdDomain)
+
+  // Forwarding is v2-only and keyed by a customer UUID that v1 shoppers returns for the customer number.
+  // https://developer.godaddy.com/docs/api-users/domains/manage/forwarding
+  let customerId: Promise<string> | undefined
+  const forwards = (fqdn: string) => {
+    if (!shopperId?.trim())
+      throw new NamewireError('NOT_CONFIGURED', `GoDaddy needs your customer number to forward ${fqdn}.`, {
+        fix: CUSTOMER_FIX,
+      })
+    customerId ??= http(
+      `${origin}/v1/shoppers/${encodeURIComponent(shopperId.trim())}`,
+      z.looseObject({ customerId: z.string() }),
+      { query: { includes: 'customerId' } },
+    ).then((s) => s.customerId)
+    customerId.catch(() => {
+      customerId = undefined
+    })
+    return customerId.then((id) => `${origin}/v2/customers/${id}/domains/forwards/${fqdn}`)
+  }
+  // The reference shows a list; the guide shows one object.
+  const Forward = z.looseObject({ fqdn: z.string().optional(), url: z.string() })
 
   async function assertGoDaddyDns(zone: string) {
     const ns = await details(zone).then(
@@ -177,6 +206,32 @@ export function createGoDaddyProvider({
     },
 
     getNameservers: async (zone) => (await details(zone)).nameServers ?? [],
+
+    async getForward(fqdn) {
+      const url = await forwards(fqdn)
+      try {
+        const res = await http(url, z.union([Forward, z.array(Forward)]))
+        const list = Array.isArray(res) ? res : [res]
+        return (list.find((f) => !f.fqdn || f.fqdn.toLowerCase() === fqdn) ?? list[0])?.url
+      } catch (e) {
+        if (isNamewireError(e) && e.code === 'ZONE_NOT_FOUND') return undefined
+        throw e
+      }
+    },
+
+    async setForward(_zone, fqdn, to) {
+      const url = await forwards(fqdn)
+      if (to)
+        return void (await write(url, z.unknown(), {
+          method: 'PUT',
+          body: { fqdn, type: 'REDIRECT_PERMANENT', url: to },
+        }))
+      try {
+        await write(url, z.unknown(), { method: 'DELETE' })
+      } catch (e) {
+        if (!(isNamewireError(e) && e.code === 'ZONE_NOT_FOUND')) throw e
+      }
+    },
   }
 }
 
@@ -291,7 +346,7 @@ export const godaddy = defineProvider({
   name: 'GoDaddy',
   tokenUrl: TOKEN_URL,
   docsUrl: 'https://developer.godaddy.com/docs/api-users/domains/manage/dns',
-  scopes: ['domains.domain:read', 'domains.dns:update'],
+  scopes: ['domains.domain:read', 'domains.dns:update', 'domains.domain:update (to forward a root domain)'],
   credentials: [
     { key: 'token', label: 'Personal Access Token', secret: true, env: 'GODADDY_PAT' },
     {
@@ -299,6 +354,12 @@ export const godaddy = defineProvider({
       label: 'Environment ("ote" for the GoDaddy test API)',
       optional: true,
       env: 'GODADDY_ENVIRONMENT',
+    },
+    {
+      key: 'shopperId',
+      label: 'Customer number (click your name in GoDaddy; needed to forward a root domain)',
+      optional: true,
+      env: 'GODADDY_SHOPPER_ID',
     },
   ],
   setupHint:
@@ -311,7 +372,11 @@ export const godaddy = defineProvider({
         'NOT_CONFIGURED',
         `GoDaddy environment must be "production" or "ote", got "${env}".`,
       )
-    return createGoDaddyProvider({ token: creds.token, environment: env === 'ote' ? 'ote' : 'production' })
+    return createGoDaddyProvider({
+      token: creds.token,
+      environment: env === 'ote' ? 'ote' : 'production',
+      ...(creds.shopperId && { shopperId: creds.shopperId }),
+    })
   },
 })
 

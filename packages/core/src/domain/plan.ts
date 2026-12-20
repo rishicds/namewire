@@ -16,6 +16,12 @@ export interface PlanTarget {
   attach: boolean
 }
 
+/** A registrar forward the plan sets (`to` a URL) or removes (`to: null`). */
+export interface PlanForward {
+  from: string
+  to: string | null
+}
+
 /** The project a domain leaves: the target it was attached to before this plan. */
 export interface PlanDetach {
   id: string
@@ -43,6 +49,11 @@ export interface Plan {
    * disconnect, and only once the new site is live for a move.
    */
   detach?: PlanDetach
+  /**
+   * Set after the DNS changes, so the name it forwards to already works; removed before them, because
+   * the provider locks the forwarded name's own records while the forward is on.
+   */
+  forward?: PlanForward
   /** Ordered: deletes, then updates, then creates (so a CNAME can replace an A record). */
   changes: Change[]
   /** Records that are already correct and will be adopted into the lockfile untouched. */
@@ -209,6 +220,12 @@ export function describePlan(plan: Plan): PlanSummary {
       : `your ${plan.target.name} site`
   const notes: string[] = []
   const detach = plan.detach
+  const fwd = plan.forward
+  const forwardNote = fwd
+    ? fwd.to
+      ? `Forwards ${fwd.from} to ${new URL(fwd.to).host}.`
+      : `Stops forwarding ${fwd.from}.`
+    : undefined
 
   if (plan.kind === 'disconnect') {
     const from = detach ? `your ${detach.name} site` : site
@@ -220,6 +237,7 @@ export function describePlan(plan: Plan): PlanSummary {
           : `Nothing to remove for ${plan.domain}.`,
       notes: [
         'Only records namewire created are removed. Everything else stays.',
+        ...(forwardNote ? [forwardNote] : []),
         ...(detach ? [`Detaches ${plan.domain} from ${detach.project} on ${detach.name} after that.`] : []),
       ],
       counts,
@@ -228,12 +246,12 @@ export function describePlan(plan: Plan): PlanSummary {
   if (plan.kind === 'restore') {
     return {
       headline: `Put ${plan.domain} back the way it was.`,
-      notes: ['Restores the saved snapshot.'],
+      notes: ['Restores the saved snapshot.', ...(forwardNote ? [forwardNote] : [])],
       counts,
     }
   }
 
-  if (plan.changes.length === 0 && !plan.target?.attach && !detach) {
+  if (plan.changes.length === 0 && !plan.target?.attach && !detach && !fwd) {
     return {
       headline: `No changes. Adopting ${plan.domain}.`,
       notes: ['It is already set up correctly.'],
@@ -241,6 +259,7 @@ export function describePlan(plan: Plan): PlanSummary {
     }
   }
   if (plan.target?.attach) notes.push(`Adds ${plan.domain} to ${plan.target.project} on ${plan.target.name}.`)
+  if (forwardNote) notes.push(forwardNote)
   if (detach)
     notes.push(`Detaches ${plan.domain} from ${detach.project} on ${detach.name} once the new site is live.`)
   notes.push(
@@ -248,6 +267,10 @@ export function describePlan(plan: Plan): PlanSummary {
   )
   return { headline: `Point ${plan.domain} at ${site}.`, notes, counts }
 }
+
+/** The CLI/MCP plan line for a forward. */
+export const formatForward = (f: PlanForward) =>
+  f.to ? `» forward ${f.from} → ${f.to} (301)` : `» stop forwarding ${f.from}`
 
 /** Plain-words description of a record for "Show details" in the web app. */
 export function explainRecord(r: DnsRecord, zone: string): string {

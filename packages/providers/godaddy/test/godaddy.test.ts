@@ -8,7 +8,7 @@ type Route = (call: Call) => [number, unknown] | undefined
 
 const BASE = 'https://api.godaddy.com/v3/domains/'
 
-function setup(route: Route, environment?: 'ote') {
+function setup(route: Route, environment?: 'ote', shopperId?: string) {
   const calls: Call[] = []
   const fetch = (async (input: URL, init: RequestInit = {}) => {
     const call = {
@@ -21,7 +21,13 @@ function setup(route: Route, environment?: 'ote') {
     const [status, json] = route(call) ?? [404, { code: 'NOT_FOUND', message: 'No route' }]
     return new Response(json === undefined ? null : JSON.stringify(json), { status })
   }) as typeof globalThis.fetch
-  const p = createGoDaddyProvider({ token: 'pat1', fetch, backoffMs: 0, ...(environment && { environment }) })
+  const p = createGoDaddyProvider({
+    token: 'pat1',
+    fetch,
+    backoffMs: 0,
+    ...(environment && { environment }),
+    ...(shopperId && { shopperId }),
+  })
   return { p, calls, path: (c: Call | undefined) => c && `${c.method} ${c.url.href.replace(BASE, '')}` }
 }
 
@@ -312,4 +318,53 @@ describe.skipIf(!LIVE_TOKEN || !LIVE_ZONE)('live contract', () => {
       LIVE_ZONE as string,
     )
   }, 120_000)
+})
+
+describe('forwarding the root domain', () => {
+  const FWD = 'https://api.godaddy.com/v2/customers/cust-uuid/domains/forwards/rishipaul.com'
+  const shopper = (c: Call): [number, unknown] | undefined =>
+    c.url.href === 'https://api.godaddy.com/v1/shoppers/123456789?includes=customerId'
+      ? [200, { shopperId: '123456789', customerId: 'cust-uuid' }]
+      : undefined
+
+  it('reads, sets and removes a 301 through the v2 API, looking the customer ID up once', async () => {
+    let rule: unknown
+    const forwards: Route = (c) => {
+      if (!c.url.href.startsWith(FWD)) return undefined
+      if (c.method === 'GET')
+        return rule ? [200, [rule]] : [404, { code: 'NOT_FOUND', message: 'No forwarding' }]
+      rule = c.method === 'PUT' ? c.body : undefined
+      return [204, undefined]
+    }
+    const { p, calls } = setup((c) => shopper(c) ?? forwards(c), undefined, '123456789')
+    expect(await p.getForward?.('rishipaul.com')).toBeUndefined()
+    await p.setForward?.('rishipaul.com', 'rishipaul.com', 'https://www.rishipaul.com/')
+    expect(rule).toEqual({
+      fqdn: 'rishipaul.com',
+      type: 'REDIRECT_PERMANENT',
+      url: 'https://www.rishipaul.com/',
+    })
+    expect(await p.getForward?.('rishipaul.com')).toBe('https://www.rishipaul.com/')
+    await p.setForward?.('rishipaul.com', 'rishipaul.com', null)
+    expect(calls.filter((c) => c.url.pathname.startsWith('/v1/shoppers'))).toHaveLength(1)
+    expect(calls.map((c) => c.method)).toEqual(['GET', 'GET', 'PUT', 'GET', 'DELETE'])
+  })
+
+  it('reads the single-object shape the guide shows too', async () => {
+    const { p } = setup(
+      (c) =>
+        shopper(c) ?? [200, { fqdn: 'rishipaul.com', type: 'REDIRECT_PERMANENT', url: 'https://x.com/' }],
+      undefined,
+      '123456789',
+    )
+    expect(await p.getForward?.('rishipaul.com')).toBe('https://x.com/')
+  })
+
+  it('asks for the customer number when it was not given', async () => {
+    const { p, calls } = setup(() => undefined)
+    const err = (await p.getForward?.('rishipaul.com').catch((e) => e)) as NamewireError
+    expect(err.code).toBe('NOT_CONFIGURED')
+    expect(err.fix).toMatch(/customer number/i)
+    expect(calls).toHaveLength(0)
+  })
 })
