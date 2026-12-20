@@ -2,11 +2,12 @@
 
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
+import Link from 'next/link'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Button, Steps } from '@/design-system'
 import { applyPlan, waitUntilLive } from '@/lib/connect-service'
 import { companyById } from './catalog'
-import { canContinue, initialState, type PlanResult, reducer, STEPS, type WizardState } from './machine'
+import { initialState, nextNeed, type PlanResult, reducer, STEPS, type WizardState } from './machine'
 import { StepAccount } from './step-account'
 import { StepDomain } from './step-domain'
 import { StepLive } from './step-live'
@@ -73,6 +74,7 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
   }
 
   const showNav = step.id !== 'plan' && step.id !== 'live'
+  const need = showNav ? nextNeed(state) : undefined
 
   return (
     <MotionConfig reducedMotion="user">
@@ -87,6 +89,12 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
             />
             <Steps items={STEPS} current={state.step} orientation="horizontal" className="lg:hidden" />
           </nav>
+          <Link
+            href="/connections"
+            className="mt-8 inline-block text-sm text-fg-subtle underline-offset-4 hover:text-fg hover:underline max-lg:hidden"
+          >
+            Your linked accounts
+          </Link>
         </aside>
 
         <section aria-labelledby="step-title" className="min-w-0">
@@ -119,20 +127,26 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
             {step.id === 'live' ? <StepLive state={state} onRestart={onRestart} /> : null}
 
             {showNav || step.id === 'plan' ? (
-              <div className="mt-10 flex items-center gap-3 border-t border-border pt-6">
+              // Sticky, so Continue (and why it's not ready yet) stays in view while a step grows.
+              <div className="sticky bottom-0 z-10 mt-10 flex items-center gap-3 border-t border-border bg-bg/85 py-4 backdrop-blur-md">
                 {state.step > 0 ? (
                   <Button variant="ghost" onClick={() => dispatch({ type: 'back' })}>
                     <ArrowLeft aria-hidden /> Back
                   </Button>
                 ) : null}
                 {showNav ? (
-                  <Button
-                    className="ml-auto"
-                    disabled={!canContinue(state)}
-                    onClick={() => dispatch({ type: 'next' })}
-                  >
-                    Continue <ArrowRight aria-hidden />
-                  </Button>
+                  <>
+                    <p aria-live="polite" className="ml-auto text-right text-sm text-fg-subtle max-sm:hidden">
+                      {need}
+                    </p>
+                    <Button
+                      className="max-sm:ml-auto"
+                      disabled={need !== undefined}
+                      onClick={() => dispatch({ type: 'next' })}
+                    >
+                      Continue <ArrowRight aria-hidden />
+                    </Button>
+                  </>
                 ) : null}
               </div>
             ) : null}

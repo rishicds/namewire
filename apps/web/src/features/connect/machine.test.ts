@@ -6,6 +6,7 @@ import {
   buildPlan,
   canContinue,
   initialState,
+  nextNeed,
   planInput,
   reducer,
   type WizardState,
@@ -131,5 +132,22 @@ describe('connect wizard', () => {
     if (!plan) throw new Error('no plan')
     const again = reducer(running, { type: 'followUp', plan })
     expect(again).toMatchObject({ phase: 'idle', step: 3, followUp: plan })
+  })
+
+  it('says what each step still needs before Continue works', () => {
+    expect(nextNeed(initialState)).toBe('Pick where your site is.')
+    expect(nextNeed(run({ type: 'pickPlatform', id: 'vercel' }))).toBe('Link Vercel to continue.')
+    expect(nextNeed(run({ type: 'pickPlatform', id: 'vercel' }, { type: 'targetLinked' }))).toBe(
+      'Add your project’s name on Vercel.',
+    )
+    expect(nextNeed(run({ type: 'pickPlatform', id: 'lovable' }))).toBe('Paste what Lovable shows you.')
+    expect(nextNeed(run({ type: 'pickPlatform', id: 'server' }))).toBe('Add your server’s address.')
+    const ready = run({ type: 'pickPlatform', id: 'lovable' }, { type: 'paste', text: LOVABLE })
+    expect(nextNeed(ready)).toBeUndefined()
+    expect(
+      nextNeed(
+        run({ type: 'pickPlatform', id: 'lovable' }, { type: 'paste', text: LOVABLE }, { type: 'next' }),
+      ),
+    ).toBe('Tell us whether you have a domain.')
   })
 })

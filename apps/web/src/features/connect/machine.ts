@@ -149,23 +149,36 @@ export function desiredRecords(state: WizardState): DnsRecord[] {
   return state.domain ? previewRecords(platform.id, state.domain) : []
 }
 
-export function canContinue(state: WizardState): boolean {
+/** What this step still needs before Continue works, in plain words; undefined when it's ready. */
+export function nextNeed(state: WizardState): string | undefined {
   switch (STEPS[state.step]?.id) {
     case 'site': {
       const platform = platformById(state.platformId)
-      if (!platform) return false
-      if (platform.kind === 'api') return Boolean(state.targetLinked && state.project)
+      if (!platform) return 'Pick where your site is.'
+      if (platform.kind === 'api') {
+        if (!state.targetLinked) return `Link ${platform.name} to continue.`
+        return state.project ? undefined : `Add your project’s name on ${platform.name}.`
+      }
+      if (platform.kind === 'server' && !isIp(state.serverIp)) return 'Add your server’s address.'
+      if (!state.pasted.trim() && platform.kind !== 'server') return `Paste what ${platform.name} shows you.`
       // Pasted settings must include at least one that says where the site lives.
       return desiredRecords(state).some((r) => POINTING_TYPES.has(r.type))
+        ? undefined
+        : 'We need the setting that says where your site lives.'
     }
     case 'domain':
-      return Boolean(state.domain && state.companyId)
+      if (state.domain && state.companyId) return undefined
+      if (state.hasDomain === true) return 'Type your domain so we can find where it lives.'
+      if (state.hasDomain === false) return 'Pick a name, then tell us where you bought it.'
+      return 'Tell us whether you have a domain.'
     case 'account':
-      return Boolean(state.accountLabel)
+      return state.accountLabel ? undefined : 'Connect where your domain lives.'
     default:
-      return false
+      return 'Nothing to continue to.'
   }
 }
+
+export const canContinue = (state: WizardState) => nextNeed(state) === undefined
 
 /** What the server needs to build the real plan: the platform's project, or the records to point with. */
 export function planInput(state: WizardState): {

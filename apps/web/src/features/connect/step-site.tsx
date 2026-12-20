@@ -2,6 +2,8 @@
 
 import { explainRecord, relativeName } from '@rishicds/namewire-core'
 import { CircleCheckBig, ClipboardPaste, Globe, Info, Server, Zap } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import { Card, cn, Field, Input, Textarea } from '@/design-system'
 import { logoFor } from '@/features/site/brand-logos'
 import { PLATFORMS, type Platform, platformById } from './catalog'
@@ -11,6 +13,15 @@ import { KeyForm } from './step-account'
 
 export function StepSite({ state, dispatch }: { state: WizardState; dispatch: (a: Action) => void }) {
   const platform = platformById(state.platformId)
+  const panel = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+  const picked = useRef(state.platformId)
+  // Picking a tile reveals its panel below the grid: bring it into view so the click visibly does something.
+  useEffect(() => {
+    if (!state.platformId || state.platformId === picked.current) return
+    picked.current = state.platformId
+    panel.current?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' })
+  }, [state.platformId, reduced])
   return (
     <div className="grid gap-8">
       <fieldset>
@@ -27,12 +38,23 @@ export function StepSite({ state, dispatch }: { state: WizardState; dispatch: (a
         </div>
       </fieldset>
 
-      {platform?.kind === 'builder' ? (
-        <PasteMode platform={platform} state={state} dispatch={dispatch} />
-      ) : null}
-      {platform?.kind === 'server' ? <ServerMode state={state} dispatch={dispatch} /> : null}
-      {platform?.kind === 'api' ? (
-        <LinkPlatform platform={platform} state={state} dispatch={dispatch} />
+      {platform ? (
+        <motion.div
+          key={platform.id}
+          ref={panel}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="scroll-mt-28 scroll-mb-28"
+        >
+          {platform.kind === 'builder' ? (
+            <PasteMode platform={platform} state={state} dispatch={dispatch} />
+          ) : null}
+          {platform.kind === 'server' ? <ServerMode state={state} dispatch={dispatch} /> : null}
+          {platform.kind === 'api' ? (
+            <LinkPlatform platform={platform} state={state} dispatch={dispatch} />
+          ) : null}
+        </motion.div>
       ) : null}
     </div>
   )

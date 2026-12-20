@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { ConnectWizard } from '@/features/connect/wizard'
 
 export const metadata: Metadata = {
@@ -28,11 +27,6 @@ export default function ConnectPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-[calc(var(--bar-space)+3rem)] pb-24 sm:pt-[calc(var(--bar-space)+4rem)]">
       <h1 className="sr-only">Connect your domain to your site</h1>
-      <p className="mb-8 text-right text-sm">
-        <Link href="/connections" className="text-fg-muted underline-offset-4 hover:text-fg hover:underline">
-          Your linked accounts
-        </Link>
-      </p>
       <ConnectWizard />
     </div>
   )
