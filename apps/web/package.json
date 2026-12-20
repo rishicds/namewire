@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "namewire.app: the landing site, design system and guided Connect flow.",
+  "description": "namewire.rishipaul.com: the landing site, design system and guided Connect flow.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

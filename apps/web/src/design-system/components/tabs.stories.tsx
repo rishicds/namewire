@@ -23,7 +23,7 @@ const meta = {
       {
         id: 'web',
         label: 'Website',
-        content: <p className="text-sm text-fg-muted">Open namewire.app/connect and follow the steps.</p>,
+        content: <p className="text-sm text-fg-muted">Open namewire.rishipaul.com/connect and follow the steps.</p>,
       },
     ],
   },

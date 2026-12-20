@@ -174,7 +174,7 @@ function WebPanel({ frame }: { frame: number }) {
           <span className="size-2.5 rounded-full bg-border-strong" />
         </span>
         <span className="flex h-6 flex-1 items-center justify-center gap-1.5 rounded-sm bg-surface-2 font-mono text-xs text-fg-subtle">
-          <Lock aria-hidden className="size-3" /> namewire.app/connect
+          <Lock aria-hidden className="size-3" /> namewire.rishipaul.com/connect
         </span>
       </div>
       {/* Three stacked layers in one grid cell: CSS cross-fades between them, height never changes. */}
