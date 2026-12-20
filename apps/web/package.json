@@ -11,10 +11,23 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "db:push": "node --env-file-if-exists=.env.local scripts/db-push.mjs"
   },
   "dependencies": {
+    "@neon/auth": "^0.9.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@rishicds/namewire-core": "workspace:*",
+    "@rishicds/namewire-provider-cloudflare": "workspace:*",
+    "@rishicds/namewire-provider-godaddy": "workspace:*",
+    "@rishicds/namewire-provider-hostinger": "workspace:*",
+    "@rishicds/namewire-provider-namecheap": "workspace:*",
+    "@rishicds/namewire-provider-porkbun": "workspace:*",
+    "@rishicds/namewire-provider-spaceship": "workspace:*",
+    "@rishicds/namewire-target-fly": "workspace:*",
+    "@rishicds/namewire-target-netlify": "workspace:*",
+    "@rishicds/namewire-target-server": "workspace:*",
+    "@rishicds/namewire-target-vercel": "workspace:*",
     "@vercel/analytics": "^2.0.1",
     "geist": "^1.10.0",
     "lenis": "^1.3.32",
@@ -23,7 +36,8 @@
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@storybook/nextjs-vite": "^11.0.7",

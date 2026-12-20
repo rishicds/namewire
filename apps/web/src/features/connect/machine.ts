@@ -40,6 +40,14 @@ export interface WizardState {
   companyId?: string
   /** Set once the account connection succeeded. */
   accountLabel?: string
+  /** One-click platforms: the user's platform account is linked… */
+  targetLinked?: boolean
+  /** …and this is the project on it (a Vercel project, a Netlify site, a Fly app). */
+  project: string
+  /** The platform asked for one more ownership record after the first apply: needs its own yes. */
+  followUp?: Plan
+  /** Why the last apply failed, in plain words. */
+  error?: string
   phase: Phase
 }
 
@@ -50,19 +58,42 @@ export type Action =
   | { type: 'hasDomain'; value: boolean }
   | { type: 'chooseDomain'; domain: string; companyId: string }
   | { type: 'accountConnected'; label: string }
+  | { type: 'targetLinked' }
+  | { type: 'project'; name: string }
+  | { type: 'followUp'; plan: Plan }
+  | { type: 'failed'; message: string }
   | { type: 'next' }
   | { type: 'back' }
   | { type: 'goto'; step: number }
   | { type: 'phase'; phase: Phase }
 
-export const initialState: WizardState = { step: 0, pasted: '', serverIp: '', domain: '', phase: 'idle' }
+export const initialState: WizardState = {
+  step: 0,
+  pasted: '',
+  serverIp: '',
+  domain: '',
+  project: '',
+  phase: 'idle',
+}
+
+const PLAN_STEP = STEPS.findIndex((s) => s.id === 'plan')
 
 export function reducer(state: WizardState, action: Action): WizardState {
   // Once the change is running, the earlier answers are locked in.
-  if (state.phase !== 'idle' && action.type !== 'phase') return state
+  if (state.phase !== 'idle' && !['phase', 'followUp', 'failed'].includes(action.type)) return state
   switch (action.type) {
     case 'pickPlatform':
-      return { ...state, platformId: action.id }
+      return action.id === state.platformId
+        ? state
+        : { ...state, platformId: action.id, targetLinked: false, project: '' }
+    case 'targetLinked':
+      return { ...state, targetLinked: true }
+    case 'project':
+      return { ...state, project: action.name.trim() }
+    case 'followUp':
+      return { ...state, phase: 'idle', step: PLAN_STEP, followUp: action.plan, error: undefined }
+    case 'failed':
+      return { ...state, phase: 'idle', step: PLAN_STEP, error: action.message }
     case 'paste':
       return { ...state, pasted: action.text }
     case 'serverIp':
@@ -123,7 +154,7 @@ export function canContinue(state: WizardState): boolean {
     case 'site': {
       const platform = platformById(state.platformId)
       if (!platform) return false
-      if (platform.kind === 'api') return true
+      if (platform.kind === 'api') return Boolean(state.targetLinked && state.project)
       // Pasted settings must include at least one that says where the site lives.
       return desiredRecords(state).some((r) => POINTING_TYPES.has(r.type))
     }
@@ -134,6 +165,20 @@ export function canContinue(state: WizardState): boolean {
     default:
       return false
   }
+}
+
+/** What the server needs to build the real plan: the platform's project, or the records to point with. */
+export function planInput(state: WizardState): {
+  domain: string
+  provider: string
+  target?: { id: string; project: string }
+  records?: DnsRecord[]
+} {
+  const platform = platformById(state.platformId)
+  const base = { domain: state.domain, provider: state.companyId ?? '' }
+  if (platform?.kind === 'api') return { ...base, target: { id: platform.id, project: state.project } }
+  if (platform?.kind === 'server') return { ...base, target: { id: 'server', project: state.serverIp } }
+  return { ...base, records: desiredRecords(state) }
 }
 
 export interface PlanResult {
@@ -173,6 +218,10 @@ export function buildPlan(state: WizardState, id: string, now: Date): PlanResult
     warnings.push(
       'Use a server address that never changes (a reserved or static IP). If it changes, for example after a restart, the site stops loading.',
     )
+  // Step by step there is no server-side attach, so the platform side is the user's to do too.
+  const manual = !company || company.method === 'manual'
+  if (platform.kind === 'api' && manual)
+    warnings.push(`Also add ${state.domain} to your project in ${platform.name}’s domain settings.`)
   const { changes, adopted } = diffRecords({ desired: records, live: [], managed: [] })
   return {
     plan: {
@@ -191,7 +240,7 @@ export function buildPlan(state: WizardState, id: string, now: Date): PlanResult
               id: platform.id,
               name: platform.kind === 'server' ? 'server' : platform.name,
               project: 'your project',
-              attach: platform.kind === 'api',
+              attach: platform.kind === 'api' && !manual,
             },
       changes,
       adopted,

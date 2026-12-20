@@ -74,14 +74,14 @@ export function ThreeDoors() {
       </nav>
       <Door
         id="web"
-        name="Web app · coming soon"
+        name="Web app · beta"
         copy={{
           title: 'For people who never want to see a record',
           body: 'Pick your site, pick or buy a domain, press Connect. Every screen speaks in outcomes.',
           points: [
             'No account yet? We recommend one and wait for you',
             'Paste-records mode for Lovable, Bolt, Framer',
-            'An email when it’s live',
+            'Keys stored encrypted, removable any time',
           ],
         }}
       >

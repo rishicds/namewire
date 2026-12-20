@@ -1,10 +1,11 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Button, Steps } from '@/design-system'
-import { applyPlan, IS_PREVIEW } from '@/lib/connect-service'
+import { applyPlan, waitUntilLive } from '@/lib/connect-service'
+import { companyById } from './catalog'
 import { canContinue, initialState, type PlanResult, reducer, STEPS, type WizardState } from './machine'
 import { StepAccount } from './step-account'
 import { StepDomain } from './step-domain'
@@ -55,18 +56,26 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
 
   useEffect(() => () => abort.current?.abort(), [])
 
-  function connect({ plan }: PlanResult) {
+  async function connect({ plan }: PlanResult) {
     if (!plan) return
     abort.current = new AbortController()
-    dispatch({ type: 'phase', phase: 'checking' })
-    applyPlan(plan, (phase) => dispatch({ type: 'phase', phase }), abort.current.signal)
+    const { signal } = abort.current
+    const onPhase = (phase: 'checking' | 'securing' | 'live') => dispatch({ type: 'phase', phase })
+    const manual = (companyById(state.companyId)?.method ?? 'manual') === 'manual'
+    try {
+      if (manual) return await waitUntilLive(plan, onPhase, signal, true)
+      const { followUp } = await applyPlan(plan, onPhase, signal)
+      if (followUp) dispatch({ type: 'followUp', plan: followUp })
+    } catch (e) {
+      if (!signal.aborted)
+        dispatch({ type: 'failed', message: e instanceof Error ? e.message : 'That didn’t work. Try again.' })
+    }
   }
 
   const showNav = step.id !== 'plan' && step.id !== 'live'
 
   return (
     <MotionConfig reducedMotion="user">
-      {IS_PREVIEW ? <ComingSoon /> : null}
       <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <nav aria-label="Progress">
@@ -131,31 +140,5 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
         </section>
       </div>
     </MotionConfig>
-  )
-}
-
-/** Until 0.2 the wizard only simulates: say so first, and point at what works today. */
-function ComingSoon() {
-  return (
-    <div
-      role="note"
-      className="mb-10 flex gap-3 rounded-lg border border-warning/40 bg-warning/5 p-4 text-sm max-sm:flex-col sm:items-center"
-    >
-      <FlaskConical aria-hidden className="size-5 shrink-0 text-warning" />
-      <p className="text-fg-muted">
-        <span className="font-medium text-fg">The web app is coming soon.</span> This is a preview you can
-        click through: it doesn’t connect accounts or change anything. To connect a domain today, run{' '}
-        <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-fg">
-          npx namewire connect
-        </code>
-        .
-      </p>
-      <a
-        href="/docs#quickstart"
-        className="shrink-0 text-fg underline underline-offset-4 hover:text-accent sm:ml-auto"
-      >
-        Get started
-      </a>
-    </div>
   )
 }

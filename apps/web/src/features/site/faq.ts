@@ -38,7 +38,7 @@ export const FAQ: Faq[] = [
   {
     id: 'install',
     q: 'How do I install it?',
-    a: 'You don’t have to: `npx namewire connect` runs it, on Node 22.18 or newer. There’s also an MCP server for AI agents (`npx namewire mcp`). A web app is coming soon; you can click through a preview today.',
+    a: 'You don’t have to: `npx namewire connect` runs it, on Node 22.18 or newer. There’s also an MCP server for AI agents (`npx namewire mcp`). There’s also a web app (beta) that walks you through it in five steps.',
     mood: 'excited',
     links: [
       { label: 'Install guide', href: '/docs#install' },

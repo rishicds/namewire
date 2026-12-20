@@ -1,19 +1,54 @@
 'use client'
 
-import { describePlan, explainRecord, formatChange, relativeName } from '@rishicds/namewire-core'
-import { ArrowRight, Check, ShieldCheck, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { describePlan, explainRecord, formatChange, type Plan, relativeName } from '@rishicds/namewire-core'
+import { ArrowRight, Check, LoaderCircle, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Button, Card, CopyButton } from '@/design-system'
+import { planConnect } from '@/lib/connect-service'
 import { companyById } from './catalog'
 import { Details, RawLines } from './details'
-import { buildPlan, type PlanResult, type WizardState } from './machine'
+import { buildPlan, type PlanResult, planInput, type WizardState } from './machine'
 
 export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: (r: PlanResult) => void }) {
   // One plan per visit to this step: stable id + timestamp, rebuilt only when answers change.
   const [stamp] = useState(() => ({ id: crypto.randomUUID(), now: new Date() }))
-  const result = buildPlan(state, stamp.id, stamp.now)
   const company = companyById(state.companyId)
   const manual = !company || company.method === 'manual'
+  const local = buildPlan(state, stamp.id, stamp.now)
+  // With a linked account the server builds the real plan from the live settings.
+  const [server, setServer] = useState<{ plan?: Plan; error?: string }>()
+  const input = JSON.stringify(planInput(state))
+  // A failed apply (say, settings changed meanwhile) rebuilds the plan from the live settings.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: state.error is the trigger for that rebuild
+  useEffect(() => {
+    if (manual || state.followUp) return
+    let live = true
+    setServer(undefined)
+    planConnect(JSON.parse(input)).then(
+      (plan) => live && setServer({ plan }),
+      (e: Error) => live && setServer({ error: e.message }),
+    )
+    return () => {
+      live = false
+    }
+  }, [manual, input, state.followUp, state.error])
+
+  const result: PlanResult = state.followUp
+    ? { plan: state.followUp }
+    : manual
+      ? local
+      : server?.error
+        ? { problem: { message: server.error, details: '' } }
+        : { plan: server?.plan }
+
+  if (!manual && !state.followUp && !server) {
+    return (
+      <p className="flex items-center gap-2 text-fg-muted" role="status">
+        <LoaderCircle aria-hidden className="size-4 motion-safe:animate-spin" /> Reading your current
+        settings…
+      </p>
+    )
+  }
 
   if (result.problem) {
     return (
@@ -22,9 +57,11 @@ export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: 
           <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />{' '}
           {result.problem.message}
         </p>
-        <Details>
-          <RawLines lines={[result.problem.details]} />
-        </Details>
+        {result.problem.details ? (
+          <Details>
+            <RawLines lines={[result.problem.details]} />
+          </Details>
+        ) : null}
       </div>
     )
   }
@@ -37,6 +74,16 @@ export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: 
 
   return (
     <div className="grid max-w-2xl gap-6">
+      {state.error ? (
+        <p role="alert" className="flex gap-2 rounded-lg border border-danger/40 bg-danger/10 p-4 text-sm">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" /> {state.error}
+        </p>
+      ) : null}
+      {state.followUp ? (
+        <p className="text-fg-muted">
+          {plan.target?.name ?? 'The platform'} needs one more setting to confirm you own {plan.domain}.
+        </p>
+      ) : null}
       <Card variant="hairline" className="grid gap-6 p-6 sm:p-8">
         <p className="text-2xl leading-tight font-medium sm:text-3xl">
           {summary.headline.replace(/\.$/, '')}

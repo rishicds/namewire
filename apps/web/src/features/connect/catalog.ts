@@ -20,8 +20,8 @@ export interface Platform {
 }
 
 export const PLATFORMS = [
-  { id: 'vercel', name: 'Vercel', kind: 'api', blurb: 'Connects in one click' },
-  { id: 'netlify', name: 'Netlify', kind: 'api', blurb: 'Connects in one click' },
+  { id: 'vercel', name: 'Vercel', kind: 'api', blurb: 'Connects with one key' },
+  { id: 'netlify', name: 'Netlify', kind: 'api', blurb: 'Connects with one key' },
   {
     id: 'lovable',
     name: 'Lovable',
@@ -57,7 +57,7 @@ export const PLATFORMS = [
       'Copy the settings Framer shows you and paste them below.',
     ],
   },
-  { id: 'fly', name: 'Fly.io', kind: 'api', blurb: 'Connects in one click' },
+  { id: 'fly', name: 'Fly.io', kind: 'api', blurb: 'Connects with one key' },
   { id: 'server', name: 'A server', kind: 'server', blurb: 'You have its address' },
   {
     id: 'other',
@@ -112,7 +112,8 @@ export function previewRecords(platformId: string, domain: string): DnsRecord[] 
 
 // ── Where the domain lives ──────────────────────────────────────────────────
 
-export type ConnectMethod = 'oauth' | 'token' | 'manual'
+/** token: we make the changes with a key the user pastes. manual: we show what to add, then check it. */
+export type ConnectMethod = 'token' | 'manual'
 
 export interface DomainCompany {
   id: string
@@ -127,9 +128,21 @@ export interface DomainCompany {
 }
 
 export const COMPANIES: readonly DomainCompany[] = [
-  { id: 'cloudflare', name: 'Cloudflare', method: 'oauth', match: /cloudflare/i },
-  { id: 'digitalocean', name: 'DigitalOcean', method: 'oauth', match: /digitalocean/i },
-  { id: 'vercel', name: 'Vercel', method: 'oauth', match: /vercel/i },
+  // ponytail: Cloudflare by key until namewire's Cloudflare OAuth app is registered (PRD "Connecting accounts").
+  {
+    id: 'cloudflare',
+    name: 'Cloudflare',
+    method: 'token',
+    match: /cloudflare/i,
+    tokenUrl: 'https://dash.cloudflare.com/profile/api-tokens',
+    permissions: [
+      'Use the “Edit zone DNS” template',
+      'Zone resources: include the domain you are connecting',
+    ],
+  },
+  // No plugin for these yet: step by step until there is one.
+  { id: 'digitalocean', name: 'DigitalOcean', method: 'manual', match: /digitalocean/i },
+  { id: 'vercel', name: 'Vercel', method: 'manual', match: /vercel/i },
   {
     id: 'porkbun',
     name: 'Porkbun',
@@ -157,14 +170,8 @@ export const COMPANIES: readonly DomainCompany[] = [
     tokenUrl: 'https://developer.godaddy.com/keys',
     permissions: ['Domains: read', 'Domain settings: update', 'Only this domain, if asked'],
   },
-  {
-    id: 'namecheap',
-    name: 'Namecheap',
-    method: 'token',
-    match: /namecheap|registrar-servers/i,
-    tokenUrl: 'https://ap.www.namecheap.com/settings/tools/apiaccess/',
-    permissions: ['Turn on API access', 'Add namewire’s address to the allowed list', 'Copy your API key'],
-  },
+  // Namecheap only answers allow-listed IPs, and the web app's servers have no fixed one. The CLI works.
+  { id: 'namecheap', name: 'Namecheap', method: 'manual', match: /namecheap|registrar-servers/i },
   {
     id: 'hostinger',
     name: 'Hostinger',
@@ -173,30 +180,9 @@ export const COMPANIES: readonly DomainCompany[] = [
     tokenUrl: 'https://hpanel.hostinger.com/profile/api',
     permissions: ['Create a new token', 'Set an expiry you are comfortable with'],
   },
-  {
-    id: 'namecom',
-    name: 'Name.com',
-    method: 'token',
-    match: /name\.com/i,
-    tokenUrl: 'https://www.name.com/account/settings/api',
-    permissions: ['Create a production token', 'Copy your username and the token'],
-  },
-  {
-    id: 'namesilo',
-    name: 'NameSilo',
-    method: 'token',
-    match: /namesilo|dnsowl/i,
-    tokenUrl: 'https://www.namesilo.com/account/api-manager',
-    permissions: ['Generate an API key', 'It is shown once, so copy it now'],
-  },
-  {
-    id: 'gandi',
-    name: 'Gandi',
-    method: 'token',
-    match: /gandi/i,
-    tokenUrl: 'https://account.gandi.net/',
-    permissions: ['Create a personal access token', 'Domain settings: manage'],
-  },
+  { id: 'namecom', name: 'Name.com', method: 'manual', match: /name\.com/i },
+  { id: 'namesilo', name: 'NameSilo', method: 'manual', match: /namesilo|dnsowl/i },
+  { id: 'gandi', name: 'Gandi', method: 'manual', match: /gandi/i },
   { id: 'squarespace', name: 'Squarespace', method: 'manual', match: /squarespace|googledomains/i },
 ]
 

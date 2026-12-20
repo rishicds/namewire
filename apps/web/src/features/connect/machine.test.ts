@@ -1,7 +1,15 @@
 import { describePlan, formatChange } from '@rishicds/namewire-core'
 import { describe, expect, it } from 'vitest'
 import { detectCompanies } from './catalog'
-import { type Action, buildPlan, canContinue, initialState, reducer, type WizardState } from './machine'
+import {
+  type Action,
+  buildPlan,
+  canContinue,
+  initialState,
+  planInput,
+  reducer,
+  type WizardState,
+} from './machine'
 
 const run = (...actions: Action[]) => actions.reduce(reducer, initialState)
 const LOVABLE = `Type: A\nName: @\nValue: 185.158.133.1\n\nType: TXT\nName: _lovable\nValue: lovable_verify=abc123`
@@ -77,5 +85,51 @@ describe('connect wizard', () => {
     expect(found.registrar?.id).toBe('godaddy')
     expect(found.settings.id).toBe('cloudflare')
     expect(detectCompanies({ nameservers: [] }).settings.method).toBe('manual')
+  })
+
+  it('needs a linked account and a project name for one-click platforms', () => {
+    const picked = run({ type: 'pickPlatform', id: 'vercel' })
+    expect(canContinue(picked)).toBe(false)
+    const linked = run(
+      { type: 'pickPlatform', id: 'vercel' },
+      { type: 'targetLinked' },
+      { type: 'project', name: ' shop ' },
+    )
+    expect(canContinue(linked)).toBe(true)
+    expect(planInput({ ...linked, domain: 'shop.com', companyId: 'cloudflare' })).toEqual({
+      domain: 'shop.com',
+      provider: 'cloudflare',
+      target: { id: 'vercel', project: 'shop' },
+    })
+    // Switching platform forgets the link and project.
+    expect(canContinue(reducer(linked, { type: 'pickPlatform', id: 'netlify' }))).toBe(false)
+  })
+
+  it('sends pasted settings as records, and a server as its address', () => {
+    const pasted = run({ type: 'pickPlatform', id: 'lovable' }, { type: 'paste', text: LOVABLE })
+    expect(planInput({ ...pasted, domain: 'shop.com', companyId: 'porkbun' }).records).toHaveLength(2)
+    const ip = run({ type: 'pickPlatform', id: 'server' }, { type: 'serverIp', ip: '203.0.113.7' })
+    expect(planInput({ ...ip, domain: 'shop.com', companyId: 'porkbun' }).target).toEqual({
+      id: 'server',
+      project: '203.0.113.7',
+    })
+  })
+
+  it('a follow-up plan or a failure brings the user back to Review', () => {
+    const running = reducer({ ...initialState, step: 3 }, { type: 'phase', phase: 'checking' })
+    const failed = reducer(running, { type: 'failed', message: 'DNS changed' })
+    expect(failed).toMatchObject({ phase: 'idle', step: 3, error: 'DNS changed' })
+    const { plan } = buildPlan(
+      run(
+        { type: 'pickPlatform', id: 'lovable' },
+        { type: 'paste', text: LOVABLE },
+        { type: 'chooseDomain', domain: 'a.com', companyId: 'porkbun' },
+      ),
+      'p9',
+      new Date(0),
+    )
+    if (!plan) throw new Error('no plan')
+    const again = reducer(running, { type: 'followUp', plan })
+    expect(again).toMatchObject({ phase: 'idle', step: 3, followUp: plan })
   })
 })

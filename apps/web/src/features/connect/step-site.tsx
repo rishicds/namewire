@@ -2,11 +2,12 @@
 
 import { explainRecord, relativeName } from '@rishicds/namewire-core'
 import { CircleCheckBig, ClipboardPaste, Globe, Info, Server, Zap } from 'lucide-react'
-import { cn, Field, Input, Textarea } from '@/design-system'
+import { Card, cn, Field, Input, Textarea } from '@/design-system'
 import { logoFor } from '@/features/site/brand-logos'
 import { PLATFORMS, type Platform, platformById } from './catalog'
 import { Details, RawLines } from './details'
 import { type Action, desiredRecords, isIp, PLACEHOLDER_ZONE, type WizardState } from './machine'
+import { KeyForm } from './step-account'
 
 export function StepSite({ state, dispatch }: { state: WizardState; dispatch: (a: Action) => void }) {
   const platform = platformById(state.platformId)
@@ -31,17 +32,58 @@ export function StepSite({ state, dispatch }: { state: WizardState; dispatch: (a
       ) : null}
       {platform?.kind === 'server' ? <ServerMode state={state} dispatch={dispatch} /> : null}
       {platform?.kind === 'api' ? (
-        <div className="flex gap-3 rounded-lg border border-border bg-surface p-4 text-sm">
-          <Zap aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
-          <p>
-            <strong className="font-medium">{platform.name} connects in one click.</strong>{' '}
-            <span className="text-fg-muted">
-              After you pick your domain, we’ll ask {platform.name} for the right settings. Nothing to copy.
-            </span>
-          </p>
-        </div>
+        <LinkPlatform platform={platform} state={state} dispatch={dispatch} />
       ) : null}
     </div>
+  )
+}
+
+/** One-click platforms: link the account once, then name the project the domain should open. */
+function LinkPlatform({
+  platform,
+  state,
+  dispatch,
+}: {
+  platform: Platform
+  state: WizardState
+  dispatch: (a: Action) => void
+}) {
+  return (
+    <Card variant="hairline" className="grid max-w-xl gap-6 p-6">
+      <div className="flex items-start gap-3">
+        <Zap aria-hidden className="mt-0.5 size-5 shrink-0 text-accent" />
+        <p>
+          <strong className="font-medium">Link {platform.name} once.</strong>{' '}
+          <span className="text-fg-muted">
+            Then we add your domain to your project and ask {platform.name} for the right settings. Nothing to
+            copy.
+          </span>
+        </p>
+      </div>
+      {state.targetLinked ? (
+        <p className="flex items-center gap-2 text-sm">
+          <CircleCheckBig aria-hidden className="size-4 text-success" /> {platform.name} is linked.
+        </p>
+      ) : (
+        <KeyForm pluginId={platform.id} onLinked={() => dispatch({ type: 'targetLinked' })} />
+      )}
+      <Field
+        label={`Your project’s name on ${platform.name}`}
+        hint="Exactly as it appears in its dashboard, for example my-shop."
+      >
+        {({ id, describedBy }) => (
+          <Input
+            id={id}
+            aria-describedby={describedBy}
+            value={state.project}
+            onChange={(e) => dispatch({ type: 'project', name: e.target.value })}
+            autoComplete="off"
+            spellCheck={false}
+            className="font-mono"
+          />
+        )}
+      </Field>
+    </Card>
   )
 }
 

@@ -13,7 +13,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://namewire.r
 export const SITE_NAME = 'namewire'
 export const SITE_TITLE = 'namewire: point any domain at any site'
 export const SITE_DESCRIPTION =
-  'Connect any domain to any website. Every change is shown to you first, and nothing moves until you say yes. A free CLI and an MCP server for AI agents, with a guided web app coming soon.'
+  'Connect any domain to any website. Every change is shown to you first, and nothing moves until you say yes. A free CLI, an MCP server for AI agents, and a guided web app.'
 export const AUTHOR = { name: 'Rishi Paul', url: 'https://rishipaul.com' }
 
 /**

@@ -639,8 +639,8 @@ function WebApp() {
   return (
     <Section
       id="web-app"
-      title="Web app (coming soon)"
-      lede="A guided flow for people who have never heard of DNS. It isn’t connecting domains yet."
+      title="Web app (beta)"
+      lede="A guided flow for people who have never heard of DNS. Sign in with Google or an emailed code."
     >
       <P>
         Five plain-language steps: <em>Your site</em>, <em>Your domain</em>, <em>Connect</em>, <em>Review</em>{' '}
@@ -648,12 +648,18 @@ function WebApp() {
         whether it is taken and which company manages it; without one, it suggests names to buy. The plan on
         the Review step is built with the same rules as the CLI.
       </P>
-      <Note title="Coming soon">
-        The web app arrives in 0.2. Today you can click through a preview: it doesn’t connect accounts or
-        change anything. To connect a domain now, use the CLI: <C>npx namewire connect</C>.
+      <P>
+        With a key from your domain company, the Review step reads your live settings first, so it shows
+        exactly what changes, and the same safety rules as the CLI apply: nothing moves until you press
+        Connect, a snapshot is saved first, and a plan whose settings changed meanwhile is refused. Companies
+        without a key yet get step-by-step mode: we show what to add and check it as you go.
+      </P>
+      <Note title="Your keys">
+        Keys are tested when you paste them, stored encrypted with a key unique to your account, and never
+        sent back to your browser. Remove any of them on <C>/connections</C>.
       </Note>
       <P className="mt-6">
-        <Ext href="/connect">Click through the preview</Ext>
+        <Ext href="/connect">Open the web app</Ext>
       </P>
     </Section>
   )

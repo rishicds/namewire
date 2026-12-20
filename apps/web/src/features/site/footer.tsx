@@ -9,7 +9,7 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { href: '/connect', label: 'Web app (coming soon)' },
+      { href: '/connect', label: 'Web app (beta)' },
       { href: '/#how', label: 'How it works' },
       { href: '/#coverage', label: 'Providers and targets' },
       // Opens the chat with Wire, the landing companion (also after it was hidden).
