@@ -4,6 +4,7 @@ import { HeroDemo } from '@/features/landing/hero-demo'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { LaunchVideo } from '@/features/landing/launch-video'
 import { OssCta } from '@/features/landing/oss-cta'
+import { RealStories } from '@/features/landing/real-stories'
 import { SafetyBento } from '@/features/landing/safety-bento'
 import { StarDrift } from '@/features/landing/star-drift'
 import { ThreeDoors } from '@/features/landing/three-doors'
@@ -23,6 +24,7 @@ export default function Home() {
       >
         <HeroDemo />
       </section>
+      <RealStories />
       <HowItWorks />
       <ThreeDoors />
       <SafetyBento />
