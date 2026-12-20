@@ -312,6 +312,9 @@ importers:
       '@namewire/target-netlify':
         specifier: workspace:*
         version: link:../targets/netlify
+      '@namewire/target-render':
+        specifier: workspace:*
+        version: link:../targets/render
       '@namewire/target-server':
         specifier: workspace:*
         version: link:../targets/server

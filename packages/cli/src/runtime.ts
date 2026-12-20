@@ -25,6 +25,7 @@ import porkbun from '@namewire/provider-porkbun'
 import spaceship from '@namewire/provider-spaceship'
 import fly from '@namewire/target-fly'
 import netlify from '@namewire/target-netlify'
+import render from '@namewire/target-render'
 import server from '@namewire/target-server'
 import vercel from '@namewire/target-vercel'
 import { loadProjectEnv, readCredentials, readProjectConfig } from './settings.ts'
@@ -43,6 +44,7 @@ export const BUILTIN_PLUGINS: readonly Plugin[] = [
   vercel,
   netlify,
   fly,
+  render,
   server,
 ]
 
