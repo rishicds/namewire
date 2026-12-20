@@ -1,6 +1,6 @@
 {
   "name": "@rishicds/namewire-provider-namecheap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Namecheap DNS adapter for namewire.",
   "license": "MIT",
   "type": "module",
