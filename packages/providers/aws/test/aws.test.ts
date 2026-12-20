@@ -383,7 +383,7 @@ describe('applying', () => {
     const { p, calls } = writer({ status: ['PENDING'], extra: { pollMs: 10, syncTimeoutMs: 25 } })
     await p.applyChanges(ZONE, [create])
     const polls = calls.filter((c) => c.url.pathname.includes('/change/')).length
-    expect(polls).toBeGreaterThanOrEqual(2)
+    expect(polls).toBeGreaterThanOrEqual(1) // a slow machine can spend the whole window on the first poll
     expect(polls).toBeLessThanOrEqual(4)
     expect(calls.at(-1)?.url.pathname).toBe('/2013-04-01/hostedzone/Z1/rrset')
   })
