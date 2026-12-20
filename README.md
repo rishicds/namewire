@@ -5,7 +5,7 @@
 <h3>Point any domain at any site. See the plan, say yes, you're live.</h3>
 
 <p>For people who have never heard of DNS, and for developers who live in the terminal.<br/>
-One engine behind a CLI, an MCP server and a web app.</p>
+One engine behind a CLI and an MCP server, with a web app coming soon.</p>
 
 <p>
 <a href="https://www.npmjs.com/package/namewire"><img alt="npm" src="https://img.shields.io/npm/v/namewire?style=flat-square&color=cb3837&logo=npm&logoColor=white"></a>
@@ -91,7 +91,7 @@ A few minutes later, [namewire.rishipaul.com](https://namewire.rishipaul.com) wa
 | --- | --- | --- |
 | ⌨️ **CLI** | Developers. Interactive prompts, or `--yes --json` for scripts | `npx namewire connect` |
 | 🤖 **MCP server** | AI agents (Claude Code, Cursor…). Plans need your yes before they apply | `npx namewire mcp` |
-| 🌐 **Web app** | Anyone. Pick your site, pick or buy a domain, click Connect | [namewire.rishipaul.com](https://namewire.rishipaul.com/connect) (preview: sign-in arrives in 0.2) |
+| 🌐 **Web app** · *coming soon* | Anyone. Pick your site, pick or buy a domain, click Connect | Arrives in 0.2. Until then you can click through a [preview](https://namewire.rishipaul.com/connect) that doesn’t change anything |
 
 <table>
 <tr>

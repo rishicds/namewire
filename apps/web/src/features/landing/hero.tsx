@@ -1,5 +1,3 @@
-import Link from 'next/link'
-import { cn } from '@/design-system'
 import s from '@/design-system/orbit.module.css'
 import { CopyCommand } from './copy-command'
 import { introStartScript } from './intro'
@@ -40,9 +38,6 @@ export function Hero() {
           </p>
           <div className={s.cta}>
             <CopyCommand />
-            <Link href="/connect" className={cn(s.btn, s.solid)} data-intro-last>
-              Connect a domain
-            </Link>
           </div>
         </div>
       </div>

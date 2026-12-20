@@ -2,23 +2,24 @@ import type { Metadata } from 'next'
 import { ConnectWizard } from '@/features/connect/wizard'
 
 export const metadata: Metadata = {
-  title: 'Connect a domain',
-  description: 'Point your domain at your site in a few plain-language steps. No technical knowledge needed.',
+  title: 'Web app preview (coming soon)',
+  description:
+    'A preview of the namewire web app, coming soon. To connect a domain today, run npx namewire connect.',
   alternates: { canonical: '/connect' },
   openGraph: {
     type: 'website',
     siteName: 'namewire',
     locale: 'en_US',
     url: '/connect',
-    title: 'Connect a domain',
+    title: 'Web app preview (coming soon)',
     description:
-      'Point your domain at your site in a few plain-language steps. No technical knowledge needed.',
+      'A preview of the namewire web app, coming soon. To connect a domain today, run npx namewire connect.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Connect a domain',
+    title: 'Web app preview (coming soon)',
     description:
-      'Point your domain at your site in a few plain-language steps. No technical knowledge needed.',
+      'A preview of the namewire web app, coming soon. To connect a domain today, run npx namewire connect.',
   },
 }
 

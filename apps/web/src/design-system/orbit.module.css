@@ -491,15 +491,13 @@
   }
   .cta {
     top: calc(292.6 * var(--u) + 60px);
-    width: 89.6vw;
     gap: 10px;
   }
   .cta .btn {
-    flex: 1 1 0;
     width: auto;
     height: 46px;
     line-height: 46px;
-    padding: 0 8px;
+    padding: 0 24px;
     border-radius: 12px;
     font-size: 14.5px;
     letter-spacing: -0.2px;

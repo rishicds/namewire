@@ -637,19 +637,23 @@ function Mcp() {
 
 function WebApp() {
   return (
-    <Section id="web-app" title="Web app" lede="A guided flow for people who have never heard of DNS.">
+    <Section
+      id="web-app"
+      title="Web app (coming soon)"
+      lede="A guided flow for people who have never heard of DNS. It isn’t connecting domains yet."
+    >
       <P>
         Five plain-language steps: <em>Your site</em>, <em>Your domain</em>, <em>Connect</em>, <em>Review</em>{' '}
         and <em>Go live</em>. Typing a domain looks it up in the public registry, so you see right away
         whether it is taken and which company manages it; without one, it suggests names to buy. The plan on
         the Review step is built with the same rules as the CLI.
       </P>
-      <Note title="Preview">
-        Accounts aren’t connected yet and nothing is changed. Sign-in arrives in v0.2. Until then, use the CLI
-        to make real changes.
+      <Note title="Coming soon">
+        The web app arrives in 0.2. Today you can click through a preview: it doesn’t connect accounts or
+        change anything. To connect a domain now, use the CLI: <C>npx namewire connect</C>.
       </Note>
       <P className="mt-6">
-        <Ext href="/connect">Try the connect flow</Ext>
+        <Ext href="/connect">Click through the preview</Ext>
       </P>
     </Section>
   )

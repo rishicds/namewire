@@ -46,7 +46,7 @@ function Door({
 }
 
 const DOORS = [
-  ['#web', 'Web app'],
+  ['#web', 'Web app (soon)'],
   ['#cli', 'CLI'],
   ['#mcp', 'MCP server'],
 ] as const
@@ -74,7 +74,7 @@ export function ThreeDoors() {
       </nav>
       <Door
         id="web"
-        name="Web app"
+        name="Web app · coming soon"
         copy={{
           title: 'For people who never want to see a record',
           body: 'Pick your site, pick or buy a domain, press Connect. Every screen speaks in outcomes.',
@@ -92,7 +92,7 @@ export function ThreeDoors() {
           </p>
           <p className="text-sm text-fg-muted">Nothing else on the domain changes.</p>
           <Link href="/connect" className={buttonStyles({ className: 'w-fit' })}>
-            Try the flow <ArrowRight aria-hidden />
+            Preview the web app <ArrowRight aria-hidden />
           </Link>
         </div>
       </Door>

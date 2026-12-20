@@ -20,8 +20,8 @@ export default function NotFound() {
         <Link href="/" className={buttonStyles({ size: 'lg' })}>
           <ArrowLeft aria-hidden /> Back home
         </Link>
-        <Link href="/connect" className={buttonStyles({ size: 'lg', variant: 'outline' })}>
-          Connect a domain
+        <Link href="/docs#quickstart" className={buttonStyles({ size: 'lg', variant: 'outline' })}>
+          Get started
         </Link>
       </div>
     </div>

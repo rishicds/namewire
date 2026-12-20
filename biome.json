@@ -10,7 +10,8 @@
       "!**/node_modules",
       "!**/next-env.d.ts",
       "!**/.claude",
-      "!**/*.md"
+      "!**/*.md",
+      "!domains.config.ts"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },

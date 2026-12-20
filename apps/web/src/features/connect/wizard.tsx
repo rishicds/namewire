@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Badge, Button, Steps } from '@/design-system'
+import { Button, Steps } from '@/design-system'
 import { applyPlan, IS_PREVIEW } from '@/lib/connect-service'
 import { canContinue, initialState, type PlanResult, reducer, STEPS, type WizardState } from './machine'
 import { StepAccount } from './step-account'
@@ -66,6 +66,7 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
 
   return (
     <MotionConfig reducedMotion="user">
+      {IS_PREVIEW ? <ComingSoon /> : null}
       <div className="grid gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <nav aria-label="Progress">
@@ -77,14 +78,6 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
             />
             <Steps items={STEPS} current={state.step} orientation="horizontal" className="lg:hidden" />
           </nav>
-          {IS_PREVIEW ? (
-            <p className="mt-8 flex gap-2 rounded-lg border border-dashed border-border-strong p-3 text-xs text-fg-subtle max-lg:hidden">
-              <FlaskConical aria-hidden className="size-4 shrink-0" />
-              <span>
-                Preview: accounts aren’t connected yet and nothing is changed. Sign-in arrives in v0.2.
-              </span>
-            </p>
-          ) : null}
         </aside>
 
         <section aria-labelledby="step-title" className="min-w-0">
@@ -108,11 +101,6 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
                 {copy.title}
               </h2>
               <p className="mt-2 text-fg-muted">{copy.sub(state)}</p>
-              {IS_PREVIEW && (step.id === 'account' || step.id === 'live') ? (
-                <Badge tone="warning" className="mt-3 lg:hidden">
-                  Preview — accounts aren’t connected yet
-                </Badge>
-              ) : null}
             </header>
 
             {step.id === 'site' ? <StepSite state={state} dispatch={dispatch} /> : null}
@@ -143,5 +131,31 @@ function Wizard({ onRestart }: { onRestart: () => void }) {
         </section>
       </div>
     </MotionConfig>
+  )
+}
+
+/** Until 0.2 the wizard only simulates: say so first, and point at what works today. */
+function ComingSoon() {
+  return (
+    <div
+      role="note"
+      className="mb-10 flex gap-3 rounded-lg border border-warning/40 bg-warning/5 p-4 text-sm max-sm:flex-col sm:items-center"
+    >
+      <FlaskConical aria-hidden className="size-5 shrink-0 text-warning" />
+      <p className="text-fg-muted">
+        <span className="font-medium text-fg">The web app is coming soon.</span> This is a preview you can
+        click through: it doesn’t connect accounts or change anything. To connect a domain today, run{' '}
+        <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-fg">
+          npx namewire connect
+        </code>
+        .
+      </p>
+      <a
+        href="/docs#quickstart"
+        className="shrink-0 text-fg underline underline-offset-4 hover:text-accent sm:ml-auto"
+      >
+        Get started
+      </a>
+    </div>
   )
 }

@@ -1067,7 +1067,7 @@ export const TOC: TocItem[] = [
     ],
   },
   { id: 'mcp', label: 'MCP server', children: [{ id: 'mcp-safety', label: 'Safety model' }] },
-  { id: 'web-app', label: 'Web app' },
+  { id: 'web-app', label: 'Web app (soon)' },
   {
     id: 'troubleshooting',
     label: 'Troubleshooting',
