@@ -83,7 +83,7 @@ $ npx namewire connect
 ◇  Applied. Snapshot 2026-12-19T22-01-58-246Z saved for undo.
 ```
 
-A few minutes later, [namewire.rishipaul.com](https://namewire.rishipaul.com) was live with a Let's Encrypt certificate.
+A few minutes later, [namewire.rishipaul.com](https://namewire.rishipaul.com) was live with a Let's Encrypt certificate. Read the full story: [I used namewire to put namewire on its own domain](https://www.rishipaul.com/blog/namewire-on-its-own-domain).
 
 ## Three doors, one engine
 

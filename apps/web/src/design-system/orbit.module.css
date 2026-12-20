@@ -301,7 +301,7 @@
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  width: calc(var(--pill-w) * var(--u));
+  width: auto;
   height: calc(22.4 * var(--u));
   padding-left: calc(4 * var(--u));
   padding-right: calc(8.6 * var(--u));
@@ -313,8 +313,6 @@
   white-space: nowrap;
   text-decoration: none;
   transition: background-color 0.18s ease;
-  /* fit: "Go beyond the ordinary" (194.5u) → "Now with an MCP server". */
-  --pill-w: 201.3;
 }
 
 .pill:hover {
@@ -354,7 +352,7 @@
 .arrow {
   width: calc(9.5 * var(--u));
   height: calc(8 * var(--u));
-  margin-left: auto;
+  margin-left: calc(9 * var(--u));
   color: var(--ink-arrow);
 }
 
@@ -482,6 +480,7 @@
   .arrow {
     width: 10px;
     height: 9px;
+    margin-left: 0;
   }
   .hero p {
     width: 88vw;

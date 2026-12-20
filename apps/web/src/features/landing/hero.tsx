@@ -1,4 +1,5 @@
 import s from '@/design-system/orbit.module.css'
+import { BLOG_URL } from '@/lib/site'
 import { CopyCommand } from './copy-command'
 import { introStartScript } from './intro'
 import { SkyVideo } from './sky-video'
@@ -11,9 +12,9 @@ export function Hero() {
       <div className={s.veil} />
       <div className={s.screen}>
         <div className={s.hero}>
-          <a href="#mcp" className={s.pill}>
+          <a href={BLOG_URL} className={s.pill}>
             <span className={s.chip}>New</span>
-            <span className={s.pillLabel}>Now with an MCP server</span>
+            <span className={s.pillLabel}>Read the launch story</span>
             <svg className={s.arrow} viewBox="0 0 9.5 8" fill="none" aria-hidden>
               <path
                 d="M0.7 4H8.8M5.6 0.75 8.85 4 5.6 7.25"

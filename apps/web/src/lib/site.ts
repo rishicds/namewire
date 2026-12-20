@@ -2,6 +2,8 @@ import { REPO_URL } from '@rishicds/namewire-core'
 
 export { REPO_URL }
 export const NPM_URL = 'https://www.npmjs.com/package/namewire'
+/** The launch story: namewire putting its own site on its own domain. */
+export const BLOG_URL = 'https://www.rishipaul.com/blog/namewire-on-its-own-domain'
 
 /** Canonical origin for metadata, sitemap and share images. Set NEXT_PUBLIC_SITE_URL in production. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://namewire.rishipaul.com').replace(

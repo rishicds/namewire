@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ThemeSwitcher } from '@/design-system'
-import { NPM_URL, REPO_URL } from '@/lib/site'
+import { BLOG_URL, NPM_URL, REPO_URL } from '@/lib/site'
 import { BRAND_LOGOS } from './brand-logos'
 import { GitHubMark } from './github-mark'
 import { LogoMark } from './logo'
@@ -29,6 +29,7 @@ const COLUMNS = [
   {
     title: 'Project',
     links: [
+      { href: BLOG_URL, label: 'Launch story' },
       { href: '/design', label: 'Design system' },
       { href: REPO_URL, label: 'Source code' },
       { href: `${REPO_URL}/blob/main/LICENSE`, label: 'MIT license' },
