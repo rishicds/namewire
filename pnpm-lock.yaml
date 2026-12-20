@@ -312,6 +312,9 @@ importers:
       '@namewire/target-netlify':
         specifier: workspace:*
         version: link:../targets/netlify
+      '@namewire/target-railway':
+        specifier: workspace:*
+        version: link:../targets/railway
       '@namewire/target-render':
         specifier: workspace:*
         version: link:../targets/render

@@ -37,6 +37,7 @@
     "@namewire/provider-spaceship": "workspace:*",
     "@namewire/target-fly": "workspace:*",
     "@namewire/target-netlify": "workspace:*",
+    "@namewire/target-railway": "workspace:*",
     "@namewire/target-render": "workspace:*",
     "@namewire/target-server": "workspace:*",
     "@namewire/target-vercel": "workspace:*",
