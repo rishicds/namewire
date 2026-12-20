@@ -33,6 +33,12 @@ src/
     connect/page.tsx       /connect   guided flow
     design/page.tsx        /design    living design system
     docs/page.tsx          /docs      install, CLI, providers, config, MCP, troubleshooting
+    privacy/ terms/        /privacy, /terms: written from what db/schema.sql stores; bump
+                           LEGAL_UPDATED (lib/site.ts) with any edit
+    contact/page.tsx       /contact   discussions, issues, private security reports, maintainer
+    not-found.tsx          custom 404 (the lost satellite)
+    sitemap.ts robots.ts   sitemap.test.ts fails if an indexable page is missing from the sitemap
+    icon.svg icon1.tsx     tab icon, plus 192/512 PNGs for the manifest (drawn by site/app-icon.tsx)
     api/lookup/route.ts    GET /api/lookup?domain=…  registry lookup via core's rdapLookup
   design-system/           the only place visuals are defined
     tokens.css             every color (OKLCH + the Orbit ink tiers), themes, the hero's --u

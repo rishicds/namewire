@@ -8,6 +8,9 @@ const PAGES: { path: string; priority: number }[] = [
   { path: '/docs', priority: 0.8 },
   { path: '/blogs', priority: 0.6 },
   ...POSTS.map((p) => ({ path: `/blogs/${p.slug}`, priority: 0.7 })),
+  { path: '/contact', priority: 0.4 },
+  { path: '/privacy', priority: 0.2 },
+  { path: '/terms', priority: 0.2 },
   { path: '/design', priority: 0.3 },
 ]
 
