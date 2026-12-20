@@ -7,7 +7,7 @@ export default defineConfig({
   ssr: { resolve: { conditions: ['@namewire/source'] } },
   test: {
     include: ['packages/**/test/**/*.test.ts'],
-    // Never count test runs; spawned CLIs inherit this too.
-    env: { NAMEWIRE_TELEMETRY: '0' },
+    // Never count test runs or ask the registry for updates; spawned CLIs inherit this too.
+    env: { NAMEWIRE_TELEMETRY: '0', NO_UPDATE_NOTIFIER: '1' },
   },
 })

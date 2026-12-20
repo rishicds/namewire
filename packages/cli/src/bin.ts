@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { REPO_URL } from '@rishicds/namewire-core'
+import { namewireHome } from '@rishicds/namewire-core/node'
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
 import { banner, link } from './ui.ts'
+import { checkForUpdate } from './update-check.ts'
 import { VERSION } from './version.ts'
 
 const main = defineCommand({
@@ -30,6 +32,19 @@ const args = process.argv.slice(2)
 const human = !args.includes('--json') && args[0] !== 'mcp' && !process.env.CI
 if (human && process.stderr.isTTY && !args.some((a) => a === '--version' || a === '-v')) {
   process.stderr.write(banner(VERSION))
+}
+// "namewire X is out", from a once-a-day registry check. NO_UPDATE_NOTIFIER=1 turns it off.
+let newer: string | undefined
+if (human && !process.env.NO_UPDATE_NOTIFIER) {
+  checkForUpdate({ home: namewireHome(), current: VERSION }).then((v) => {
+    newer = v
+  })
+  process.once('exit', () => {
+    if (newer)
+      process.stderr.write(
+        `\n  ${pc.green('↑')} namewire ${newer} is out (you have ${VERSION}). Run ${pc.cyan('npx namewire@latest')}, or ${pc.cyan('npm i -g namewire@latest')} if installed globally.\n`,
+      )
+  })
 }
 // NAMEWIRE_NO_PROMO=1 turns the star ask off.
 if (human && !process.env.NAMEWIRE_NO_PROMO) {
