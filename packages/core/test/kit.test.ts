@@ -96,6 +96,31 @@ describe('connect: plan → apply → verify', () => {
     expect(followUp?.target?.attach).toBe(false)
   })
 
+  it('attaches first when the platform only names its records after attach (Railway)', async () => {
+    const { kit, provider } = setup(
+      { 'shop.com': [] },
+      vercelLike({
+        records: () => [],
+        afterAttach: (d) => [{ name: d, type: 'CNAME', content: 'g05ns7.up.railway.app' }],
+      }),
+    )
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    expect(plan.changes).toEqual([])
+    expect(plan.target?.attach).toBe(true)
+    const { followUp } = await kit.apply(plan.id)
+    expect(provider.calls).toEqual([])
+    expect(followUp?.changes).toEqual([
+      { action: 'create', record: { name: 'app.shop.com', type: 'CNAME', content: 'g05ns7.up.railway.app' } },
+    ])
+  })
+
+  it('still refuses a plan with nothing to point and nothing to attach', async () => {
+    const { kit } = setup({ 'shop.com': [] }, vercelLike({ records: () => [], attached: true }))
+    await expect(
+      kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' })
+  })
+
   it('blocks before apply when CAA forbids the certificate issuer', async () => {
     const provider = memoryProvider({ 'shop.com': [] }, { id: 'cloudflare' })
     const kit = createKit({

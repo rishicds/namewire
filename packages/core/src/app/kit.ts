@@ -230,7 +230,9 @@ export function createKit(deps: KitDeps) {
       issuers = t.certificateIssuers
       targetWarnings.push(...(inspection.warnings ?? []))
     }
-    if (desired.length === 0) {
+    // Some platforms (Railway) only name their records once the domain is attached: attach first, and
+    // the follow-up plan after apply carries the records.
+    if (desired.length === 0 && !target?.attach) {
       throw new NamewireError('VALIDATION', `Nothing to point ${domain} at.`, {
         fix: 'Pass a target (`--target`) or records.',
       })
