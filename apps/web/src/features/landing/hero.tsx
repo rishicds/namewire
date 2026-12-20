@@ -1,13 +1,15 @@
+import { Download, Star } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/design-system'
 import s from '@/design-system/orbit.module.css'
-import { BLOG_URL } from '@/lib/site'
+import { BLOG_URL, formatStars, getDownloadCount, getStarCount, REPO_URL } from '@/lib/site'
 import { CopyCommand } from './copy-command'
 import { introStartScript } from './intro'
 import { SkyVideo } from './sky-video'
 
 /** The first screen: a painted night sky, the promise, and the two ways in. */
-export function Hero() {
+export async function Hero() {
+  const [downloads, stars] = await Promise.all([getDownloadCount(), getStarCount()])
   return (
     <section className={s.frame} aria-labelledby="hero-title">
       <SkyVideo />
@@ -45,21 +47,34 @@ export function Hero() {
               Connect a domain
             </Link>
           </div>
-          <a
-            href="https://www.producthunt.com/products/namewire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-namewire"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={s.ph}
-            data-intro-last
-          >
-            {/* biome-ignore lint/performance/noImgElement: Product Hunt's own badge, served by them */}
-            <img
-              alt="namewire on Product Hunt"
-              width={250}
-              height={54}
-              src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1371974&theme=dark&t=1797778815872"
-            />
-          </a>
+          <div className={s.proof} data-intro-last>
+            <a
+              href="https://www.producthunt.com/products/namewire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-namewire"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={s.ph}
+            >
+              {/* biome-ignore lint/performance/noImgElement: Product Hunt's own badge, served by them */}
+              <img
+                alt="namewire on Product Hunt"
+                width={250}
+                height={54}
+                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1371974&theme=dark&t=1797778815872"
+              />
+            </a>
+            {stars !== null ? (
+              <a href={REPO_URL} className={s.stat}>
+                <Star aria-hidden className={cn(s.statIcon, s.statStar)} />
+                <b>{formatStars(stars)}</b> GitHub stars
+              </a>
+            ) : null}
+            {downloads ? (
+              <a href="https://www.npmjs.com/package/namewire" className={s.stat}>
+                <Download aria-hidden className={s.statIcon} />
+                <b>{downloads.toLocaleString('en-US')}</b> npm downloads
+              </a>
+            ) : null}
+          </div>
         </div>
       </div>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static intro script (no user input) */}
