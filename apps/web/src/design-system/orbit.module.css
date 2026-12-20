@@ -457,16 +457,74 @@
 }
 
 @media (max-width: 640px) {
-  .hero p {
-    width: min(calc(560 * var(--u)), 88vw);
-    line-height: calc(23 * var(--u));
-  }
+  /* Phones: the reference scale shrinks text and buttons below touch and reading sizes, so the
+     small parts get real pixel sizes. The headline keeps the scale. */
   .pill {
-    padding-right: calc(8 * var(--u));
+    height: 28px;
+    width: auto;
+    padding: 0 12px 0 5px;
+    gap: 8px;
+  }
+  .chip {
+    width: 40px;
+    height: 19px;
+    padding-top: 1px;
+    font-size: 11px;
+  }
+  .pillLabel {
+    margin-left: 0;
+    top: 0;
+    height: 28px;
+    line-height: 28px;
+    font-size: 13px;
+    letter-spacing: -0.2px;
+  }
+  .arrow {
+    width: 10px;
+    height: 9px;
+  }
+  .hero p {
+    width: 88vw;
+    font-size: 15px;
+    line-height: 22px;
+    letter-spacing: 0;
+  }
+  .cta {
+    top: calc(292.6 * var(--u) + 60px);
+    width: 89.6vw;
+    gap: 10px;
+  }
+  .cta .btn {
+    flex: 1 1 0;
+    width: auto;
+    height: 46px;
+    line-height: 46px;
+    padding: 0 8px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    letter-spacing: -0.2px;
   }
   .bar {
     left: 5.2vw;
     width: 89.6vw;
+    height: 38px;
+  }
+  .bar .btn {
+    height: 38px;
+    line-height: 38px;
+    font-size: 13px;
+    letter-spacing: -0.2px;
+  }
+  .bar .ghost {
+    padding-inline: 12px;
+  }
+  .count {
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+  .menu {
+    width: 38px;
+    height: 38px;
   }
 }
 
