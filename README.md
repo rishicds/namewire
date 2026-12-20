@@ -19,6 +19,8 @@ One engine behind a CLI and an MCP server, with a web app coming soon.</p>
 
 <p>⭐ <b>If namewire saved you a trip to the DNS dashboard, <a href="https://github.com/rishicds/namewire">star it on GitHub</a>.</b> It’s free, and stars are how other people find it.</p>
 
+<p><a href="https://www.producthunt.com/products/namewire?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-namewire" target="_blank" rel="noopener noreferrer"><img alt="namewire - Connect any domain to any site, with a plan you approve | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1371974&amp;theme=light&amp;t=1797778815872"></a></p>
+
 <p>
 <a href="https://namewire.rishipaul.com"><b>Website</b></a> ·
 <a href="#quickstart"><b>Quickstart</b></a> ·

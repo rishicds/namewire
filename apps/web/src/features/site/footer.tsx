@@ -83,6 +83,20 @@ export function SiteFooter() {
           >
             <GitHubMark className="size-4" /> {new URL(REPO_URL).pathname.slice(1)}
           </a>
+          <a
+            href="https://www.producthunt.com/products/namewire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-namewire"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-fit"
+          >
+            {/* biome-ignore lint/performance/noImgElement: Product Hunt's own badge, served by them */}
+            <img
+              alt="namewire - Connect any domain to any site, with a plan you approve | Product Hunt"
+              width={250}
+              height={54}
+              src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1371974&theme=light&t=1797778815872"
+            />
+          </a>
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
