@@ -17,6 +17,8 @@ One engine behind a CLI and an MCP server, with a web app coming soon.</p>
 <a href="./CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-f97316?style=flat-square"></a>
 </p>
 
+<p>⭐ <b>If namewire saved you a trip to the DNS dashboard, <a href="https://github.com/rishicds/namewire">star it on GitHub</a>.</b> It’s free, and stars are how other people find it.</p>
+
 <p>
 <a href="https://namewire.rishipaul.com"><b>Website</b></a> ·
 <a href="#quickstart"><b>Quickstart</b></a> ·
@@ -151,6 +153,8 @@ npx namewire connect --domain rishipaul.com --records records.txt
 **Exit codes:** `0` done · `1` error · `2` the plan has changes (with `--dry-run`) or drift was found (`status`).
 
 After each interactive run the CLI prints one line asking for a GitHub star (on stderr, never with `--json` or in CI). `NAMEWIRE_NO_PROMO=1` turns it off.
+
+**Usage count.** When a connect finishes, the CLI and MCP server send one anonymous ping, `{"via":"cli"}` or `{"via":"mcp"}`, to `namewire.rishipaul.com/api/count`, so we know how many domains namewire has connected. No domain, record, IP or machine ID is sent or stored. It is on by default; `NAMEWIRE_TELEMETRY=0` (or `DO_NOT_TRACK=1`) turns it off. The running total is public at [/api/count](https://namewire.rishipaul.com/api/count).
 
 ### MCP
 
