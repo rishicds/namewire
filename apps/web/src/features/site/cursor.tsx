@@ -25,14 +25,23 @@ function buttonLike(el: Element) {
 /**
  * The site cursor: an arrow whose tip is the hotspot. It trails the pointer by a hair, tilts with
  * the motion, squishes on press and sheds a few faint stars. Over buttons it morphs into an
- * outline that wraps the button (its own corner radius) and follows it; on text links it turns
- * mint; on copy buttons ([data-cursor="copy"]) it says "copy". Primary buttons (`.magnetic`) lean
+ * outline that wraps the button (its own corner radius) and follows it; on other clickable things
+ * (text links, badges) it becomes a mint pointing hand that taps; on copy buttons ([data-cursor="copy"]) it says "copy". Primary buttons (`.magnetic`) lean
  * toward it.
  *
  * Only for fine pointers without reduced motion; everywhere else the native cursor is untouched.
  * Over text fields and code it hides itself and the native I-beam comes back (effects.css).
  * Every frame writes transforms only; the outline's size is set once per button.
  */
+/** The pointing hand for links: the tip of the index finger is the hotspot. */
+export function HandMark() {
+  return (
+    <svg className={s.hand} width="20" height="24" viewBox="0 0 20 24" aria-hidden>
+      <path d="M6 3.2a1.5 1.5 0 0 1 3 0v7.3a1.5 1.5 0 0 1 3 0v.6a1.5 1.5 0 0 1 3 0v.7a1.5 1.5 0 0 1 3 0V16c0 3.3-2.4 6-5.6 6H11c-1.7 0-3-.7-4.1-2L3 15.6c-.8-.9-.6-2.1.4-2.6.8-.4 1.7-.2 2.3.4l.3.4z" />
+    </svg>
+  )
+}
+
 export function Cursor() {
   const [on, setOn] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -255,6 +264,7 @@ export function Cursor() {
         <svg className={s.arrow} width="17" height="23" viewBox="0 0 17 23" aria-hidden>
           <path d="M1.5 1.5V18.2l4.1-3.9 2.9 6.5 3-1.3-2.8-6.3h5.6z" />
         </svg>
+        <HandMark />
       </div>
       <span ref={label} className={s.label} />
     </div>
