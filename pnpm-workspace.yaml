@@ -3,3 +3,7 @@ packages:
   - packages/providers/*
   - packages/targets/*
   - apps/*
+
+# esbuild arrives via Storybook/Vite; its postinstall only re-checks the binary, which pnpm already placed.
+allowBuilds:
+  esbuild: false

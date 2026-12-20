@@ -21,6 +21,7 @@ Run things from source, no build needed:
 ```bash
 pnpm namewire --help          # the CLI
 pnpm dev:web                   # the website at http://localhost:3000
+pnpm storybook                 # design-system components in Storybook at http://localhost:6006
 ```
 
 Workspace packages resolve to their TypeScript source through the `@namewire/source` export condition, so editing core is picked up everywhere immediately.
@@ -52,7 +53,7 @@ Write the failing test first (`packages/*/test`), then the fix. For engine bugs,
 
 ### Improve the website or design system
 
-See [apps/web/README.md](./apps/web/README.md): tokens, themes and components live in `apps/web/src/design-system`. Keep every theme at AA contrast and check reduced-motion.
+See [apps/web/README.md](./apps/web/README.md): tokens, themes and components live in `apps/web/src/design-system`. Keep every theme at AA contrast and check reduced-motion. Each component has a `*.stories.tsx` beside it; run `pnpm storybook` and flip the Theme and Mode toolbar switches to check all of them, and add a story with every new component.
 
 ### Docs and guides
 
