@@ -424,6 +424,19 @@
 .cta .solid {
   width: calc(var(--cta-solid-w) * var(--u));
 }
+
+/* Product Hunt's badge, under the command. */
+.ph {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(394 * var(--u));
+}
+.ph img {
+  display: block;
+  width: auto;
+  height: calc(40 * var(--u));
+}
 /* ── Responsive ── */
 
 @media (max-width: 1023px) {
@@ -492,6 +505,12 @@
     top: calc(292.6 * var(--u) + 60px);
     gap: 10px;
   }
+  .ph {
+    top: calc(292.6 * var(--u) + 122px);
+  }
+  .ph img {
+    height: 44px;
+  }
   .cta .btn {
     width: auto;
     height: 46px;
@@ -549,7 +568,8 @@
   :root[class~="intro"] .actions > .menu,
   :root[class~="intro"] .pill,
   :root[class~="intro"] .hero p,
-  :root[class~="intro"] .cta .btn {
+  :root[class~="intro"] .cta .btn,
+  :root[class~="intro"] .ph {
     opacity: 0;
   }
   :root[class~="intro"] .lnI {
@@ -608,6 +628,9 @@
   }
   :root[class~="intro-play"] .cta .btn:nth-child(2) {
     animation: i-btn 0.62s var(--e-soft) 1.07s both;
+  }
+  :root[class~="intro-play"] .ph {
+    animation: i-sub 0.7s var(--e-soft) 1.14s both;
   }
 }
 

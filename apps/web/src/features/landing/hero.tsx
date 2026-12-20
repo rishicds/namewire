@@ -40,6 +40,20 @@ export function Hero() {
           <div className={s.cta}>
             <CopyCommand />
           </div>
+          <a
+            href="https://www.producthunt.com/products/namewire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-namewire"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={s.ph}
+          >
+            {/* biome-ignore lint/performance/noImgElement: Product Hunt's own badge, served by them */}
+            <img
+              alt="namewire on Product Hunt"
+              width={250}
+              height={54}
+              src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1371974&theme=dark&t=1797778815872"
+            />
+          </a>
         </div>
       </div>
       {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static intro script (no user input) */}
