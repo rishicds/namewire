@@ -1,6 +1,7 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react'
+import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { cn } from '@/design-system'
+import { buttonStyles, CodeBlock, cn } from '@/design-system'
 import { logoFor } from '@/features/site/brand-logos'
 import { Section } from './section'
 import { SwipeRow } from './swipe-row'
@@ -280,10 +281,36 @@ export function RealStories() {
           forum="Netlify Support Forums"
         />
       </SwipeRow>
-      <p className="mt-8 text-fg-subtle">
-        Five of 70 threads like these from the Vercel, Netlify, Railway, Render and Fly.io forums.{' '}
-        <span className="text-fg">namewire shows every record it will change, then waits for your yes.</span>
+      <p className="mt-8 text-sm text-fg-subtle">
+        Five of 70 threads like these from the Vercel, Netlify, Railway, Render and Fly.io forums.
       </p>
+      <div className="mt-6 grid gap-8 rounded-lg border border-border-strong bg-surface p-8 max-md:p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+        <div>
+          <p className="text-display-sm font-medium">
+            namewire shows every record it will change,{' '}
+            <span className="text-accent">then waits for your yes.</span>
+          </p>
+          <ul className="mt-6 grid gap-2.5 text-fg-muted sm:grid-cols-2">
+            {[
+              'Finds where your DNS actually lives',
+              'Writes the exact names and values your platform asks for',
+              'Checks the live DNS, not just the dashboard',
+              'Checks until the site is live on HTTPS',
+            ].map((v) => (
+              <li key={v} className="flex gap-2">
+                <Check aria-hidden className="mt-1 size-4 shrink-0 text-accent" />
+                {v}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="grid gap-3 md:w-72">
+          <CodeBlock code="npx namewire connect" label="terminal" prompt />
+          <Link href="/connect" className={buttonStyles({ className: 'w-full' })}>
+            Or connect in your browser <ArrowRight aria-hidden />
+          </Link>
+        </div>
+      </div>
     </Section>
   )
 }
