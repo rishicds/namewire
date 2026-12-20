@@ -1,5 +1,5 @@
 ---
-"@namewire/cli": minor
+"namewire": minor
 "@namewire/provider-godaddy": minor
 "@namewire/provider-namecheap": minor
 "@namewire/provider-hostinger": minor

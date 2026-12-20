@@ -1,6 +1,6 @@
 ---
 "@namewire/core": minor
-"@namewire/cli": minor
+"namewire": minor
 "@namewire/mcp": minor
 "@namewire/target-vercel": minor
 "@namewire/target-netlify": minor

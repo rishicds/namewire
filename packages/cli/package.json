@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/cli",
+  "name": "namewire",
   "version": "0.1.0",
   "description": "Connect any domain to any website from your terminal. `npx namewire connect`.",
   "license": "MIT",

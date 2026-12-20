@@ -1,4 +1,4 @@
-# @namewire/cli
+# namewire
 
 Connect any domain to any website from your terminal. Every change is shown first and needs a yes.
 
