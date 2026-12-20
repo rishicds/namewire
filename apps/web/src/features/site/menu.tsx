@@ -59,8 +59,8 @@ export function MobileMenu() {
             {item.label}
           </a>
         ))}
-        <Link href="/docs#quickstart" className={cn(s.btn, s.solid)} onClick={() => setOpen(false)}>
-          Get started
+        <Link href="/connect" className={cn(s.btn, s.solid)} onClick={() => setOpen(false)}>
+          Connect a domain
         </Link>
       </nav>
     </>

@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { cn } from '@/design-system'
 import s from '@/design-system/orbit.module.css'
 import { BLOG_URL } from '@/lib/site'
 import { CopyCommand } from './copy-command'
@@ -39,12 +41,16 @@ export function Hero() {
           </p>
           <div className={s.cta}>
             <CopyCommand />
+            <Link href="/connect" className={cn(s.btn, s.solid)}>
+              Connect a domain
+            </Link>
           </div>
           <a
             href="https://www.producthunt.com/products/namewire?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-namewire"
             target="_blank"
             rel="noopener noreferrer"
             className={s.ph}
+            data-intro-last
           >
             {/* biome-ignore lint/performance/noImgElement: Product Hunt's own badge, served by them */}
             <img

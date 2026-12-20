@@ -116,7 +116,7 @@ export function HeroDemo() {
                 : 'border-transparent text-fg-subtle hover:text-fg-muted',
             )}
           >
-            {v === 'terminal' ? 'In your terminal' : 'In your browser · soon'}
+            {v === 'terminal' ? 'In your terminal' : 'In your browser'}
           </button>
         ))}
       </fieldset>

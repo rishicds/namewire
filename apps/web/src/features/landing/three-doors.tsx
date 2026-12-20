@@ -46,7 +46,7 @@ function Door({
 }
 
 const DOORS = [
-  ['#web', 'Web app (soon)'],
+  ['#web', 'Web app (beta)'],
   ['#cli', 'CLI'],
   ['#mcp', 'MCP server'],
 ] as const
@@ -92,7 +92,7 @@ export function ThreeDoors() {
           </p>
           <p className="text-sm text-fg-muted">Nothing else on the domain changes.</p>
           <Link href="/connect" className={buttonStyles({ className: 'w-fit' })}>
-            Preview the web app <ArrowRight aria-hidden />
+            Try the web app <ArrowRight aria-hidden />
           </Link>
         </div>
       </Door>

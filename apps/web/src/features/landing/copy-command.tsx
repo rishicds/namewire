@@ -17,7 +17,7 @@ export function CopyCommand() {
     } catch {}
   }
   return (
-    <button type="button" className={cn(s.btn, s.ghost)} data-cursor="copy" data-intro-last onClick={copy}>
+    <button type="button" className={cn(s.btn, s.ghost)} data-cursor="copy" onClick={copy}>
       <span aria-hidden>{copied ? 'Copied' : COMMAND}</span>
       <span className="sr-only" aria-live="polite">
         {copied ? 'Copied npx namewire connect' : 'Copy npx namewire connect'}
