@@ -4,7 +4,10 @@ export { REPO_URL }
 export const NPM_URL = 'https://www.npmjs.com/package/namewire'
 
 /** Canonical origin for metadata, sitemap and share images. Set NEXT_PUBLIC_SITE_URL in production. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://namewire.rishipaul.com').replace(/\/$/, '')
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://namewire.rishipaul.com').replace(
+  /\/$/,
+  '',
+)
 export const SITE_NAME = 'namewire'
 export const SITE_TITLE = 'namewire: point any domain at any site'
 export const SITE_DESCRIPTION =
