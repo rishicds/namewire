@@ -16,6 +16,18 @@ import { Entry } from '@napi-rs/keyring'
 
 const SERVICE = 'namewire'
 
+/**
+ * Load `./.env` (where `login --env` writes keys) into process.env. Variables already set
+ * in the environment win; a missing file is fine. Values are never printed.
+ */
+export function loadProjectEnv(cwd: string) {
+  try {
+    process.loadEnvFile(join(cwd, '.env'))
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
+  }
+}
+
 /** Env vars win (handy for scripts), then the keychain. `{}` for plugins that need no key. */
 export function readCredentials(plugin: Plugin): Credentials | undefined {
   if (plugin.credentials.length === 0) return {}

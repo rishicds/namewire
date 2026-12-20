@@ -74,6 +74,8 @@ export interface Inspection {
   records: DnsRecord[]
   /** Set when the domain is attached to a *different* project. namewire never takes it over. */
   ownedBy?: string
+  /** Caveats the plan must show, in plain words (e.g. "use a static IP"). */
+  warnings?: string[]
 }
 
 export type TargetState = 'pending' | 'verifying' | 'live' | 'error'
@@ -95,6 +97,12 @@ export interface Target {
   inspect(project: string, domain: string, zone: string): Promise<Inspection>
   /** Attach the domain to the project. Only called from apply, after the user said yes. */
   attach(project: string, domain: string): Promise<void>
+  /**
+   * Remove the domain from the project. Only called from apply, after the user said yes to a
+   * plan that shows it (disconnect, or moving to another target). Already gone counts as done.
+   * Leave it out when there is nothing to remove (a server).
+   */
+  detach?(project: string, domain: string): Promise<void>
   /** The platform's own view: certificate issued, domain verified. */
   verify(project: string, domain: string): Promise<TargetStatus>
 }

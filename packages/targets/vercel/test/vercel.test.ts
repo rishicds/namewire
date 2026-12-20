@@ -145,6 +145,34 @@ describe('vercel target', () => {
     })
   })
 
+  it('detach removes the domain from the project (DELETE, team query kept)', async () => {
+    const f = fakeFetch({ 'DELETE /v9/projects/prj_1/domains/app.shop.com': { body: {} } })
+    await createVercel({ token: 't', teamId: 'team_1' }, { fetch: f, backoffMs: 0 }).detach?.(
+      'prj_1',
+      'app.shop.com',
+    )
+    expect(f.calls).toEqual(['DELETE /v9/projects/prj_1/domains/app.shop.com?teamId=team_1'])
+  })
+
+  it('detach counts an already-removed domain as done', async () => {
+    const f = fakeFetch({})
+    await expect(
+      createVercel({ token: 't' }, { fetch: f, backoffMs: 0 }).detach?.('prj_1', 'app.shop.com'),
+    ).resolves.toBeUndefined()
+  })
+
+  it('detach maps the 409 (project being transferred) to CONFLICT with a fix', async () => {
+    const f = fakeFetch({
+      'DELETE /v9/projects/prj_1/domains/app.shop.com': {
+        status: 409,
+        body: { error: { message: 'The project is currently being transferred' } },
+      },
+    })
+    await expect(
+      createVercel({ token: 't' }, { fetch: f, backoffMs: 0 }).detach?.('prj_1', 'app.shop.com'),
+    ).rejects.toMatchObject({ code: 'CONFLICT', fix: expect.stringContaining('transfer') })
+  })
+
   it('verify: live only when verified and configured', async () => {
     let misconfigured = true
     const f = fakeFetch({

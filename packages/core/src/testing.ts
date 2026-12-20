@@ -79,18 +79,26 @@ export function fakeTarget(opts: {
   afterAttach?: (domain: string) => DnsRecord[]
   status?: TargetStatus
   issuers?: string[]
+  /** Shown in the plan, like the server target's static-IP warning. */
+  warnings?: string[]
+  /** `false` leaves `detach` out, like a target with nothing to remove (a server). */
+  detach?: boolean
+  /** Thrown by `detach`, to test a platform that refuses to let go. */
+  detachError?: unknown
 }) {
   let attached = opts.attached ?? false
-  const target: Target & { attachCalls: string[] } = {
+  const target: Target & { attachCalls: string[]; detachCalls: string[] } = {
     id: opts.id ?? 'fake',
     name: opts.name ?? 'Fake',
     certificateIssuers: opts.issuers ?? ['letsencrypt.org'],
     attachCalls: [],
+    detachCalls: [],
     async inspect(_project, domain): Promise<Inspection> {
       return {
         attached,
         ownedBy: opts.ownedBy,
         records: [...opts.records(domain), ...(attached ? (opts.afterAttach?.(domain) ?? []) : [])],
+        ...(opts.warnings && { warnings: opts.warnings }),
       }
     },
     async attach(_project, domain) {
@@ -98,6 +106,13 @@ export function fakeTarget(opts: {
       attached = true
     },
     verify: async () => opts.status ?? { state: 'live' },
+  }
+  if (opts.detach !== false) {
+    target.detach = async (_project, domain) => {
+      target.detachCalls.push(domain)
+      if (opts.detachError) throw opts.detachError
+      attached = false
+    }
   }
   return target
 }

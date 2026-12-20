@@ -12,7 +12,7 @@ import { fakeDns, fakeTarget, memoryProvider } from '@namewire/core/testing'
 import server from '@namewire/target-server'
 import { type CommandDef, runCommand } from 'citty'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { readCredentials } from '../src/settings.ts'
+import { readCredentials, saveCredentials } from '../src/settings.ts'
 
 const env = vi.hoisted(() => ({
   cwd: '',
@@ -231,6 +231,22 @@ describe('connect', () => {
     expect(r.stdout).not.toContain('Plan') // no human chrome in JSON mode
   })
 
+  it('a server target warns about a static IP in the plan', async () => {
+    const r = await cli('connect', 'app.shop.com', '--target', 'server', '--ip', '203.0.113.10', '--dry-run')
+    expect(r.stdout).toContain('! namewire cannot tell whether an IP is static')
+    const j = await cli(
+      'connect',
+      'app.shop.com',
+      '--target',
+      'server',
+      '--ip',
+      '203.0.113.10',
+      '--yes',
+      '--json',
+    )
+    expect(j.json().plan.warnings).toEqual([expect.stringContaining('static')])
+  })
+
   it('a server target prints the HTTPS snippet', async () => {
     const r = await cli('connect', 'app.shop.com', '--target', 'server', '--ip', '203.0.113.10', '--yes')
     expect(r.code).toBe(0)
@@ -263,6 +279,30 @@ describe('status', () => {
 })
 
 describe('disconnect', () => {
+  it('shows the detach step and detaches only after a yes', async () => {
+    await cli('connect', 'app.shop.com', '--yes')
+    const dry = await cli('disconnect', '--dry-run')
+    expect(dry.stdout).toContain('detach app.shop.com from shop on Vercel')
+    expect(vercel.detachCalls).toEqual([])
+
+    const r = await cli('disconnect', '--yes', '--json')
+    expect(r.code).toBe(0)
+    expect(r.json().plan.detach).toEqual({ id: 'vercel', name: 'Vercel', project: 'shop' })
+    expect(vercel.detachCalls).toEqual(['app.shop.com'])
+  })
+
+  it('says how to finish by hand when the platform refuses to detach, and exits 1', async () => {
+    await cli('connect', 'app.shop.com', '--yes')
+    vercel.detach = async () => {
+      throw new NamewireError('AUTH_FAILED', 'Vercel said: forbidden')
+    }
+    const r = await cli('disconnect', '--yes')
+    expect(r.code).toBe(1)
+    expect(r.stdout).toContain('still attached to shop on Vercel')
+    expect(r.stdout).toContain('Fix:')
+    expect(zone()).toEqual([])
+  })
+
   it('removes only managed records; everything else on the zone survives', async () => {
     setup({
       'shop.com': [
@@ -307,6 +347,15 @@ describe('move', () => {
     const config = await readFile(join(env.cwd, 'domains.config.ts'), 'utf8')
     expect(config).toContain('"netlify"')
     expect((await lockfile()).domains['app.shop.com'].target).toEqual({ id: 'netlify', project: 'shop-n' })
+    expect(r.json().plan.detach).toEqual({ id: 'vercel', name: 'Vercel', project: 'shop' })
+    expect(vercel.detachCalls).toEqual(['app.shop.com'])
+  })
+
+  it('shows the detach line in the move plan and detaches nothing on --dry-run', async () => {
+    await cli('connect', 'app.shop.com', '--yes')
+    const r = await cli('move', '--to', 'netlify', '--project', 'shop-n', '--dry-run')
+    expect(r.stdout).toContain('detach app.shop.com from shop on Vercel')
+    expect(vercel.detachCalls).toEqual([])
   })
 })
 
@@ -363,6 +412,31 @@ describe('login', () => {
   it('names the known services when given an unknown one', async () => {
     const r = await cli('login', 'nope', '--json')
     expect(r.json().error.fix).toContain('memory, vercel, netlify, server')
+  })
+})
+
+describe('.env written by login --env', () => {
+  const plugin = () => env.plugins[0] as Plugin
+
+  it('is read back by later runs', async () => {
+    vi.stubEnv('MEMORY_DNS_TOKEN', undefined)
+    await saveCredentials(plugin(), { token: 'from-dotenv' }, { env: true, cwd: env.cwd })
+    const r = await cli('doctor')
+    expect(r.stdout).toContain('✓ Memory DNS')
+    expect(process.env.MEMORY_DNS_TOKEN).toBe('from-dotenv')
+    expect(r.stdout).not.toContain('from-dotenv')
+    const c = await cli('connect', 'app.shop.com', '--yes', '--json')
+    expect(c.json().applied).toBe(true)
+  })
+
+  it('never overrides a variable already set in the environment', async () => {
+    await saveCredentials(plugin(), { token: 'from-dotenv' }, { env: true, cwd: env.cwd })
+    await cli('doctor')
+    expect(process.env.MEMORY_DNS_TOKEN).toBe('test-token')
+  })
+
+  it('a missing .env is fine', async () => {
+    expect((await cli('doctor')).code).toBe(0)
   })
 })
 

@@ -168,6 +168,11 @@ export function buildPlan(state: WizardState, id: string, now: Date): PlanResult
       },
     }
   }
+  // The CLI and MCP get this from the server target's plan; same caveat, in plain words.
+  if (platform.kind === 'server')
+    warnings.push(
+      'Use a server address that never changes (a reserved or static IP). If it changes, for example after a restart, the site stops loading.',
+    )
   const { changes, adopted } = diffRecords({ desired: records, live: [], managed: [] })
   return {
     plan: {

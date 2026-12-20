@@ -6,6 +6,7 @@ import {
   diffRestore,
   hashRecords,
   type Plan,
+  type PlanDetach,
   type PlanKind,
   type PlanTarget,
   planScope,
@@ -55,6 +56,11 @@ export interface ApplyOutcome {
    * When that happens apply stops and returns a second plan for the user to approve.
    */
   followUp?: Plan
+  /**
+   * The DNS change went through but the old project still holds the domain: the platform
+   * refused, or (for a move) the new site wasn't live yet. DNS is never rolled back for this.
+   */
+  detachError?: { code: string; message: string; fix: string }
 }
 
 export type VerifyStep = 'dns' | 'certificate' | 'https'
@@ -151,6 +157,7 @@ export function createKit(deps: KitDeps) {
     changes: Change[]
     adopted?: LiveRecord[]
     target?: PlanTarget
+    detach?: PlanDetach
     warnings?: string[]
     scopeExtra?: DnsRecord[]
   }): Promise<Plan> {
@@ -167,6 +174,7 @@ export function createKit(deps: KitDeps) {
       zone: input.zone,
       provider: input.provider.id,
       target: input.target,
+      ...(input.detach && { detach: input.detach }),
       changes: input.changes,
       adopted: input.adopted ?? [],
       scope,
@@ -177,7 +185,26 @@ export function createKit(deps: KitDeps) {
     return plan
   }
 
-  async function plan(req: PlanRequest): Promise<Plan> {
+  /**
+   * The project a domain is leaving, when its target can let go of it. A target namewire
+   * has no key for can't be asked, so the plan says to remove it by hand instead.
+   */
+  function leaving(domain: string, old: LockEntry['target'], warnings: string[]): PlanDetach | undefined {
+    if (!old) return undefined
+    const t = deps.targets?.[old.id]
+    if (!t) {
+      warnings.push(
+        `${domain} stays attached to ${old.project} on ${old.id}: namewire has no ${old.id} key. Run \`namewire login ${old.id}\` first, or remove it in that dashboard.`,
+      )
+      return undefined
+    }
+    return t.detach ? { id: t.id, name: t.name, project: old.project } : undefined
+  }
+
+  const plan = (req: PlanRequest) => buildPlan(req)
+
+  /** `carried`: a move's detach that waits for a follow-up plan, so it isn't lost. */
+  async function buildPlan(req: PlanRequest, carried?: PlanDetach): Promise<Plan> {
     const domain = req.domain.trim().toLowerCase().replace(/\.$/, '')
     const { provider, zone } = await locate(domain, req.provider)
     const lock = await store.getLock(domain)
@@ -185,6 +212,7 @@ export function createKit(deps: KitDeps) {
     let desired: DnsRecord[] = [...(req.records ?? [])]
     let target: PlanTarget | undefined
     let issuers: readonly string[] = []
+    const targetWarnings: string[] = []
     if (req.target) {
       const t = targetById(req.target.id)
       const inspection = await t.inspect(req.target.project, domain, zone)
@@ -200,6 +228,7 @@ export function createKit(deps: KitDeps) {
       desired = [...desired, ...inspection.records]
       target = { id: t.id, name: t.name, project: req.target.project, attach: !inspection.attached }
       issuers = t.certificateIssuers
+      targetWarnings.push(...(inspection.warnings ?? []))
     }
     if (desired.length === 0) {
       throw new NamewireError('VALIDATION', `Nothing to point ${domain} at.`, {
@@ -225,6 +254,10 @@ export function createKit(deps: KitDeps) {
     for (const r of takeovers) {
       warnings.push(`Replaces ${r.type} ${r.name} → ${r.content}, which was set up outside namewire.`)
     }
+    warnings.push(...targetWarnings)
+    const old = lock?.target
+    const moved = old && (old.id !== req.target?.id || old.project !== req.target?.project)
+    const detach = carried ?? (moved ? leaving(domain, old, warnings) : undefined)
     return savePlan({
       kind: 'connect',
       domain,
@@ -234,6 +267,7 @@ export function createKit(deps: KitDeps) {
       changes,
       adopted,
       target,
+      detach,
       warnings,
       scopeExtra: records,
     })
@@ -248,6 +282,8 @@ export function createKit(deps: KitDeps) {
     const provider = providerById(lock.provider)
     const live = await readLive(provider, lock.zone)
     const changes = diffRemoval(lock.records, live)
+    const warnings: string[] = []
+    const detach = leaving(domain, lock.target, warnings)
     return savePlan({
       kind: 'disconnect',
       domain,
@@ -255,6 +291,8 @@ export function createKit(deps: KitDeps) {
       provider,
       live,
       changes,
+      detach,
+      warnings,
       scopeExtra: lock.records,
     })
   }
@@ -282,10 +320,32 @@ export function createKit(deps: KitDeps) {
     })
   }
 
-  async function apply(planId: string): Promise<ApplyOutcome> {
+  /** Detaching never undoes DNS: a failure comes back as a fix for the user, not a throw. */
+  async function detachOld(plan: Plan, old: Target, d: PlanDetach) {
+    try {
+      await old.detach?.(d.project, plan.domain)
+      return undefined
+    } catch (e) {
+      const err = toNamewireError(e)
+      return new NamewireError(
+        'DETACH_FAILED',
+        `DNS for ${plan.domain} was changed, but it is still attached to ${d.project} on ${d.name}. ${err.message}`,
+        {
+          fix: `Nothing to undo: DNS stays as approved. Remove ${plan.domain} from ${d.project} in your ${d.name} dashboard. (${err.fix})`,
+        },
+      ).toJSON()
+    }
+  }
+
+  /**
+   * `opts` tune the Verify a move waits for before it detaches the old project, so a
+   * surface can show progress or cap the wait.
+   */
+  async function apply(planId: string, opts: VerifyOptions = {}): Promise<ApplyOutcome> {
     const plan = await store.getPlan(planId)
     if (!plan) throw new NamewireError('PLAN_NOT_FOUND', `Plan ${planId} not found.`)
     const provider = providerById(plan.provider)
+    const old = plan.detach ? targetById(plan.detach.id) : undefined
 
     const live = await readLive(provider, plan.zone)
     if ((await hashRecords(live, plan.scope)) !== plan.liveHash) {
@@ -307,7 +367,8 @@ export function createKit(deps: KitDeps) {
     const after = await readLive(provider, plan.zone)
     if (plan.kind === 'disconnect') {
       await store.deleteLock(plan.domain)
-      return { plan, snapshotId: snapshot.id }
+      const detachError = old && plan.detach ? await detachOld(plan, old, plan.detach) : undefined
+      return { plan, snapshotId: snapshot.id, ...(detachError && { detachError }) }
     }
 
     const wanted = new Set([
@@ -323,7 +384,11 @@ export function createKit(deps: KitDeps) {
       domain: plan.domain,
       zone: plan.zone,
       provider: plan.provider,
-      target: plan.target ? { id: plan.target.id, project: plan.target.project } : previous?.target,
+      target: plan.target
+        ? { id: plan.target.id, project: plan.target.project }
+        : plan.detach
+          ? undefined
+          : previous?.target,
       records: [...keepFromLock, ...after.filter((r) => wanted.has(recordKey(r)))],
       updatedAt: now().toISOString(),
     })
@@ -333,15 +398,27 @@ export function createKit(deps: KitDeps) {
       const inspection = await target.inspect(plan.target.project, plan.domain, plan.zone)
       const have = new Set(after.map(recordKey))
       if (inspection.records.some((r) => !have.has(recordKey(normalizeRecord(r, plan.zone))))) {
-        followUp = await planInternal({
-          domain: plan.domain,
-          target: { id: plan.target.id, project: plan.target.project },
-        })
+        followUp = await buildPlan(
+          { domain: plan.domain, target: { id: plan.target.id, project: plan.target.project } },
+          plan.detach,
+        )
       }
     }
-    return { plan, snapshotId: snapshot.id, followUp }
+    if (followUp || !old || !plan.detach) return { plan, snapshotId: snapshot.id, followUp }
+
+    // A move: the old project stays as a fallback (and `undo` keeps working) until the new site is live.
+    const d = plan.detach
+    const detachError = (await verify(plan.domain, opts)).live
+      ? await detachOld(plan, old, d)
+      : new NamewireError(
+          'DETACH_FAILED',
+          `${plan.domain} isn't live on the new site yet, so it is still attached to ${d.project} on ${d.name}.`,
+          {
+            fix: `Run \`namewire status\` until it is live, then remove ${plan.domain} from ${d.project} in your ${d.name} dashboard.`,
+          },
+        ).toJSON()
+    return { plan, snapshotId: snapshot.id, ...(detachError && { detachError }) }
   }
-  const planInternal = plan
 
   async function verify(domain: string, opts: VerifyOptions = {}): Promise<VerifyResult> {
     const lock = await store.getLock(domain)

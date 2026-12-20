@@ -45,8 +45,12 @@ One create, update or delete of a **Record** inside a **Plan**.
 _Avoid_: operation, mutation, patch
 
 **Apply**:
-Carrying out a **Plan** after the user says yes: **Snapshot**, attach on the **Target**, write the **Changes**.
+Carrying out a **Plan** after the user says yes: **Snapshot**, attach on the **Target**, write the **Changes**, then **Detach** if the plan says so.
 _Avoid_: deploy, push, execute
+
+**Detach**:
+Removing a **Domain** from the **Project** it is leaving, on that project's **Target**. Only ever a step in an approved **Plan**: last in a disconnect, and in a move only once **Verify** says the new site is live. A failed detach never undoes the DNS **Changes**.
+_Avoid_: unlink, remove domain, release
 
 **Stale plan**:
 A **Plan** whose live **Records** changed after it was built. Never applied; the user makes a new one.

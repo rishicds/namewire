@@ -45,7 +45,7 @@ Rules:
 - **Map every error** to a `NamewireError` code with a plain-English `fix` (use `mapError` in `createHttpClient`). "Turn on API access for this domain in Settings → API" beats "403".
 - **Whole-zone providers** (the API replaces the full record set): read, merge, snapshot, write, re-read and compare. If the first read fails or is empty, throw instead of writing.
 - **Never bypass provider safety switches** (`force`, `overwrite=true`).
-- **Targets:** `inspect` must be read-only; it runs before the user says yes.
+- **Targets:** `inspect` must be read-only; it runs before the user says yes. Return `warnings` from it for caveats every plan must show (the server target's static-IP warning). Implement the optional `detach(project, domain)` if the platform can remove a domain, so `disconnect` and `move` can offer it as a plan step; treat "already gone" (404) as done. Leave it out when there is nothing to remove.
 
 ## 3. Test it
 

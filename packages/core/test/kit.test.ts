@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createKit, type NamewireError } from '../src/index.ts'
+import { createKit, describePlan, NamewireError } from '../src/index.ts'
 import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '../src/testing.ts'
 
 const vercelLike = (opts: Partial<Parameters<typeof fakeTarget>[0]> = {}) =>
@@ -169,5 +169,164 @@ describe('disconnect, drift and rollback', () => {
         ?.map((r) => `${r.name} ${r.type} ${r.content}`)
         .sort(),
     ).toEqual(['app.shop.com A 1.1.1.1', 'shop.com MX mx.mail.com'])
+  })
+})
+
+describe('target warnings', () => {
+  it('a caveat from the target (the server static-IP warning) is carried in the plan', async () => {
+    const { kit } = setup(
+      { 'shop.com': [] },
+      vercelLike({ warnings: ['Use a static IP, or the domain breaks when the server restarts.'] }),
+    )
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    expect(plan.warnings).toContain('Use a static IP, or the domain breaks when the server restarts.')
+    expect(describePlan(plan).notes.join(' ')).not.toContain('replaces something')
+  })
+})
+
+describe('detach: the old project lets go, only as an approved plan step', () => {
+  const netlifyLike = (opts: Partial<Parameters<typeof fakeTarget>[0]> = {}) =>
+    fakeTarget({
+      id: 'netlify',
+      name: 'Netlify',
+      records: (d) => [{ name: d, type: 'CNAME', content: 'shop.netlify.app' }],
+      ...opts,
+    })
+
+  function moveSetup(
+    opts: { vercel?: ReturnType<typeof fakeTarget>; netlify?: ReturnType<typeof fakeTarget> } = {},
+  ) {
+    const provider = memoryProvider({ 'shop.com': [] }, { id: 'cloudflare' })
+    const store = memoryStore()
+    const vercel = opts.vercel ?? vercelLike()
+    const netlify = opts.netlify ?? netlifyLike()
+    const log: string[] = []
+    let https = true
+    const kit = createKit({
+      providers: [provider],
+      targets: { vercel, netlify },
+      store,
+      dns: fakeDns(provider),
+      fetch: (async () => {
+        log.push('verify https')
+        return new Response(null, { status: https ? 200 : 503 })
+      }) as unknown as typeof fetch,
+      sleep: async () => {},
+    })
+    for (const t of [vercel, netlify]) {
+      const { attach, detach } = t
+      t.attach = async (p, d) => {
+        log.push(`attach ${t.id}`)
+        await attach(p, d)
+      }
+      if (detach)
+        t.detach = async (p, d) => {
+          log.push(`detach ${t.id}`)
+          await detach(p, d)
+        }
+    }
+    const apply = provider.applyChanges
+    provider.applyChanges = async (z, c) => {
+      log.push('dns')
+      await apply(z, c)
+    }
+    const connected = async () => {
+      await kit.apply((await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })).id)
+      log.length = 0
+    }
+    return { kit, provider, store, vercel, netlify, log, connected, setHttps: (v: boolean) => (https = v) }
+  }
+
+  it('disconnect plans a detach step; planning calls nothing', async () => {
+    const { kit, vercel, connected } = moveSetup()
+    await connected()
+    const plan = await kit.planDisconnect('app.shop.com')
+    expect(plan.detach).toEqual({ id: 'vercel', name: 'Vercel', project: 'p' })
+    expect(describePlan(plan).notes.join(' ')).toContain('Detaches app.shop.com from p on Vercel')
+    expect(vercel.detachCalls).toEqual([])
+  })
+
+  it('applying a disconnect removes the records, then detaches', async () => {
+    const { kit, vercel, log, connected } = moveSetup()
+    await connected()
+    const outcome = await kit.apply((await kit.planDisconnect('app.shop.com')).id)
+    expect(vercel.detachCalls).toEqual(['app.shop.com'])
+    expect(log).toEqual(['dns', 'detach vercel'])
+    expect(outcome.detachError).toBeUndefined()
+  })
+
+  it('a target without detach has no detach step', async () => {
+    const { kit, connected } = moveSetup({ vercel: vercelLike({ detach: false }) })
+    await connected()
+    const plan = await kit.planDisconnect('app.shop.com')
+    expect(plan.detach).toBeUndefined()
+    expect((await kit.apply(plan.id)).detachError).toBeUndefined()
+  })
+
+  it('a refused detach keeps the DNS change and says what to do', async () => {
+    const { kit, provider, store, connected } = moveSetup({
+      vercel: vercelLike({ detachError: new NamewireError('AUTH_FAILED', 'Vercel said: forbidden') }),
+    })
+    await connected()
+    const outcome = await kit.apply((await kit.planDisconnect('app.shop.com')).id)
+    expect(provider.zones.get('shop.com')).toEqual([]) // DNS change stands, no rollback
+    expect(await store.getLock('app.shop.com')).toBeUndefined()
+    expect(outcome.detachError).toMatchObject({
+      code: 'DETACH_FAILED',
+      message: expect.stringContaining('still attached to p on Vercel'),
+      fix: expect.stringContaining('Remove app.shop.com from p in your Vercel dashboard'),
+    })
+  })
+
+  it('move attaches the new target, switches DNS, verifies, and only then detaches the old one', async () => {
+    const { kit, vercel, netlify, store, log, connected } = moveSetup()
+    await connected()
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'netlify', project: 'n' } })
+    expect(plan.detach).toEqual({ id: 'vercel', name: 'Vercel', project: 'p' })
+    expect(vercel.detachCalls).toEqual([])
+
+    const outcome = await kit.apply(plan.id)
+    expect(log[0]).toBe('attach netlify')
+    expect(log[1]).toBe('dns')
+    expect(log.indexOf('verify https')).toBeGreaterThan(1)
+    expect(log.at(-1)).toBe('detach vercel')
+    expect(netlify.attachCalls).toEqual(['app.shop.com'])
+    expect(outcome.detachError).toBeUndefined()
+    expect((await store.getLock('app.shop.com'))?.target).toEqual({ id: 'netlify', project: 'n' })
+  })
+
+  it('move keeps the old project attached while the new site is not live', async () => {
+    const { kit, vercel, connected, setHttps } = moveSetup()
+    await connected()
+    setHttps(false)
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'netlify', project: 'n' } })
+    const outcome = await kit.apply(plan.id, { timeoutMs: 1 })
+    expect(vercel.detachCalls).toEqual([])
+    expect(outcome.detachError).toMatchObject({
+      code: 'DETACH_FAILED',
+      fix: expect.stringContaining('namewire status'),
+    })
+  })
+
+  it('move waits for the follow-up ownership record before detaching', async () => {
+    const { kit, vercel, connected } = moveSetup({
+      netlify: netlifyLike({
+        afterAttach: () => [{ name: '_netlify.shop.com', type: 'TXT', content: 'challenge' }],
+      }),
+    })
+    await connected()
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'netlify', project: 'n' } })
+    const { followUp } = await kit.apply(plan.id)
+    expect(vercel.detachCalls).toEqual([])
+    expect(followUp?.detach).toEqual({ id: 'vercel', name: 'Vercel', project: 'p' })
+    await kit.apply(followUp?.id as string)
+    expect(vercel.detachCalls).toEqual(['app.shop.com'])
+  })
+
+  it('re-connecting the same project plans no detach', async () => {
+    const { kit, connected } = moveSetup()
+    await connected()
+    const plan = await kit.plan({ domain: 'app.shop.com', target: { id: 'vercel', project: 'p' } })
+    expect(plan.detach).toBeUndefined()
   })
 })

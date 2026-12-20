@@ -2,7 +2,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createServer, httpsSnippet, server, serverRecord } from '../src/index.ts'
+import { createServer, httpsSnippet, STATIC_IP_WARNING, server, serverRecord } from '../src/index.ts'
 
 describe('server detect', () => {
   it('a bare Dockerfile is a low-confidence guess; platform files win', async () => {
@@ -17,7 +17,7 @@ describe('server detect', () => {
 
 describe('server target', () => {
   it('points A at IPv4 and AAAA at canonical IPv6', async () => {
-    expect(await createServer().inspect('203.0.113.10', 'shop.com', 'shop.com')).toEqual({
+    expect(await createServer().inspect('203.0.113.10', 'shop.com', 'shop.com')).toMatchObject({
       attached: true,
       records: [{ name: 'shop.com', type: 'A', content: '203.0.113.10' }],
     })
@@ -50,6 +50,16 @@ describe('server target', () => {
   it('accepts public addresses at the edges of private ranges', () => {
     expect(serverRecord('172.32.0.1', 'a.shop.com').type).toBe('A')
     expect(serverRecord('11.0.0.1', 'a.shop.com').type).toBe('A')
+  })
+
+  it('every plan carries the static-IP warning, since login never runs for a server', async () => {
+    const { warnings } = await createServer().inspect('203.0.113.10', 'shop.com', 'shop.com')
+    expect(warnings).toEqual([STATIC_IP_WARNING])
+    expect(STATIC_IP_WARNING).toMatch(/static/)
+  })
+
+  it('has nothing to detach', () => {
+    expect(createServer().detach).toBeUndefined()
   })
 
   it('attach is a no-op and verify defers to core', async () => {

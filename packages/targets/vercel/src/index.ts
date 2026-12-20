@@ -96,6 +96,23 @@ export function createVercel(creds: Credentials, opts: VercelOptions = {}): Targ
       })
     },
 
+    async detach(project, domain) {
+      // DELETE /v9/projects/{idOrName}/domains/{domain}. 404: already gone, which is the goal.
+      await orNull(
+        api(`/v9/projects/${e(project)}/domains/${e(domain)}`, z.unknown(), {
+          method: 'DELETE',
+          query: team,
+        }),
+      ).catch((err) => {
+        if (isNamewireError(err) && err.code === 'CONFLICT')
+          throw new NamewireError('CONFLICT', err.message, {
+            fix: 'Vercel is transferring this project to another team. Wait for the transfer to finish, then run the command again.',
+            details: err.details,
+          })
+        throw err
+      })
+    },
+
     async verify(project, domain) {
       const pd = await projectDomain(project, domain)
       if (!pd) return { state: 'error', message: `${domain} is not attached to ${project} on Vercel.` }

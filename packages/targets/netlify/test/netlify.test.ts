@@ -69,6 +69,32 @@ describe('netlify target', () => {
     expect(n.patches).toHaveLength(1)
   })
 
+  it('detach drops just that alias and keeps the rest (the field replaces the list)', async () => {
+    const n = fakeNetlify({
+      ...base,
+      custom_domain: 'shop.com',
+      domain_aliases: ['a.shop.com', 'b.shop.com'],
+    })
+    const t = createNetlify({ token: 't' }, { fetch: n.fetch, backoffMs: 0 })
+    await t.detach?.('s1', 'a.shop.com')
+    expect(n.patches).toEqual([{ domain_aliases: ['b.shop.com'] }])
+    expect(n.site.custom_domain).toBe('shop.com')
+  })
+
+  it('detach clears the primary custom domain', async () => {
+    const n = fakeNetlify({ ...base, custom_domain: 'www.shop.com' })
+    const t = createNetlify({ token: 't' }, { fetch: n.fetch, backoffMs: 0 })
+    await t.detach?.('s1', 'www.shop.com')
+    expect(n.patches).toEqual([{ custom_domain: null }])
+    expect((await t.inspect('s1', 'www.shop.com', 'shop.com')).attached).toBe(false)
+  })
+
+  it('detach does nothing when the domain is already gone', async () => {
+    const n = fakeNetlify({ ...base })
+    await createNetlify({ token: 't' }, { fetch: n.fetch, backoffMs: 0 }).detach?.('s1', 'www.shop.com')
+    expect(n.patches).toEqual([])
+  })
+
   it('verify: live once the certificate covers the domain', async () => {
     const attached = { ...base, custom_domain: 'www.shop.com' }
     const pending = fakeNetlify({ ...attached })

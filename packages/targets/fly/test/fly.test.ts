@@ -84,6 +84,19 @@ describe('fly target', () => {
     })
   })
 
+  it('detach deletes the hostname and its certificates', async () => {
+    const f = fakeFetch({ 'DELETE /v1/apps/my-app/certificates/app.shop.com': null })
+    await createFly({ token: 't' }, { fetch: f, backoffMs: 0 }).detach?.('my-app', 'app.shop.com')
+    expect(f.calls.map((c) => c.key)).toEqual(['DELETE /v1/apps/my-app/certificates/app.shop.com'])
+  })
+
+  it('detach counts an already-removed hostname as done', async () => {
+    const f = fakeFetch({})
+    await expect(
+      createFly({ token: 't' }, { fetch: f, backoffMs: 0 }).detach?.('my-app', 'app.shop.com'),
+    ).resolves.toBeUndefined()
+  })
+
   it('verify posts to /check and maps the status', async () => {
     const f = fakeFetch({
       'POST /v1/apps/my-app/certificates/app.shop.com/check': { status: 'active', configured: true },

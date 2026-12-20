@@ -22,5 +22,7 @@ through the REST API, reads the exact records that project wants, writes them at
 - If the domain is also claimed somewhere else on Vercel, the project gets a `_vercel` TXT challenge only after
   the domain is attached. namewire then shows a second, short plan with that TXT record.
 - If another project already has the domain, namewire stops and names that project. It never moves the domain.
+- `disconnect` and `move` detach the domain from the old project with
+  `DELETE /v9/projects/{idOrName}/domains/{domain}`, as an approved plan step. Already removed counts as done.
 - CAA: if your domain has CAA records, they must allow `letsencrypt.org`.
 - Before the domain is attached, namewire guesses whether it is an apex domain (`shop.com`, `shop.co.uk`) from the name.

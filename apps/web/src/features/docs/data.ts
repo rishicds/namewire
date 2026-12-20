@@ -172,7 +172,7 @@ export const COMMANDS: Command[] = [
     never: 'Keys are only ever sent to the service they belong to.',
     notes: [
       'Environment variables win over the keychain, so scripts and CI can skip login entirely. See Configuration.',
-      'namewire does not load .env by itself: the variables must be in the environment when it runs.',
+      'Every command loads ./.env from the folder it runs in, so keys saved with --env work on the next run. A variable already set in the environment wins over the same one in .env.',
       '--remove only clears the keychain entry. Environment variables and .env lines stay.',
       'Needs a terminal. Without one it stops and names the environment variables to set instead.',
       'The server target needs no key.',
@@ -258,9 +258,11 @@ export const COMMANDS: Command[] = [
       { code: 'namewire move --to netlify --project my-site --dry-run', caption: 'Preview the plan only.' },
     ],
     changes:
-      'One plan: attach on the new target, then update the managed records to point there. Saves a snapshot first and updates domains.config.ts.',
-    never: 'The domain is not removed from the old platform; do that there when you are ready.',
+      'One plan: attach on the new target, update the managed records to point there, then detach the domain from the old project once the new site is live. Saves a snapshot first and updates domains.config.ts.',
+    never:
+      'The old project keeps the domain until the new site answers over HTTPS. If it isn’t live in time, or the old platform refuses, DNS stays switched and namewire tells you to remove it there by hand. A server has nothing to detach.',
     notes: [
+      'The plan shows the detach step as its own line, e.g. “↘ detach app.rishipaul.com from my-app on Vercel”.',
       'There is no TTL-lowering step yet: resolvers that cached the old answer can send visitors to the old site until it expires.',
     ],
   },
@@ -284,10 +286,12 @@ export const COMMANDS: Command[] = [
       { code: 'namewire disconnect app.rishipaul.com --dry-run', caption: 'Preview only.' },
     ],
     changes:
-      'Deletes the domain’s managed records that are still exactly as namewire wrote them, saves a snapshot first, and removes the domain from namewire.lock.',
+      'Deletes the domain’s managed records that are still exactly as namewire wrote them, saves a snapshot first, removes the domain from namewire.lock, then detaches it from the project on Vercel, Netlify or Fly. The detach is a line in the plan, so it only happens after your yes.',
     never:
-      'Records namewire didn’t create, and managed records you edited by hand. The domain stays attached on the platform.',
-    notes: ['Undo it with namewire undo.'],
+      'Records namewire didn’t create, and managed records you edited by hand. If the platform refuses to detach, the DNS change still stands and namewire prints how to remove it there.',
+    notes: [
+      'Undo puts the records back. Run namewire connect again to re-attach the domain on the platform.',
+    ],
   },
   {
     name: 'undo',
@@ -832,7 +836,7 @@ export const PLUGINS: PluginDoc[] = [
       'Private and reserved addresses are refused.',
     ],
     caveats: [
-      'namewire can’t tell whether an IP is static. A new IP after a restart leaves the domain pointing at nothing.',
+      'namewire can’t tell whether an IP is static. A new IP after a restart leaves the domain pointing at nothing. Every plan for a server repeats this warning.',
       'The certificate lives on your server, so namewire can’t issue it.',
     ],
   },
@@ -916,6 +920,8 @@ export const ERROR_WHEN: Record<ErrorCode, string> = {
   CAA_BLOCKED: '“… only allows certificates from …”. Checked while planning.',
   NOT_DETECTED: '“Could not tell where … is deployed.” In scripts only; a terminal asks instead.',
   NOT_CONFIGURED: '“No … key found”, “No DNS provider connected”, or an unknown service id.',
+  DETACH_FAILED:
+    'After disconnect or move changed DNS, the old project still holds the domain: the platform refused, or the new site wasn’t live yet. DNS is not rolled back.',
   NETWORK: 'A provider or the domain registry couldn’t be reached.',
   PROVIDER_ERROR: 'Anything a provider said that namewire has no better code for. Its own words are shown.',
 }

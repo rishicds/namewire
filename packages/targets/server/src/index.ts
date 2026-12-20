@@ -58,6 +58,13 @@ export function httpsSnippet(domain: string): { caddy: string; certbot: string }
   }
 }
 
+/**
+ * Shown in every plan that points a domain at a server. It lives in the plan, not in the
+ * login hint: a server needs no key, so login never runs for it.
+ */
+export const STATIC_IP_WARNING =
+  'namewire cannot tell whether an IP is static. Use a reserved/Elastic IP, or the domain breaks on reboot.'
+
 export function createServer(): Target {
   return {
     id: 'server',
@@ -65,7 +72,7 @@ export function createServer(): Target {
     // Caddy and certbot both default to Let's Encrypt.
     certificateIssuers: ['letsencrypt.org'],
     async inspect(ip, domain) {
-      return { attached: true, records: [serverRecord(ip, domain)] }
+      return { attached: true, records: [serverRecord(ip, domain)], warnings: [STATIC_IP_WARNING] }
     },
     async attach() {},
     async verify() {
@@ -86,8 +93,6 @@ export const server = defineTarget({
   id: 'server',
   name: 'Server',
   credentials: [],
-  setupHint:
-    'namewire cannot tell whether an IP is static. Use a reserved/Elastic IP, or the domain breaks on reboot.',
   async detect(dir) {
     const { access } = await import('node:fs/promises')
     const { join } = await import('node:path')

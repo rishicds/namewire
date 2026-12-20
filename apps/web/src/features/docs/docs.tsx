@@ -568,7 +568,8 @@ function Configuration() {
       <H3 id="config-env">Environment variables</H3>
       <P className="mt-3">
         Keys from environment variables win over the keychain. A service counts as connected once all its
-        required variables are set. namewire doesn’t read <C>.env</C> files itself.
+        required variables are set. Every command also loads <C>.env</C> from the folder it runs in (where{' '}
+        <C>login --env</C> saves keys); a variable already set in the environment wins.
       </P>
       <Table
         head={['Variable', 'What it does']}
@@ -709,7 +710,8 @@ const SITUATIONS: [string, ReactNode][] = [
     'The keychain isn’t available',
     <>
       Some servers and containers have no OS keychain. Set the environment variables instead, or use{' '}
-      <C>namewire login &lt;service&gt; --env</C> and load <C>.env</C> into your shell. Keep it out of git.
+      <C>namewire login &lt;service&gt; --env</C>: namewire reads that <C>.env</C> on every run in the same
+      folder. Keep it out of git.
     </>,
   ],
 ]

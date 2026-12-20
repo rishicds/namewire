@@ -157,6 +157,37 @@ describe('mcp server', () => {
     expect(target.attachCalls).toEqual(['app.shop.com'])
   })
 
+  it('a plan that moves the domain shows the detach step, which only apply_plan carries out', async () => {
+    const { client, target } = await connect()
+    await client.callTool({ name: 'apply_plan', arguments: { planId: (await planned(client)).planId } })
+    const r = await client.callTool({
+      name: 'plan_connect',
+      arguments: { domain: 'app.shop.com', target: 'vercel', project: 'q' },
+    })
+    expect(text(r)).toContain('↘ detach app.shop.com from p on Vercel')
+    expect(text(r)).toContain('get an explicit yes')
+    expect(target.detachCalls).toEqual([])
+
+    const applied = await client.callTool({ name: 'apply_plan', arguments: { planId: data(r).plan.id } })
+    expect(applied.isError).toBeFalsy()
+    expect(target.detachCalls).toEqual(['app.shop.com'])
+  })
+
+  it('apply_plan says so, with a fix, when the old project refuses to let go', async () => {
+    const { client, target } = await connect()
+    await client.callTool({ name: 'apply_plan', arguments: { planId: (await planned(client)).planId } })
+    target.detach = async () => {
+      throw new Error('Vercel said: forbidden')
+    }
+    const r = await client.callTool({
+      name: 'plan_connect',
+      arguments: { domain: 'app.shop.com', target: 'vercel', project: 'q' },
+    })
+    const applied = await client.callTool({ name: 'apply_plan', arguments: { planId: data(r).plan.id } })
+    expect(text(applied)).toContain('still attached to p on Vercel')
+    expect(text(applied)).toContain('Fix: Nothing to undo')
+  })
+
   it('apply_plan with an unknown plan ID returns PLAN_NOT_FOUND with a fix', async () => {
     const { client, provider } = await connect()
     const r = await client.callTool({ name: 'apply_plan', arguments: { planId: 'plan_doesnotexist' } })

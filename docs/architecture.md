@@ -93,6 +93,7 @@ sequenceDiagram
   K->>T: attach (if needed)
   K->>P: applyChanges
   K->>K: write lockfile
+  K->>T: detach the old project (disconnect, or a move once Verify says live)
   K-->>S: outcome (+ follow-up plan if the target asks for an ownership record)
   S->>K: verify
   K->>P: ask the zone's own nameservers

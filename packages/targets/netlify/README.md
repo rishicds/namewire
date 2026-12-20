@@ -24,6 +24,8 @@ a domain alias if the site already has one. It then writes the DNS records and w
 
 - `domain_aliases` replaces the whole list. namewire reads the list, adds your domain and writes it back, so it keeps
   your other aliases.
+- `disconnect` and `move` detach the domain as an approved plan step: an alias is dropped from `domain_aliases`
+  (the rest are written back), and the primary custom domain is cleared with `custom_domain: null`.
 - If you add an apex domain or a `www` subdomain, Netlify also adds the other one. Connect that one too.
 - On external DNS, Netlify can ask for a `netlify-challenge` TXT record to prove a subdomain is yours. If that
   happens, namewire shows a clear error. Add the domain once in the Netlify UI, then run `connect` again.

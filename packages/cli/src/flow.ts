@@ -35,7 +35,7 @@ export async function confirmAndApply(
   let plan = first
   let outcome: ApplyOutcome | undefined
   const providerName = rt.pluginById(plan.provider)?.name ?? plan.provider
-  const noop = (pl: Plan) => pl.changes.length === 0 && !pl.target?.attach
+  const noop = (pl: Plan) => pl.changes.length === 0 && !pl.target?.attach && !pl.detach
 
   for (;;) {
     if (!io.json) renderPlan(plan, providerName)
@@ -56,12 +56,22 @@ export async function confirmAndApply(
       }
     }
     const s = task(io, noop(plan) ? 'Adopting…' : 'Applying…')
-    outcome = await rt.kit.apply(plan.id)
+    // A move verifies the new site before it detaches the old project: show those steps.
+    outcome = await rt.kit.apply(plan.id, {
+      onStep: (step, state) => {
+        if (state === 'waiting') s.message(`${STEP_LABEL[step]}…`)
+      },
+    })
     s.stop(
       noop(plan)
         ? `Adopted ${plan.domain}. Recorded in namewire.lock.`
         : `Applied. Snapshot ${pc.dim(outcome.snapshotId)} saved for undo.`,
     )
+    if (outcome.detachError) {
+      process.exitCode = 1
+      if (!io.json)
+        p.log.warn(`${outcome.detachError.message}\n${pc.cyan('Fix:')} ${outcome.detachError.fix}`)
+    }
     if (!outcome.followUp) break
     if (!io.json)
       p.log.info(

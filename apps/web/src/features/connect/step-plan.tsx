@@ -47,6 +47,11 @@ export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: 
               <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" /> {n}
             </li>
           ))}
+          {plan.warnings.map((w) => (
+            <li key={w} className="flex gap-2 text-warning">
+              <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> {w}
+            </li>
+          ))}
           <li className="flex gap-2 text-fg-muted">
             <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" /> We save how things were
             first, so this can be undone.
@@ -61,11 +66,6 @@ export function StepPlan({ state, onConnect }: { state: WizardState; onConnect: 
         <Details>
           <div className="grid gap-2">
             <RawLines lines={[...plan.changes.map(formatChange), '', summary.counts]} />
-            {plan.warnings.map((w) => (
-              <p key={w} className="text-sm text-warning">
-                {w}
-              </p>
-            ))}
           </div>
         </Details>
       </Card>

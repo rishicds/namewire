@@ -79,6 +79,11 @@ export function createFly(creds: Credentials, opts: FlyOptions = {}): Target {
       })
     },
 
+    async detach(app, domain) {
+      // "Delete hostname and all certificates": 204, no body. 404: already gone.
+      await api(path(app, domain), z.unknown(), { method: 'DELETE' }).catch(nullOn404)
+    },
+
     async verify(app, domain) {
       const cert = await api(`${path(app, domain)}/check`, Certificate, { method: 'POST' }).catch(nullOn404)
       return cert

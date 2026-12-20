@@ -79,6 +79,18 @@ export function createNetlify(creds: Credentials, opts: NetlifyOptions = {}): Ta
       await api(`/sites/${encodeURIComponent(siteId)}`, Site, { method: 'PATCH', body })
     },
 
+    async detach(siteId, domain) {
+      const s = await site(siteId)
+      // Same PATCH as attach: domain_aliases replaces the whole list, so write back the others.
+      const body =
+        s.custom_domain === domain
+          ? { custom_domain: null }
+          : (s.domain_aliases ?? []).includes(domain)
+            ? { domain_aliases: (s.domain_aliases ?? []).filter((d) => d !== domain) }
+            : undefined
+      if (body) await api(`/sites/${encodeURIComponent(siteId)}`, Site, { method: 'PATCH', body })
+    },
+
     async verify(siteId, domain) {
       if (!domainsOf(await site(siteId)).includes(domain))
         return { state: 'error', message: `${domain} is not attached to this Netlify site.` }

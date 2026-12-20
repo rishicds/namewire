@@ -61,9 +61,10 @@ export function renderPlanText(plan: Plan): string {
       ? [`↗ attach ${plan.domain} to ${plan.target.project} on ${plan.target.name}`]
       : []),
     ...plan.changes.map(formatChange),
+    ...(plan.detach ? [`↘ detach ${plan.domain} from ${plan.detach.project} on ${plan.detach.name}`] : []),
     ...plan.warnings.map((w) => `! ${w}`),
     `${s.counts} · provider ${plan.provider} · plan ${plan.id}`,
-    plan.changes.length || plan.target?.attach
+    plan.changes.length || plan.target?.attach || plan.detach
       ? 'Show this plan to the user and get an explicit yes before calling apply_plan with this plan ID.'
       : 'No DNS changes: applying only records this domain as managed.',
   ].join('\n')
@@ -146,7 +147,11 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
     },
     async ({ planId }) =>
       tool(async () => {
-        const outcome = await kit.apply(planId)
+        // A move waits for the new site before detaching the old project; cap it like verify below.
+        const outcome = await kit.apply(planId, { timeoutMs: 120_000 })
+        const detach = outcome.detachError
+          ? `\n${outcome.detachError.message}\nFix: ${outcome.detachError.fix}`
+          : ''
         if (outcome.followUp) {
           return {
             text: `Applied. The platform now asks for one more ownership record:\n\n${renderPlanText(outcome.followUp)}`,
@@ -154,9 +159,11 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
           }
         }
         const verify = await kit.verify(outcome.plan.domain, { timeoutMs: 120_000 })
-        const text = verify.live
-          ? `Live: https://${outcome.plan.domain}`
-          : `Applied (snapshot ${outcome.snapshotId}). Not live yet: ${verify.dns ? 'waiting for HTTPS' : 'waiting for DNS'}. Check again with status.`
+        const text = `${
+          verify.live
+            ? `Live: https://${outcome.plan.domain}`
+            : `Applied (snapshot ${outcome.snapshotId}). Not live yet: ${verify.dns ? 'waiting for HTTPS' : 'waiting for DNS'}. Check again with status.`
+        }${detach}`
         return { text, data: { outcome, verify } }
       }),
   )

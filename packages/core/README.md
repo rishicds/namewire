@@ -17,7 +17,7 @@ const kit = createKit({
 
 const plan = await kit.plan({ domain: 'app.example.com', target: { id: 'vercel', project: 'my-app' } })
 // …show it to a human and get a yes…
-const { followUp } = await kit.apply(plan.id) // refuses a stale plan; snapshots first
+const { followUp, detachError } = await kit.apply(plan.id) // refuses a stale plan; snapshots first
 await kit.verify(plan.domain, { onStep: (step, state) => console.log(step, state) })
 ```
 

@@ -19,6 +19,8 @@ export const ERROR_FIXES = {
   NOT_DETECTED:
     'Could not tell where this project is deployed. Pass `--target` (for example `--target vercel`).',
   NOT_CONFIGURED: 'No credentials for this account yet. Run `namewire login`.',
+  DETACH_FAILED:
+    'DNS was changed and stays changed. Remove the domain from the old project in that platform’s dashboard.',
   NETWORK: 'Could not reach the provider. Check your connection and try again.',
   PROVIDER_ERROR: 'The provider returned an unexpected error. The message below is what it said.',
 } as const

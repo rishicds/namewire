@@ -27,7 +27,7 @@ import fly from '@namewire/target-fly'
 import netlify from '@namewire/target-netlify'
 import server from '@namewire/target-server'
 import vercel from '@namewire/target-vercel'
-import { readCredentials, readProjectConfig } from './settings.ts'
+import { loadProjectEnv, readCredentials, readProjectConfig } from './settings.ts'
 
 export const BUILTIN_PLUGINS: readonly Plugin[] = [
   cloudflare,
@@ -60,6 +60,7 @@ export const isTarget = (p: Plugin): p is TargetPlugin => p.kind === 'target'
 
 /** `plugins` and `dns` default to the real ones; tests pass fakes so nothing touches the network. */
 export async function createRuntime(cwd = process.cwd(), opts: { plugins?: Plugin[]; dns?: DnsLookup } = {}) {
+  loadProjectEnv(cwd)
   const plugins = opts.plugins ?? (await loadPlugins(cwd))
   const providers: Provider[] = []
   const targets: Record<string, Target> = {}

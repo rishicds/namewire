@@ -23,5 +23,7 @@ asks Fly for an ACME certificate, writes the DNS records and checks the result w
 ## Gotchas
 
 - Zero-downtime moves: namewire attaches (issues the certificate) before it changes DNS.
+- `disconnect` and `move` detach the hostname as an approved plan step with
+  `DELETE /v1/apps/{app}/certificates/{hostname}`, which removes it and its certificates. Already removed counts as done.
 - Let's Encrypt allows 50 certificates per registered domain per week. Many retries can reach that limit.
 - CAA: if your domain has CAA records, they must allow `letsencrypt.org`.

@@ -34,6 +34,8 @@ export function renderPlan(plan: Plan, providerName: string) {
   const lines = plan.changes.map((c) => `${glyph[c.action]} ${formatChange(c).slice(2)}`)
   if (plan.target?.attach)
     lines.unshift(`${pc.cyan('↗')} attach ${plan.domain} to ${plan.target.project} on ${plan.target.name}`)
+  if (plan.detach)
+    lines.push(`${pc.cyan('↘')} detach ${plan.domain} from ${plan.detach.project} on ${plan.detach.name}`)
   const body = [
     pc.bold(summary.headline),
     ...summary.notes.map((n) => pc.dim(n)),

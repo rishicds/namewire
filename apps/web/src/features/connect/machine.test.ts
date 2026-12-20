@@ -38,6 +38,16 @@ describe('connect wizard', () => {
     ).toBe(true)
   })
 
+  it('warns in the plan that a server needs an address that never changes', () => {
+    const s = run(
+      { type: 'pickPlatform', id: 'server' },
+      { type: 'serverIp', ip: '203.0.113.7' },
+      { type: 'chooseDomain', domain: 'shop.com', companyId: 'cloudflare' },
+    )
+    const { plan } = buildPlan(s, 'p3', new Date(0))
+    expect(plan?.warnings).toEqual([expect.stringMatching(/never changes/)])
+  })
+
   it('forgets the connected account when the domain changes, and locks once running', () => {
     let s: WizardState = run(
       { type: 'chooseDomain', domain: 'a.com', companyId: 'porkbun' },

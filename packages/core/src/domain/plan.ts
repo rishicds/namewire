@@ -16,6 +16,14 @@ export interface PlanTarget {
   attach: boolean
 }
 
+/** The project a domain leaves: the target it was attached to before this plan. */
+export interface PlanDetach {
+  id: string
+  /** Display name, e.g. "Vercel". */
+  name: string
+  project: string
+}
+
 /**
  * A plan is the only thing that can change DNS. It is shown to the user, saved, and
  * applied by ID. `liveHash` pins the live records it was built from: if they change
@@ -30,6 +38,11 @@ export interface Plan {
   zone: string
   provider: string
   target?: PlanTarget
+  /**
+   * Apply removes the domain from this old project last: after the DNS change for a
+   * disconnect, and only once the new site is live for a move.
+   */
+  detach?: PlanDetach
   /** Ordered: deletes, then updates, then creates (so a CNAME can replace an A record). */
   changes: Change[]
   /** Records that are already correct and will be adopted into the lockfile untouched. */
@@ -195,13 +208,20 @@ export function describePlan(plan: Plan): PlanSummary {
       ? 'your server'
       : `your ${plan.target.name} site`
   const notes: string[] = []
+  const detach = plan.detach
 
   if (plan.kind === 'disconnect') {
+    const from = detach ? `your ${detach.name} site` : site
     return {
       headline: plan.changes.length
-        ? `Stop pointing ${plan.domain} at ${site}.`
-        : `Nothing to remove for ${plan.domain}.`,
-      notes: ['Only records namewire created are removed. Everything else stays.'],
+        ? `Stop pointing ${plan.domain} at ${from}.`
+        : detach
+          ? `Detach ${plan.domain} from your ${detach.name} project.`
+          : `Nothing to remove for ${plan.domain}.`,
+      notes: [
+        'Only records namewire created are removed. Everything else stays.',
+        ...(detach ? [`Detaches ${plan.domain} from ${detach.project} on ${detach.name} after that.`] : []),
+      ],
       counts,
     }
   }
@@ -213,7 +233,7 @@ export function describePlan(plan: Plan): PlanSummary {
     }
   }
 
-  if (plan.changes.length === 0 && !plan.target?.attach) {
+  if (plan.changes.length === 0 && !plan.target?.attach && !detach) {
     return {
       headline: `No changes. Adopting ${plan.domain}.`,
       notes: ['It is already set up correctly.'],
@@ -221,10 +241,10 @@ export function describePlan(plan: Plan): PlanSummary {
     }
   }
   if (plan.target?.attach) notes.push(`Adds ${plan.domain} to ${plan.target.project} on ${plan.target.name}.`)
+  if (detach)
+    notes.push(`Detaches ${plan.domain} from ${detach.project} on ${detach.name} once the new site is live.`)
   notes.push(
-    plan.warnings.length
-      ? 'Read the notes below: this replaces something that is already there.'
-      : 'Nothing else on the domain changes.',
+    plan.warnings.length ? 'Read the notes below before you say yes.' : 'Nothing else on the domain changes.',
   )
   return { headline: `Point ${plan.domain} at ${site}.`, notes, counts }
 }

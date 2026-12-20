@@ -91,12 +91,12 @@ npx namewire connect --domain rishipaul.com --records records.txt
 
 | Command | What it does |
 | --- | --- |
-| `login [service]` | Add and test keys for registrars, DNS hosts and platforms. `--env` stores them in `.env` instead |
+| `login [service]` | Add and test keys for registrars, DNS hosts and platforms. `--env` stores them in `./.env` instead, which every command loads (variables already set in the environment win) |
 | `set-base <domain>` | Default domain; new projects get `<project>.<domain>` |
 | `connect` | Detect, pick a domain, plan, apply, verify. Adopts domains already connected |
 | `status [domain]` | Connected? HTTPS valid? Anything drifted? When does it expire? |
-| `move --to <target>` | Move a domain to a new deploy target |
-| `disconnect [domain]` | Remove only the records namewire created |
+| `move --to <target>` | Move a domain to a new deploy target; the old project lets go once the new site is live |
+| `disconnect [domain]` | Remove only the records namewire created, then detach the domain from its Vercel, Netlify or Fly project |
 | `undo [domain]` | Restore the snapshot taken before the last apply |
 | `doctor` | Check every key, API opt-in and allow-list, with a fix for each problem |
 | `mcp` | Run the MCP server on stdio |
@@ -168,7 +168,7 @@ flowchart LR
 | AWS Route 53 | ✅ | available now |
 | Google Cloud DNS | ✅ | available now |
 | Azure DNS | ✅ | available now |
-| Namify | ✅ | community/experimental: not built in, only for Namify partners |
+| Namify | ✅ | available now (partner API key; not yet tested against a live account) |
 | Name.com · NameSilo · DigitalOcean | — | v1.1, [help wanted](./CONTRIBUTING.md#add-a-provider-or-target) |
 | Gandi · IONOS · Dynadot | — | v1.2 |
 

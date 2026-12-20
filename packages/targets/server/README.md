@@ -16,11 +16,16 @@ A `Dockerfile` with no Vercel, Netlify or Fly config gives confidence 0.3. The C
 Private and reserved addresses are rejected with a fix: `10/8`, `172.16/12`, `192.168/16`, `127/8`, `169.254/16`,
 `100.64/10`, IPv6 loopback, link-local and unique-local. Nobody on the internet can reach those addresses.
 
-## warnIfNotStatic
+## Static IP warning
 
 namewire **cannot reliably tell whether an IP is static**. Many cloud servers get a new public IP when they stop
 and start, and then the domain points at nothing. Use a reserved IP (an Elastic IP on AWS, a Reserved IP on
-DigitalOcean) before you connect. The CLI shows this warning every time.
+DigitalOcean) before you connect. `inspect` returns this as a warning (`STATIC_IP_WARNING`), so every plan that
+points a domain at a server carries it: the CLI and the MCP server show it every time.
+
+## Disconnect and move
+
+A server has nothing to detach, so `disconnect` and `move` away from a server only change DNS.
 
 ## HTTPS
 
