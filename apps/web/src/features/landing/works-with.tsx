@@ -18,7 +18,7 @@ export function WorksWith() {
             {dns} DNS providers · {hosts} hosting platforms · your own server
           </p>
         </div>
-        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7">
           {BRAND_LOGOS.map((logo) => (
             <li
               key={logo.name}
