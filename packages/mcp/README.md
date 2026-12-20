@@ -1,4 +1,4 @@
-# @namewire/mcp
+# @rishicds/namewire-mcp
 
 namewire's engine as MCP tools, for AI agents. Usually run through the CLI:
 

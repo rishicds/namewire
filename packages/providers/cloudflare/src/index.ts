@@ -10,7 +10,7 @@ import {
   type Provider,
   type Quote,
   type RecordType,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 const PROXIABLE: ReadonlySet<RecordType> = new Set(['A', 'AAAA', 'CNAME'])

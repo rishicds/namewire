@@ -1,4 +1,4 @@
-# @namewire/target-vercel
+# @rishicds/namewire-target-vercel
 
 Connects a domain to a [Vercel](https://vercel.com) project. namewire adds the domain to the project
 through the REST API, reads the exact records that project wants, writes them at your DNS host and waits for HTTPS.

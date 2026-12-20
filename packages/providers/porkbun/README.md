@@ -1,4 +1,4 @@
-# @namewire/provider-porkbun
+# @rishicds/namewire-provider-porkbun
 
 Porkbun DNS for [namewire](https://github.com/rishicds/namewire). Reads and writes records one at a time
 through the Porkbun v3 API, and rehearses every planned change with Porkbun's `dryRun` before you say yes.

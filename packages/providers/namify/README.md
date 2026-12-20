@@ -1,4 +1,4 @@
-# @namewire/provider-namify
+# @rishicds/namewire-provider-namify
 
 Namify DNS for [namewire](https://github.com/rishicds/namewire). Reads and writes records one at a time
 through the [Namify partner API](https://docs.namify.tech/api-overview).

@@ -189,7 +189,7 @@ flowchart LR
 
 ```text
 packages/
-  core/                 @namewire/core: record model, plan engine, lockfile, verify (browser-safe main entry)
+  core/                 @rishicds/namewire-core: record model, plan engine, lockfile, verify (browser-safe main entry)
   providers/<id>/       one package per DNS provider
   targets/<id>/         one package per deploy target
   cli/                  the `namewire` binary (composition root: src/runtime.ts)

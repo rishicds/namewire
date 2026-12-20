@@ -1,4 +1,4 @@
-# @namewire/provider-spaceship
+# @rishicds/namewire-provider-spaceship
 
 Spaceship DNS for [namewire](https://github.com/rishicds/namewire). Reads records and writes changes with
 two calls at most: one `DELETE` for records going away, one `PUT` for records being added or re-timed.

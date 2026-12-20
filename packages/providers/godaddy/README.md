@@ -1,4 +1,4 @@
-# @namewire/provider-godaddy
+# @rishicds/namewire-provider-godaddy
 
 GoDaddy DNS for [namewire](https://github.com/rishicds/namewire). Uses the GoDaddy Domains **v3** API, which
 gives every record its own ID. namewire creates, replaces and deletes one record at a time, so other values

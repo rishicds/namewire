@@ -1,4 +1,4 @@
-import { NamewireError } from '@namewire/core'
+import { NamewireError } from '@rishicds/namewire-core'
 import { defineCommand } from 'citty'
 import { confirmAndApply } from '../flow.ts'
 import { createRuntime } from '../runtime.ts'

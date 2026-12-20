@@ -7,7 +7,7 @@ import {
   isNamewireError,
   NamewireError,
   type Target,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 // Shapes from https://api-docs.render.com (retrieve-service, list-services, *-custom-domain).

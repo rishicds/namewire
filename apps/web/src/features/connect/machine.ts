@@ -6,7 +6,7 @@ import {
   parsePastedRecords,
   planScope,
   validateRecords,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { companyById, platformById, previewRecords } from './catalog'
 
 /**

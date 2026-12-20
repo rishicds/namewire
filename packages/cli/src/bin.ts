@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { REPO_URL } from '@namewire/core'
+import { REPO_URL } from '@rishicds/namewire-core'
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
 import { VERSION } from './version.ts'

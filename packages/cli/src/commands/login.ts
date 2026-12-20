@@ -1,4 +1,4 @@
-import { type Credentials, NamewireError, type Plugin } from '@namewire/core'
+import { type Credentials, NamewireError, type Plugin } from '@rishicds/namewire-core'
 import { defineCommand } from 'citty'
 import { openUrl } from '../flow.ts'
 import { createRuntime, isProvider, type Runtime } from '../runtime.ts'

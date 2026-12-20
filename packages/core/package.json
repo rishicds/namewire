@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/core",
+  "name": "@rishicds/namewire-core",
   "version": "0.1.0",
   "description": "The namewire engine: record model, plan/apply, lockfile, verify. Shared by the CLI, MCP server and web app.",
   "license": "MIT",

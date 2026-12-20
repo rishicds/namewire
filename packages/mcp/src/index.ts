@@ -17,7 +17,7 @@ import {
   REPO_URL,
   type TargetPlugin,
   toNamewireError,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 export interface McpOptions {

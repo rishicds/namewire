@@ -1,5 +1,5 @@
-import type { Change, NamewireError } from '@namewire/core'
-import { runProviderContract } from '@namewire/core/testing'
+import type { Change, NamewireError } from '@rishicds/namewire-core'
+import { runProviderContract } from '@rishicds/namewire-core/testing'
 import { describe, expect, it } from 'vitest'
 import {
   createNamifyProvider,

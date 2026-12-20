@@ -1,4 +1,4 @@
-import { rdapLookup } from '@namewire/core'
+import { rdapLookup } from '@rishicds/namewire-core'
 
 // One label per dot, letters/digits/hyphens, a real-looking TLD. Validated here because
 // this is the trust boundary: the value goes into an outbound URL.

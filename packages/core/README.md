@@ -1,12 +1,12 @@
-# @namewire/core
+# @rishicds/namewire-core
 
 The engine behind every namewire surface (web app, CLI, MCP server): the record model, the ownership-aware plan engine, validation, the lockfile, snapshots and authoritative verification. See the [architecture guide](../../docs/architecture.md).
 
 ```ts
-import { createKit } from '@namewire/core'
-import { fileStore, nodeDns } from '@namewire/core/node'
-import cloudflare from '@namewire/provider-cloudflare'
-import vercel from '@namewire/target-vercel'
+import { createKit } from '@rishicds/namewire-core'
+import { fileStore, nodeDns } from '@rishicds/namewire-core/node'
+import cloudflare from '@rishicds/namewire-provider-cloudflare'
+import vercel from '@rishicds/namewire-target-vercel'
 
 const kit = createKit({
   providers: [cloudflare.create({ token: process.env.CLOUDFLARE_API_TOKEN! })],
@@ -23,8 +23,8 @@ await kit.verify(plan.domain, { onStep: (step, state) => console.log(step, state
 
 | Entry                    | What                                                                               | Runs in           |
 | ------------------------ | ---------------------------------------------------------------------------------- | ----------------- |
-| `@namewire/core`         | Kit, records, plans, rules, paste parser, errors, ports, HTTP client, memory store | Node and browsers |
-| `@namewire/core/node`    | `fileStore` (lockfile + `~/.namewire`), `nodeDns`                                  | Node              |
-| `@namewire/core/testing` | `memoryProvider`, `fakeTarget`, `fakeDns`, `memoryStore`, `runProviderContract`    | Tests             |
+| `@rishicds/namewire-core`         | Kit, records, plans, rules, paste parser, errors, ports, HTTP client, memory store | Node and browsers |
+| `@rishicds/namewire-core/node`    | `fileStore` (lockfile + `~/.namewire`), `nodeDns`                                  | Node              |
+| `@rishicds/namewire-core/testing` | `memoryProvider`, `fakeTarget`, `fakeDns`, `memoryStore`, `runProviderContract`    | Tests             |
 
 Writing a provider or target? Start with [docs/writing-a-plugin.md](../../docs/writing-a-plugin.md).

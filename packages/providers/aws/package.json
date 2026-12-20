@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/provider-aws",
+  "name": "@rishicds/namewire-provider-aws",
   "version": "0.1.0",
   "description": "AWS Route 53 adapter for namewire.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@namewire/core": "workspace:*",
+    "@rishicds/namewire-core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {

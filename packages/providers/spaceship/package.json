@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/provider-spaceship",
+  "name": "@rishicds/namewire-provider-spaceship",
   "version": "0.1.0",
   "description": "Spaceship DNS adapter for namewire: records via the Spaceship API, never forcing past its conflict checker.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@namewire/core": "workspace:*",
+    "@rishicds/namewire-core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {

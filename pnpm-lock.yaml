@@ -206,7 +206,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../packages/core
       geist:
@@ -270,63 +270,63 @@ importers:
       '@clack/prompts':
         specifier: ^1.0.0
         version: 1.9.0
-      '@namewire/core':
-        specifier: workspace:*
-        version: link:../core
-      '@namewire/mcp':
-        specifier: workspace:*
-        version: link:../mcp
-      '@namewire/provider-aws':
-        specifier: workspace:*
-        version: link:../providers/aws
-      '@namewire/provider-azure':
-        specifier: workspace:*
-        version: link:../providers/azure
-      '@namewire/provider-cloudflare':
-        specifier: workspace:*
-        version: link:../providers/cloudflare
-      '@namewire/provider-gcp':
-        specifier: workspace:*
-        version: link:../providers/gcp
-      '@namewire/provider-godaddy':
-        specifier: workspace:*
-        version: link:../providers/godaddy
-      '@namewire/provider-hostinger':
-        specifier: workspace:*
-        version: link:../providers/hostinger
-      '@namewire/provider-namecheap':
-        specifier: workspace:*
-        version: link:../providers/namecheap
-      '@namewire/provider-namify':
-        specifier: workspace:*
-        version: link:../providers/namify
-      '@namewire/provider-porkbun':
-        specifier: workspace:*
-        version: link:../providers/porkbun
-      '@namewire/provider-spaceship':
-        specifier: workspace:*
-        version: link:../providers/spaceship
-      '@namewire/target-fly':
-        specifier: workspace:*
-        version: link:../targets/fly
-      '@namewire/target-netlify':
-        specifier: workspace:*
-        version: link:../targets/netlify
-      '@namewire/target-railway':
-        specifier: workspace:*
-        version: link:../targets/railway
-      '@namewire/target-render':
-        specifier: workspace:*
-        version: link:../targets/render
-      '@namewire/target-server':
-        specifier: workspace:*
-        version: link:../targets/server
-      '@namewire/target-vercel':
-        specifier: workspace:*
-        version: link:../targets/vercel
       '@napi-rs/keyring':
         specifier: ^2.1.0
         version: 2.1.3
+      '@rishicds/namewire-core':
+        specifier: workspace:*
+        version: link:../core
+      '@rishicds/namewire-mcp':
+        specifier: workspace:*
+        version: link:../mcp
+      '@rishicds/namewire-provider-aws':
+        specifier: workspace:*
+        version: link:../providers/aws
+      '@rishicds/namewire-provider-azure':
+        specifier: workspace:*
+        version: link:../providers/azure
+      '@rishicds/namewire-provider-cloudflare':
+        specifier: workspace:*
+        version: link:../providers/cloudflare
+      '@rishicds/namewire-provider-gcp':
+        specifier: workspace:*
+        version: link:../providers/gcp
+      '@rishicds/namewire-provider-godaddy':
+        specifier: workspace:*
+        version: link:../providers/godaddy
+      '@rishicds/namewire-provider-hostinger':
+        specifier: workspace:*
+        version: link:../providers/hostinger
+      '@rishicds/namewire-provider-namecheap':
+        specifier: workspace:*
+        version: link:../providers/namecheap
+      '@rishicds/namewire-provider-namify':
+        specifier: workspace:*
+        version: link:../providers/namify
+      '@rishicds/namewire-provider-porkbun':
+        specifier: workspace:*
+        version: link:../providers/porkbun
+      '@rishicds/namewire-provider-spaceship':
+        specifier: workspace:*
+        version: link:../providers/spaceship
+      '@rishicds/namewire-target-fly':
+        specifier: workspace:*
+        version: link:../targets/fly
+      '@rishicds/namewire-target-netlify':
+        specifier: workspace:*
+        version: link:../targets/netlify
+      '@rishicds/namewire-target-railway':
+        specifier: workspace:*
+        version: link:../targets/railway
+      '@rishicds/namewire-target-render':
+        specifier: workspace:*
+        version: link:../targets/render
+      '@rishicds/namewire-target-server':
+        specifier: workspace:*
+        version: link:../targets/server
+      '@rishicds/namewire-target-vercel':
+        specifier: workspace:*
+        version: link:../targets/vercel
       citty:
         specifier: ^0.2.0
         version: 0.2.2
@@ -345,7 +345,7 @@ importers:
       '@modelcontextprotocol/server':
         specifier: ^2.6.0
         version: 2.6.0
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../core
       zod:
@@ -358,7 +358,7 @@ importers:
 
   packages/providers/aws:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -367,7 +367,7 @@ importers:
 
   packages/providers/azure:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -376,7 +376,7 @@ importers:
 
   packages/providers/cloudflare:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -385,7 +385,7 @@ importers:
 
   packages/providers/gcp:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -394,7 +394,7 @@ importers:
 
   packages/providers/godaddy:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -403,7 +403,7 @@ importers:
 
   packages/providers/hostinger:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -412,7 +412,7 @@ importers:
 
   packages/providers/namecheap:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -421,7 +421,7 @@ importers:
 
   packages/providers/namify:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -430,7 +430,7 @@ importers:
 
   packages/providers/porkbun:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -439,7 +439,7 @@ importers:
 
   packages/providers/spaceship:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -448,7 +448,7 @@ importers:
 
   packages/targets/fly:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -457,7 +457,7 @@ importers:
 
   packages/targets/netlify:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -466,7 +466,7 @@ importers:
 
   packages/targets/railway:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -475,7 +475,7 @@ importers:
 
   packages/targets/render:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -484,7 +484,7 @@ importers:
 
   packages/targets/server:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:
@@ -493,7 +493,7 @@ importers:
 
   packages/targets/vercel:
     dependencies:
-      '@namewire/core':
+      '@rishicds/namewire-core':
         specifier: workspace:*
         version: link:../../core
       zod:

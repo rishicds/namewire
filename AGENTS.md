@@ -10,7 +10,7 @@ pnpm test                 # vitest, all packages, no network; must stay green
 pnpm typecheck            # tsc in every package
 pnpm lint                 # biome; `pnpm format` autofixes
 pnpm namewire <cmd>      # run the CLI from source
-pnpm --filter @namewire/web build   # website; run after touching apps/web
+pnpm --filter @rishicds/namewire-web build   # website; run after touching apps/web
 ```
 
 Packages import each other's TypeScript source via the `@namewire/source` condition: no build step between edits.
@@ -36,12 +36,12 @@ These keep users' sites up. Treat each as a hard requirement:
 - Code that runs while planning (`Target.inspect`, `Provider.listRecords`, `validateChanges`) is read-only.
 - Keep provider safety switches on: send `force:false`/`overwrite:false`, and give whole-zone writes read-merge-verify.
 - MCP tools stay limited to detect, plan, apply-by-ID, status and availability.
-- `@namewire/core`'s main entry stays browser-safe; Node-only code goes in `src/adapters/` and is exported from `src/node.ts`.
+- `@rishicds/namewire-core`'s main entry stays browser-safe; Node-only code goes in `src/adapters/` and is exported from `src/node.ts`.
 - Map provider errors to a `NamewireError` code with a plain-English `fix`.
 
 ## Working style
 
-- Write the failing test first. `@namewire/core/testing` has `memoryProvider`, `fakeTarget`, `fakeDns` and `memoryStore`; most engine behaviour can be reproduced with them in a few lines.
+- Write the failing test first. `@rishicds/namewire-core/testing` has `memoryProvider`, `fakeTarget`, `fakeDns` and `memoryStore`; most engine behaviour can be reproduced with them in a few lines.
 - Verify provider and platform API shapes against their official docs before writing a schema; the PRD's "Sources" section links them. Write down what you could not verify in the PR.
 - Prefer deepening an existing module over adding a new one. One adapter = no new interface.
 - User-facing copy uses outcome words; record types and hosts appear only in "details" views and CLI plan lines.

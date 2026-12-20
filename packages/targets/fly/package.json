@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/target-fly",
+  "name": "@rishicds/namewire-target-fly",
   "version": "0.1.0",
   "description": "namewire deploy target for Fly.io: issues the certificate and reads the records an app needs.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@namewire/core": "workspace:*",
+    "@rishicds/namewire-core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {

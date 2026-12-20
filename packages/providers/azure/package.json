@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/provider-azure",
+  "name": "@rishicds/namewire-provider-azure",
   "version": "0.1.0",
   "description": "Azure DNS adapter for namewire.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@namewire/core": "workspace:*",
+    "@rishicds/namewire-core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {

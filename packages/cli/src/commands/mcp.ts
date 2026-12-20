@@ -1,4 +1,4 @@
-import { startMcpServer } from '@namewire/mcp'
+import { startMcpServer } from '@rishicds/namewire-mcp'
 import { defineCommand } from 'citty'
 import { createRuntime, isTarget } from '../runtime.ts'
 import { VERSION } from '../version.ts'

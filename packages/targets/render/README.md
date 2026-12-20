@@ -1,4 +1,4 @@
-# @namewire/target-render
+# @rishicds/namewire-target-render
 
 Connects a domain to a [Render](https://render.com) web service or static site. namewire adds the domain to the
 service through the REST API, writes the records Render needs at your DNS host, and waits for Render to verify them.

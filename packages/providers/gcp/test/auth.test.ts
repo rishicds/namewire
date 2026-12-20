@@ -1,7 +1,7 @@
 import { mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { NamewireError } from '@namewire/core'
+import type { NamewireError } from '@rishicds/namewire-core'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   loadKey,

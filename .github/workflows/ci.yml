@@ -24,5 +24,5 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: node packages/cli/dist/bin.mjs --help
-      - run: pnpm --filter @namewire/web build
+      - run: pnpm --filter @rishicds/namewire-web build
         if: matrix.os == 'ubuntu-latest'

@@ -1,9 +1,9 @@
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { type Credentials, NamewireError, type Plugin } from '@namewire/core'
-import { namewireHome } from '@namewire/core/node'
 import { Entry } from '@napi-rs/keyring'
+import { type Credentials, NamewireError, type Plugin } from '@rishicds/namewire-core'
+import { namewireHome } from '@rishicds/namewire-core/node'
 
 /**
  * Everything the CLI remembers, in three places:

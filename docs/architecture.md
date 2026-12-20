@@ -11,7 +11,7 @@ flowchart TB
     cli["packages/cli<br/>npx namewire"]
     mcp["packages/mcp<br/>MCP tools"]
   end
-  subgraph core["2 · Engine (@namewire/core)"]
+  subgraph core["2 · Engine (@rishicds/namewire-core)"]
     app["app/ — use cases<br/>createKit: plan · apply · verify · status · doctor"]
     domain["domain/ — pure rules<br/>records · diff · validation · paste parser · errors"]
     ports["ports.ts — seams<br/>Provider · Target · Store · DnsLookup"]
@@ -38,7 +38,7 @@ The **composition root** (the one place that picks concrete adapters) is `packag
 ### Rules that keep the layers honest
 
 - `domain/` is pure: no I/O, no `node:` imports, no clock. Everything in it is unit-tested with plain values.
-- `@namewire/core`'s main entry is browser-safe, so the web app renders plans with the same code as the CLI. Node adapters are exported from `@namewire/core/node`.
+- `@rishicds/namewire-core`'s main entry is browser-safe, so the web app renders plans with the same code as the CLI. Node adapters are exported from `@rishicds/namewire-core/node`.
 - Adapters only talk HTTP through `createHttpClient` (retry/backoff, zod-validated responses, errors mapped to namewire codes).
 - Surfaces never build `Change` objects themselves. They call `kit.plan`, show the plan, and call `kit.apply(planId)`.
 
@@ -66,7 +66,7 @@ Each port has at least two adapters, so each is a real seam (one adapter would b
 | `Store` | `fileStore` (lockfile + `~/.namewire`) | `memoryStore` |
 | `DnsLookup` | `nodeDns` (queries authoritative nameservers directly) | `fakeDns` |
 
-The test adapters ship in `@namewire/core/testing` so plugin authors test against the same fakes.
+The test adapters ship in `@rishicds/namewire-core/testing` so plugin authors test against the same fakes.
 
 ## One path for every command
 

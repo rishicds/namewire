@@ -7,7 +7,7 @@ import {
   NamewireError,
   type Target,
   type TargetStatus,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 const ENDPOINT = 'https://backboard.railway.com/graphql/v2'

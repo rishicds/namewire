@@ -1,4 +1,4 @@
-# @namewire/provider-cloudflare
+# @rishicds/namewire-provider-cloudflare
 
 Cloudflare DNS for [namewire](https://github.com/rishicds/namewire). Lists your zones, reads records and
 writes every change in a plan as one batch (`POST /zones/{id}/dns_records/batch`), which Cloudflare runs in a

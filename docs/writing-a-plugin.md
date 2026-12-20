@@ -8,14 +8,14 @@ A plugin teaches namewire one new **Provider** (where DNS lives) or **Target** (
 cp -r packages/providers/cloudflare packages/providers/<id>   # or packages/targets/vercel
 ```
 
-Rename the package to `@namewire/provider-<id>` (or `target-<id>`), clear `src/` and `test/`, and run `pnpm install`.
+Rename the package to `@rishicds/namewire-provider-<id>` (or `target-<id>`), clear `src/` and `test/`, and run `pnpm install`.
 
 ## 2. Implement the port
 
 Read `packages/core/src/ports.ts` first: the interface there is the contract, including the comments.
 
 ```ts
-import { createHttpClient, defineProvider, NamewireError } from '@namewire/core'
+import { createHttpClient, defineProvider, NamewireError } from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 export const example = defineProvider({
@@ -50,7 +50,7 @@ Rules:
 ## 3. Test it
 
 ```ts
-import { runProviderContract } from '@namewire/core/testing'
+import { runProviderContract } from '@rishicds/namewire-core/testing'
 
 describe.skipIf(!process.env.NAMEWIRE_LIVE_EXAMPLE_TOKEN)('live contract', () => {
   it('round-trips records', () => runProviderContract(example.create({ token: process.env.NAMEWIRE_LIVE_EXAMPLE_TOKEN! }), process.env.NAMEWIRE_LIVE_EXAMPLE_ZONE!))

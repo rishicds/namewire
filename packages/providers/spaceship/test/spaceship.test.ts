@@ -1,4 +1,4 @@
-import { runProviderContract } from '@namewire/core/testing'
+import { runProviderContract } from '@rishicds/namewire-core/testing'
 import { describe, expect, it } from 'vitest'
 import { createSpaceshipProvider, fromSpaceship, spaceship, toSpaceship } from '../src/index.ts'
 

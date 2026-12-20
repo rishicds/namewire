@@ -1,6 +1,6 @@
 'use client'
 
-import { explainRecord, relativeName } from '@namewire/core'
+import { explainRecord, relativeName } from '@rishicds/namewire-core'
 import { CircleCheckBig, ClipboardPaste, Info, Server, Zap } from 'lucide-react'
 import { cn, Field, Input, Textarea } from '@/design-system'
 import { PLATFORMS, type Platform, platformById } from './catalog'

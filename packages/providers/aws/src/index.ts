@@ -10,7 +10,7 @@ import {
   type Provider,
   type RecordType,
   recordKey,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { type AwsCredentials, canonicalQuery, signV4 } from './sigv4.ts'
 
 export { signV4 } from './sigv4.ts'
@@ -289,7 +289,7 @@ const FIXES: Record<string, [ErrorCode, string?]> = {
   ],
   AccessDenied: [
     'AUTH_FAILED',
-    "The key works, but its IAM policy doesn't allow this Route 53 action on this hosted zone. Attach the policy from the @namewire/provider-aws README to the user or role.",
+    "The key works, but its IAM policy doesn't allow this Route 53 action on this hosted zone. Attach the policy from the @rishicds/namewire-provider-aws README to the user or role.",
   ],
   Throttling: [
     'RATE_LIMITED',
@@ -592,7 +592,7 @@ export const aws = defineProvider({
     },
   ],
   setupHint:
-    'Give the IAM user only the inline policy from the @namewire/provider-aws README, scoped to your hosted zone.',
+    'Give the IAM user only the inline policy from the @rishicds/namewire-provider-aws README, scoped to your hosted zone.',
   create: (creds) => {
     if (!creds.accessKeyId || !creds.secretAccessKey)
       throw new NamewireError('NOT_CONFIGURED', 'No AWS access key ID and secret access key.')

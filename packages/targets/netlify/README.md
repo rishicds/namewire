@@ -1,4 +1,4 @@
-# @namewire/target-netlify
+# @rishicds/namewire-target-netlify
 
 Connects a domain to a [Netlify](https://netlify.com) site. namewire adds it as the site's custom domain, or as
 a domain alias if the site already has one. It then writes the DNS records and waits for the certificate.

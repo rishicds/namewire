@@ -1,4 +1,4 @@
-import { NamewireError } from '@namewire/core'
+import { NamewireError } from '@rishicds/namewire-core'
 
 /**
  * Service-account auth without a Google SDK: sign a JWT with RS256 through Web Crypto and trade it for an

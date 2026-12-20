@@ -1,5 +1,5 @@
-import { createKit, type NamewireError } from '@namewire/core'
-import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '@namewire/core/testing'
+import { createKit, type NamewireError } from '@rishicds/namewire-core'
+import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '@rishicds/namewire-core/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { confirmAndApply } from '../src/flow.ts'
 import type { Runtime } from '../src/runtime.ts'

@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/target-server",
+  "name": "@rishicds/namewire-target-server",
   "version": "0.1.0",
   "description": "namewire deploy target for a raw server (VPS, EC2): points A/AAAA at its IP.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@namewire/core": "workspace:*",
+    "@rishicds/namewire-core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {

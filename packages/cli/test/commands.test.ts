@@ -7,9 +7,15 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
-import { type DnsLookup, defineProvider, defineTarget, NamewireError, type Plugin } from '@namewire/core'
-import { fakeDns, fakeTarget, memoryProvider } from '@namewire/core/testing'
-import server from '@namewire/target-server'
+import {
+  type DnsLookup,
+  defineProvider,
+  defineTarget,
+  NamewireError,
+  type Plugin,
+} from '@rishicds/namewire-core'
+import { fakeDns, fakeTarget, memoryProvider } from '@rishicds/namewire-core/testing'
+import server from '@rishicds/namewire-target-server'
 import { type CommandDef, runCommand } from 'citty'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readCredentials, saveCredentials } from '../src/settings.ts'

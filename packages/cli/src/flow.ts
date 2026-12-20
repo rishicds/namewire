@@ -5,7 +5,7 @@ import {
   type Plan,
   type VerifyResult,
   type VerifyStep,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import type { Runtime } from './runtime.ts'
 import { answer, type Io, p, pc, renderPlan, task } from './ui.ts'
 

@@ -11,7 +11,7 @@ import {
   normalizeRecord,
   type Provider,
   type RecordType,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 import { loadKey, serviceAccountToken } from './auth.ts'
 

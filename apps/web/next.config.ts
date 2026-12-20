@@ -6,10 +6,10 @@ const config: NextConfig = {
     rules: {
       '*.css': { loaders: ['@tailwindcss/turbopack'] },
     },
-    // Turbopack has no custom export conditions, so point `@namewire/core` straight at its
+    // Turbopack has no custom export conditions, so point `@rishicds/namewire-core` straight at its
     // TypeScript source (the `@namewire/source` condition everywhere else). No core build needed.
     resolveAlias: {
-      '@namewire/core': '../../packages/core/src/index.ts',
+      '@rishicds/namewire-core': '../../packages/core/src/index.ts',
     },
   },
 }

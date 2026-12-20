@@ -12,7 +12,7 @@ import {
   type RecordType,
   recordKey,
   relativeName,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 // Spaceship accepts TTLs from 60 to 3600 seconds only.

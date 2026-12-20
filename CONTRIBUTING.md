@@ -49,7 +49,7 @@ A plugin PR is ready when:
 
 ### Fix a bug
 
-Write the failing test first (`packages/*/test`), then the fix. For engine bugs, the in-memory adapters in `@namewire/core/testing` let you reproduce almost anything without a network.
+Write the failing test first (`packages/*/test`), then the fix. For engine bugs, the in-memory adapters in `@rishicds/namewire-core/testing` let you reproduce almost anything without a network.
 
 ### Improve the website or design system
 

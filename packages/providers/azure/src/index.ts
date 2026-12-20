@@ -11,7 +11,7 @@ import {
   type RecordType,
   recordKey,
   relativeName,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 /** Latest stable Azure DNS api-version (2023-07-01-preview is preview only). */

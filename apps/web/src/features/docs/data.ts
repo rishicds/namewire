@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@namewire/core'
+import type { ErrorCode } from '@rishicds/namewire-core'
 
 /**
  * Reference data for /docs. Every flag, default, env var and tool here is copied from the

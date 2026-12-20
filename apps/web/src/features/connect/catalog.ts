@@ -1,4 +1,4 @@
-import type { DnsRecord } from '@namewire/core'
+import type { DnsRecord } from '@rishicds/namewire-core'
 
 /**
  * What the Connect flow knows about sites and domain companies. Plain data, no I/O.

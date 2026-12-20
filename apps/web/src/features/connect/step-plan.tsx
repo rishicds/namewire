@@ -1,6 +1,6 @@
 'use client'
 
-import { describePlan, explainRecord, formatChange, relativeName } from '@namewire/core'
+import { describePlan, explainRecord, formatChange, relativeName } from '@rishicds/namewire-core'
 import { ArrowRight, Check, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Card, CopyButton } from '@/design-system'

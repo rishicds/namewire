@@ -1,4 +1,4 @@
-# @namewire/provider-aws
+# @rishicds/namewire-provider-aws
 
 AWS Route 53 DNS for [namewire](https://github.com/rishicds/namewire). Finds your public hosted zone, reads its
 record sets and writes every change in a plan as one `ChangeResourceRecordSets` batch, which Route 53 applies

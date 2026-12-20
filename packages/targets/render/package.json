@@ -1,5 +1,5 @@
 {
-  "name": "@namewire/target-render",
+  "name": "@rishicds/namewire-target-render",
   "version": "0.1.0",
   "description": "namewire deploy target for Render: attaches domains and reads the records each project needs.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@namewire/core": "workspace:*",
+    "@rishicds/namewire-core": "workspace:*",
     "zod": "^4.3.0"
   },
   "repository": {

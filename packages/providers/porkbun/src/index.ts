@@ -11,7 +11,7 @@ import {
   type Provider,
   type RecordType,
   relativeName,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 const PAGE = 1000

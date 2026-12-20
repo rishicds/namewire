@@ -1,4 +1,4 @@
-import type { Plan } from '@namewire/core'
+import type { Plan } from '@rishicds/namewire-core'
 
 /**
  * THE seam between the Connect UI and the real backend.

@@ -7,7 +7,7 @@ import {
   isNamewireError,
   NamewireError,
   type Target,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 const Site = z.object({

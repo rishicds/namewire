@@ -1,4 +1,4 @@
-# @namewire/target-railway
+# @rishicds/namewire-target-railway
 
 Connects a domain to a [Railway](https://railway.com) service. namewire adds the domain to the service through
 Railway's GraphQL API, reads the exact records Railway wants for it, writes them at your DNS host and waits for HTTPS.

@@ -7,8 +7,8 @@ import {
   NamewireError,
   type PlanRequest,
   parsePastedRecords,
-} from '@namewire/core'
-import { httpsSnippet } from '@namewire/target-server'
+} from '@rishicds/namewire-core'
+import { httpsSnippet } from '@rishicds/namewire-target-server'
 import { defineCommand } from 'citty'
 import { confirmAndApply } from '../flow.ts'
 import { createRuntime, isProvider, isTarget, type Runtime } from '../runtime.ts'

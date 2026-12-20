@@ -1,4 +1,4 @@
-# @namewire/provider-gcp
+# @rishicds/namewire-provider-gcp
 
 Google Cloud DNS for [namewire](https://github.com/rishicds/namewire). Finds your public managed zone,
 reads its record sets, and writes every change in a plan as one atomic Cloud DNS change

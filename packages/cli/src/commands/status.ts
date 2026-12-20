@@ -1,4 +1,4 @@
-import type { DomainStatus } from '@namewire/core'
+import type { DomainStatus } from '@rishicds/namewire-core'
 import { defineCommand } from 'citty'
 import { createRuntime } from '../runtime.ts'
 import { createIo, emit, p, pc, reportError, task } from '../ui.ts'

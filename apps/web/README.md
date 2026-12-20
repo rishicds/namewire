@@ -1,4 +1,4 @@
-# @namewire/web
+# @rishicds/namewire-web
 
 The namewire website: the landing page, the living design system (`/design`) and the guided
 **Connect** flow for people who have never heard of DNS (`/connect`).
@@ -12,14 +12,14 @@ From the repo root:
 
 ```sh
 pnpm install
-pnpm --filter @namewire/web dev     # http://localhost:3000
-pnpm --filter @namewire/web build   # production build + type check
-pnpm --filter @namewire/web test    # wizard state-machine tests (vitest)
+pnpm --filter @rishicds/namewire-web dev     # http://localhost:3000
+pnpm --filter @rishicds/namewire-web build   # production build + type check
+pnpm --filter @rishicds/namewire-web test    # wizard state-machine tests (vitest)
 pnpm storybook                      # Storybook at http://localhost:6006
-pnpm --filter @namewire/web build-storybook   # static Storybook in apps/web/storybook-static
+pnpm --filter @rishicds/namewire-web build-storybook   # static Storybook in apps/web/storybook-static
 ```
 
-No build of `@namewire/core` is needed. `next.config.ts` aliases `@namewire/core` to its
+No build of `@rishicds/namewire-core` is needed. `next.config.ts` aliases `@rishicds/namewire-core` to its
 TypeScript source (`packages/core/src/index.ts`), because Turbopack has no custom export
 conditions. TypeScript resolves the same source through `customConditions: ["@namewire/source"]`.
 
@@ -73,7 +73,7 @@ states (`play` functions). Config is in `.storybook/`:
 - `preview.tsx` loads `src/app/globals.css` (tokens, Tailwind, effects) and adds toolbar
   switches for **Theme** (orbit, ember, mono) and **Mode** (dark, light). They set `data-theme` /
   `data-mode` on `<html>`, like the app's pre-paint script. The default background is black.
-- `main.ts` adds Tailwind v4 as a Vite plugin and resolves `@namewire/core` to its TypeScript
+- `main.ts` adds Tailwind v4 as a Vite plugin and resolves `@rishicds/namewire-core` to its TypeScript
   source through the `@namewire/source` condition. The framework reads the `@/` alias from
   `tsconfig.json`.
 - Fonts: the stories fall back to the system sans and mono; Inter and Geist Mono come from
@@ -83,7 +83,7 @@ Stories are type-checked with the app but never imported by a route, so `next bu
 them. Add a story when you add a component (see below).
 
 Layers: `app/` composes, `features/` owns behaviour, `design-system/` owns looks, `lib/` owns I/O.
-Business rules (plans, paste parsing, plain-words copy) come from `@namewire/core`, so the web,
+Business rules (plans, paste parsing, plain-words copy) come from `@rishicds/namewire-core`, so the web,
 CLI and MCP say the same thing.
 
 ## Theming

@@ -7,8 +7,8 @@ import {
   type Plan,
   type Quote,
   type VerifyResult,
-} from '@namewire/core'
-import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '@namewire/core/testing'
+} from '@rishicds/namewire-core'
+import { fakeDns, fakeTarget, memoryProvider, memoryStore } from '@rishicds/namewire-core/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createServer, startMcpServer } from '../src/index.ts'
 

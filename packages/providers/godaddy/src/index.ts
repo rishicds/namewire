@@ -12,7 +12,7 @@ import {
   type Provider,
   type RecordType,
   relativeName,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 // Domains v3 (https://developer.godaddy.com/doc/endpoint/domains). v1's sso-key is deprecated for Domains

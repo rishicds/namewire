@@ -1,4 +1,4 @@
-import { describePlan, formatChange } from '@namewire/core'
+import { describePlan, formatChange } from '@rishicds/namewire-core'
 import { describe, expect, it } from 'vitest'
 import { detectCompanies } from './catalog'
 import { type Action, buildPlan, canContinue, initialState, reducer, type WizardState } from './machine'

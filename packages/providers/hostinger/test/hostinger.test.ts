@@ -1,4 +1,4 @@
-import { runProviderContract } from '@namewire/core/testing'
+import { runProviderContract } from '@rishicds/namewire-core/testing'
 import { describe, expect, it } from 'vitest'
 import { createHostingerProvider, fromHostinger, hostinger, toContent } from '../src/index.ts'
 

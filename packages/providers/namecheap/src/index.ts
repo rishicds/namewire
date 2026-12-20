@@ -12,7 +12,7 @@ import {
   type RecordType,
   recordKey,
   relativeName,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 
 const PRODUCTION = 'https://api.namecheap.com/xml.response'
 const SANDBOX = 'https://api.sandbox.namecheap.com/xml.response'

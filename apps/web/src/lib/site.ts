@@ -1,4 +1,4 @@
-import { REPO_URL } from '@namewire/core'
+import { REPO_URL } from '@rishicds/namewire-core'
 
 export { REPO_URL }
 export const NPM_URL = 'https://www.npmjs.com/package/namewire'

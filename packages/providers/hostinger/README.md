@@ -1,4 +1,4 @@
-# @namewire/provider-hostinger
+# @rishicds/namewire-provider-hostinger
 
 Hostinger DNS for [namewire](https://github.com/rishicds/namewire). Every change touches exactly one record
 value: it adds one value, changes one value, or deletes one value. Records that the plan doesn't name are never

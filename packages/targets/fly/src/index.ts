@@ -8,7 +8,7 @@ import {
   NamewireError,
   type Target,
   type TargetStatus,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 const Certificate = z.object({

@@ -1,4 +1,4 @@
-import { ERROR_FIXES, type ErrorCode } from '@namewire/core'
+import { ERROR_FIXES, type ErrorCode } from '@rishicds/namewire-core'
 import { Link2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge, CodeBlock, cn } from '@/design-system'
@@ -760,8 +760,9 @@ function WritingAPlugin() {
       <List
         items={[
           <>
-            Default-export <C>defineProvider(…)</C> or <C>defineTarget(…)</C> from <C>@namewire/core</C>, with
-            an id, a name, the key fields and the page where people create a key.
+            Default-export <C>defineProvider(…)</C> or <C>defineTarget(…)</C> from{' '}
+            <C>@rishicds/namewire-core</C>, with an id, a name, the key fields and the page where people
+            create a key.
           </>,
           'Map names to full lower-case domain names, and every error to a namewire code with a plain-English fix.',
           'Keep the provider’s own safety switches on. A target’s inspect step must only read: it runs before the yes.',

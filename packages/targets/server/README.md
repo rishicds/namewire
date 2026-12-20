@@ -1,4 +1,4 @@
-# @namewire/target-server
+# @rishicds/namewire-target-server
 
 Points a domain at a raw server, such as a VPS, an EC2 instance or a Droplet. The project is the server's public IP
 address. An IPv4 address gets an A record and an IPv6 address gets an AAAA record. No account or token is needed.

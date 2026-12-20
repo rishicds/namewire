@@ -1,5 +1,5 @@
 import * as p from '@clack/prompts'
-import { describePlan, formatChange, type Plan, toNamewireError } from '@namewire/core'
+import { describePlan, formatChange, type Plan, toNamewireError } from '@rishicds/namewire-core'
 import pc from 'picocolors'
 
 /** How this run talks to the user: interactive prompts, or `--yes` / `--json` script mode. */

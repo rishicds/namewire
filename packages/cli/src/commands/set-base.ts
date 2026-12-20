@@ -1,4 +1,4 @@
-import { NamewireError } from '@namewire/core'
+import { NamewireError } from '@rishicds/namewire-core'
 import { defineCommand } from 'citty'
 import { readGlobalConfig, writeGlobalConfig } from '../settings.ts'
 import { createIo, emit, p, pc, reportError } from '../ui.ts'

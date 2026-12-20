@@ -1,4 +1,4 @@
-# @namewire/target-fly
+# @rishicds/namewire-target-fly
 
 Connects a domain to a [Fly.io](https://fly.io) app through the Machines API certificates resource. namewire
 asks Fly for an ACME certificate, writes the DNS records and checks the result with `POST …/check`.

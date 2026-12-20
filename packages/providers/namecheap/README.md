@@ -1,4 +1,4 @@
-# @namewire/provider-namecheap
+# @rishicds/namewire-provider-namecheap
 
 Namecheap DNS for [namewire](https://github.com/rishicds/namewire). Reads and writes host records through
 the Namecheap XML API (`namecheap.domains.dns.getHosts` / `setHosts`).

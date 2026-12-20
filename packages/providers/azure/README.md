@@ -1,4 +1,4 @@
-# @namewire/provider-azure
+# @rishicds/namewire-provider-azure
 
 Azure DNS for [namewire](https://github.com/rishicds/namewire). Finds your zone in the subscription, reads its
 record sets, and changes exactly the record sets a plan names through the Azure Resource Manager REST API

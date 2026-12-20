@@ -12,7 +12,7 @@ import {
   type RecordType,
   recordKey,
   relativeName,
-} from '@namewire/core'
+} from '@rishicds/namewire-core'
 import { z } from 'zod'
 
 export const SANDBOX_URL = 'https://dev.namify.host/api/v1'

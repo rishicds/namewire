@@ -1,4 +1,4 @@
-import { type DnsRecord, defineTarget, NamewireError, type Target } from '@namewire/core'
+import { type DnsRecord, defineTarget, NamewireError, type Target } from '@rishicds/namewire-core'
 
 const V4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/
 
