@@ -35,5 +35,24 @@ export async function getStarCount(): Promise<number | null> {
   }
 }
 
+/**
+ * Every npm download of the CLI since it was first published, cached for an hour. npm counts
+ * mirrors and scanners too, and updates once a day. `null` when the API fails.
+ */
+export async function getDownloadCount(now = new Date()): Promise<number | null> {
+  try {
+    const range = `2026-12-01:${now.toISOString().slice(0, 10)}`
+    const res = await fetch(`https://api.npmjs.org/downloads/point/${range}/namewire`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!res.ok) return null
+    const { downloads } = (await res.json()) as { downloads?: unknown }
+    return typeof downloads === 'number' ? downloads : null
+  } catch {
+    return null
+  }
+}
+
 export const formatStars = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n)

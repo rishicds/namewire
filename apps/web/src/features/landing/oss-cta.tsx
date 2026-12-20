@@ -2,9 +2,10 @@ import { BookOpen } from 'lucide-react'
 import { buttonStyles, CopyButton } from '@/design-system'
 import { Mascot } from '@/features/site/mascot'
 import { StarButton } from '@/features/site/star-button'
-import { REPO_URL } from '@/lib/site'
+import { getDownloadCount, REPO_URL } from '@/lib/site'
 
-export function OssCta() {
+export async function OssCta() {
+  const downloads = await getDownloadCount()
   return (
     <section
       id="oss"
@@ -40,6 +41,14 @@ export function OssCta() {
           <span className="mr-2">npx namewire</span>
           <CopyButton value="npx namewire" label="Copy command" />
         </div>
+        {downloads ? (
+          <p className="mt-4 text-sm text-fg-subtle">
+            <a href="https://www.npmjs.com/package/namewire" className="underline-offset-4 hover:underline">
+              <span className="font-mono tabular-nums">{downloads.toLocaleString('en-US')}</span> downloads on
+              npm
+            </a>
+          </p>
+        ) : null}
       </div>
     </section>
   )
