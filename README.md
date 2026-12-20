@@ -1,44 +1,46 @@
 <div align="center">
 
-<h1>namewire</h1>
+<a href="https://namewire.rishipaul.com"><img src="./docs/media/banner.png" alt="namewire: point any domain at any site" width="820"></a>
 
-<h3>Point any domain at any site. One yes.</h3>
+<h3>Point any domain at any site. See the plan, say yes, you're live.</h3>
 
 <p>For people who have never heard of DNS, and for developers who live in the terminal.<br/>
-One engine behind a web app, a CLI and an MCP server.</p>
+One engine behind a CLI, an MCP server and a web app.</p>
 
 <p>
-<a href="#quickstart"><img alt="Quickstart" src="https://img.shields.io/badge/quickstart-2_min-0ea5e9?style=flat-square"></a>
+<a href="https://www.npmjs.com/package/namewire"><img alt="npm" src="https://img.shields.io/npm/v/namewire?style=flat-square&color=cb3837&logo=npm&logoColor=white"></a>
+<a href="https://github.com/rishicds/namewire/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/rishicds/namewire/ci.yml?branch=main&style=flat-square&label=CI"></a>
+<a href="https://github.com/rishicds/namewire/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/rishicds/namewire?style=flat-square&color=eab308&logo=github"></a>
 <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square"></a>
-<img alt="Node 22+" src="https://img.shields.io/badge/node-%E2%89%A522-339933?style=flat-square&logo=node.js&logoColor=white">
 <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white">
-<img alt="MCP" src="https://img.shields.io/badge/MCP-2026--07--28-8b5cf6?style=flat-square">
+<img alt="MCP" src="https://img.shields.io/badge/MCP-server-8b5cf6?style=flat-square">
 <a href="./CONTRIBUTING.md"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-f97316?style=flat-square"></a>
 </p>
 
-<p><a href="#quickstart">Quickstart</a> · <a href="#how-it-works">How it works</a> · <a href="#coverage">Coverage</a> · <a href="./docs/architecture.md">Architecture</a> · <a href="./CONTRIBUTING.md">Contributing</a></p>
+<p>
+<a href="https://namewire.rishipaul.com"><b>Website</b></a> ·
+<a href="#quickstart"><b>Quickstart</b></a> ·
+<a href="https://namewire.rishipaul.com/docs"><b>Docs</b></a> ·
+<a href="#coverage"><b>Coverage</b></a> ·
+<a href="./CONTRIBUTING.md"><b>Contributing</b></a>
+</p>
+
+<img src="./docs/media/demo.gif" alt="namewire in a terminal: detect the project, show the plan, say yes, and the site goes live" width="820">
 
 </div>
 
-```console
-$ npx namewire connect
-◇  Found a Vercel project myproject (.vercel/project.json)
-◇  Which domain should point at it?  myproject.rishipaul.com
-│
-◇  Plan ──────────────────────────────────────────────────╮
-│  Point myproject.rishipaul.com at your Vercel site.      │
-│  Adds myproject.rishipaul.com to myproject on Vercel.    │
-│  Nothing else on the domain changes.                     │
-│                                                          │
-│  ↗ attach myproject.rishipaul.com to myproject on Vercel │
-│  + CNAME myproject.rishipaul.com → 4f2a.vercel-dns-017.com│
-│                                                          │
-│  create 1 · update 0 · delete 0 · at Cloudflare          │
-├──────────────────────────────────────────────────────────╯
-◇  Apply this plan?  Yes
-◇  Applied. Snapshot saved for undo.
-◇  Live → https://myproject.rishipaul.com
+```bash
+npx namewire connect
 ```
+
+That's it. namewire finds your deployment, asks which domain you want, shows you **exactly** what it will change, and does nothing until you say yes. Then it writes the records, attaches the domain on your host and waits until the site answers over HTTPS.
+
+## Watch it
+
+<div align="center">
+<a href="https://namewire.rishipaul.com/media/namewire-launch.mp4"><img src="./docs/media/video-poster.jpg" alt="Play the 24-second namewire launch video" width="720"></a>
+<p><sub>▶ 24 seconds: from "still wiring domains by hand?" to live. <a href="https://namewire.rishipaul.com/media/namewire-launch.mp4">Play the video</a></sub></p>
+</div>
 
 ## Why
 
@@ -48,35 +50,79 @@ namewire is for the person: any registrar, any host, sites that are already live
 
 - **One flow** across registrars, DNS hosts and deploy targets
 - **Plain language.** You see "Point shop.com at your Lovable site", never "add a CNAME" (unless you open details)
-- **Adopts live sites with zero changes.** Already set up by hand? It records what is there and writes nothing
-- **Never breaks a working site.** Every change is shown first and needs a yes, snapshotted, and undoable
-- **No accounts yet?** It recommends a registrar, sends you to sign up, and picks up where you left off
+- **Adopts live sites with zero changes.** Already set up by hand? It records what's there and writes nothing
+- **Never breaks a working site.** Every change is shown first, needs a yes, is snapshotted, and can be undone
+- **Least-privilege keys.** It tells you exactly which permissions to grant, and keeps keys in your OS keychain
 - **Works without AI.** Detection is fixed rules; the MCP server is an optional extra door
+
+## A real run
+
+namewire put its own website on its own domain. This is the real output, trimmed:
+
+```console
+$ npx namewire connect
+◇  Where does this site run?          Vercel
+◇  Project name on the platform       web
+◆  Vercel connected. Key saved in your OS keychain.
+◇  Which domain should point at it?   namewire.rishipaul.com
+◇  Where is your domain managed?      Cloudflare
+◇  Key works. It can manage 1 domain.
+◆  Cloudflare connected. Key saved in your OS keychain.
+│
+◇  Plan ─────────────────────────────────────────────────────────────────╮
+│  Point namewire.rishipaul.com at your Vercel site.                     │
+│  Adds namewire.rishipaul.com to web on Vercel.                         │
+│  Nothing else on the domain changes.                                   │
+│                                                                        │
+│  ↗ attach namewire.rishipaul.com to web on Vercel                      │
+│  + CNAME namewire.rishipaul.com → 827be25a4bb0a909.vercel-dns-017.com  │
+│                                                                        │
+│  create 1 · update 0 · delete 0 · at Cloudflare · plan_8a755b68278a    │
+├────────────────────────────────────────────────────────────────────────╯
+◇  Apply this plan?  Yes
+◇  Applied. Snapshot 2026-12-19T22-01-58-246Z saved for undo.
+```
+
+A few minutes later, [namewire.rishipaul.com](https://namewire.rishipaul.com) was live with a Let's Encrypt certificate.
 
 ## Three doors, one engine
 
 | | For | Start with |
 | --- | --- | --- |
-| 🌐 **Web app** | Anyone. Sign in, pick your site, pick or buy a domain, click Connect | `pnpm dev:web` (hosted version coming) |
 | ⌨️ **CLI** | Developers. Interactive prompts, or `--yes --json` for scripts | `npx namewire connect` |
 | 🤖 **MCP server** | AI agents (Claude Code, Cursor…). Plans need your yes before they apply | `npx namewire mcp` |
+| 🌐 **Web app** | Anyone. Pick your site, pick or buy a domain, click Connect | [namewire.rishipaul.com](https://namewire.rishipaul.com/connect) (preview: sign-in arrives in 0.2) |
+
+<table>
+<tr>
+<td width="62%"><img src="./docs/media/hero-desktop.png" alt="The namewire website: Point any domain at any site"></td>
+<td width="38%" rowspan="2"><img src="./docs/media/mobile.png" alt="The namewire website and connect wizard on a phone"></td>
+</tr>
+<tr>
+<td><img src="./docs/media/wizard.png" alt="The connect wizard: pick where your site runs, from Vercel, Netlify, Lovable, Bolt, Framer, Fly.io, a server or somewhere else"></td>
+</tr>
+</table>
 
 ## Quickstart
 
-> [!NOTE]
-> Pre-release: not on npm yet. Until the first release, run it from a clone: `pnpm install && pnpm namewire connect`.
+**Install** (Node 22+). No install needed with `npx`, or add it globally:
+
+```bash
+npm i -g namewire     # then just: namewire connect
+```
 
 **Once per machine**
 
 ```bash
-npx namewire login              # connect your DNS provider (Cloudflare, Porkbun, GoDaddy, Route 53…) and Vercel/Netlify/Fly/Render/Railway (keys stay in your OS keychain)
+npx namewire login                    # connect your DNS provider and your host (keys stay in your OS keychain)
 npx namewire set-base rishipaul.com   # optional: new projects get <project>.rishipaul.com
 ```
 
 **In any deployed project**
 
 ```bash
-npx namewire connect            # detect → pick domain → plan → yes → apply → live
+npx namewire connect                  # detect → pick domain → plan → yes → apply → live
+npx namewire status                   # pointing right? HTTPS valid? drifted? expiring?
 ```
 
 **Already live on a domain you set up by hand?** Same command. The plan says `No changes. Adopting shop.com.` and only writes `namewire.lock`.
@@ -137,7 +183,7 @@ flowchart LR
 1. **Detect** the deploy target and project from files in the repo (`.vercel/project.json`, `fly.toml`, `netlify.toml`, `render.yaml`, `railway.json`…). Asks when unsure.
 2. **Discover** what is live now, at the platform and the DNS host.
 3. **Plan** the exact changes, Terraform-style (`+ CNAME app → …`), validated against DNS rules (no CNAME beside other records, apex flattening, CAA, provider TTL minimums).
-4. **Apply** after you type yes: re-check nothing changed since planning, snapshot the zone, attach, write.
+4. **Apply** after you say yes: re-check nothing changed since planning, snapshot the zone, attach, write.
 5. **Verify** by asking the domain's **authoritative** nameservers (not a cached resolver), then the platform's certificate, then HTTPS.
 
 ### Safety rules
@@ -155,35 +201,57 @@ flowchart LR
 
 ## Coverage
 
-**DNS providers**
+<p align="center">
+<img alt="Cloudflare" src="https://cdn.simpleicons.org/cloudflare/F38020" height="28">&nbsp;&nbsp;
+<img alt="Google Cloud" src="https://cdn.simpleicons.org/googlecloud/4285F4" height="28">&nbsp;&nbsp;
+<img alt="GoDaddy" src="https://cdn.simpleicons.org/godaddy/1BDBDB" height="28">&nbsp;&nbsp;
+<img alt="Namecheap" src="https://cdn.simpleicons.org/namecheap/DE3723" height="28">&nbsp;&nbsp;
+<img alt="Hostinger" src="https://cdn.simpleicons.org/hostinger/673DE6" height="28">&nbsp;&nbsp;
+<img alt="Porkbun" src="https://cdn.simpleicons.org/porkbun/EF7878" height="28">&nbsp;&nbsp;
+<img alt="Vercel" src="https://cdn.simpleicons.org/vercel/888888" height="28">&nbsp;&nbsp;
+<img alt="Netlify" src="https://cdn.simpleicons.org/netlify/00C7B7" height="28">&nbsp;&nbsp;
+<img alt="Fly.io" src="https://cdn.simpleicons.org/flydotio/8B5CF6" height="28">&nbsp;&nbsp;
+<img alt="Render" src="https://cdn.simpleicons.org/render/888888" height="28">&nbsp;&nbsp;
+<img alt="Railway" src="https://cdn.simpleicons.org/railway/888888" height="28">
+</p>
 
-| Provider | DNS | Status |
-| --- | :---: | --- |
-| Cloudflare | ✅ | v1 |
-| Porkbun | ✅ | v1 |
-| Spaceship | ✅ | v1 |
-| GoDaddy | ✅ | available now |
-| Namecheap | ✅ | available now |
-| Hostinger | ✅ | available now |
-| AWS Route 53 | ✅ | available now |
-| Google Cloud DNS | ✅ | available now |
-| Azure DNS | ✅ | available now |
-| Namify | ✅ | available now (partner API key; not yet tested against a live account) |
-| Name.com · NameSilo · DigitalOcean | — | v1.1, [help wanted](./CONTRIBUTING.md#add-a-provider-or-target) |
-| Gandi · IONOS · Dynadot | — | v1.2 |
+**DNS providers: 10 today**
 
-**Deploy targets**
+| Provider | Status |
+| --- | --- |
+| Cloudflare · Porkbun · Spaceship | ✅ 0.1 |
+| GoDaddy · Namecheap · Hostinger | ✅ 0.1 |
+| AWS Route 53 · Google Cloud DNS · Azure DNS | ✅ 0.1 |
+| Namify | ✅ 0.1 (partner API key; not yet tested against a live account) |
+| Name.com · NameSilo · DigitalOcean | v1.1, [help wanted](./CONTRIBUTING.md#add-a-provider-or-target) |
+| Gandi · IONOS · Dynadot | v1.2 |
+
+**Deploy targets: 6 today, plus site builders**
 
 | Target | How | Status |
 | --- | --- | --- |
-| Vercel (and v0) | Domain API, fully automatic | v1 |
-| Netlify | Domain API, fully automatic | v1 |
-| Fly.io | Certificates API, fully automatic | v1 |
-| Render | Custom domains API, fully automatic | available now |
-| Railway | GraphQL API, fully automatic (a second short plan adds the records Railway names after attaching) | available now |
-| Any server / VPS | A/AAAA to its IP, plus a Caddy or certbot snippet | v1 |
-| Lovable · Bolt · Framer · Webflow | Paste-records mode | v1 (CLI `--records`, web app) |
-| Cloudflare Pages · DigitalOcean · Firebase · Amplify | — | planned |
+| Vercel (and v0) | Domain API, fully automatic | ✅ 0.1 |
+| Netlify | Domain API, fully automatic | ✅ 0.1 |
+| Fly.io | Certificates API, fully automatic | ✅ 0.1 |
+| Render | Custom domains API, fully automatic | ✅ 0.1 |
+| Railway | GraphQL API, fully automatic (a second short plan adds the records Railway names after attaching) | ✅ 0.1 |
+| Any server / VPS | A/AAAA to its IP, plus a Caddy or certbot snippet | ✅ 0.1 |
+| Lovable · Bolt · Framer · Webflow | Paste-records mode | ✅ 0.1 (CLI `--records`, web app) |
+| Cloudflare Pages · DigitalOcean · Firebase · Amplify | | planned |
+
+Missing yours? [Ask for it](https://github.com/rishicds/namewire/issues/new?template=provider.yml), or add it: a provider is usually one small package ([guide](./docs/writing-a-plugin.md)).
+
+## Packages
+
+Everything is on npm. Most people only need the CLI.
+
+| Package | What it is |
+| --- | --- |
+| [`namewire`](https://www.npmjs.com/package/namewire) | The CLI and MCP server (`npx namewire`) |
+| [`@rishicds/namewire-core`](https://www.npmjs.com/package/@rishicds/namewire-core) | The engine: record model, plan builder, lockfile, verify. Browser-safe main entry |
+| [`@rishicds/namewire-mcp`](https://www.npmjs.com/package/@rishicds/namewire-mcp) | MCP tools over the same engine |
+| `@rishicds/namewire-provider-*` | One package per DNS provider: `cloudflare`, `aws`, `gcp`, `azure`, `godaddy`, `namecheap`, `hostinger`, `porkbun`, `spaceship`, `namify` |
+| `@rishicds/namewire-target-*` | One package per deploy target: `vercel`, `netlify`, `fly`, `render`, `railway`, `server` |
 
 ## Repository
 
@@ -208,23 +276,28 @@ Humans: start with [CONTRIBUTING.md](./CONTRIBUTING.md). Agents: [AGENTS.md](./A
 
 ```bash
 pnpm install
-pnpm test          # unit tests, no network
+pnpm test              # unit tests, no network
 pnpm typecheck
-pnpm dev:web       # the website on http://localhost:3000
+pnpm dev:web           # the website on http://localhost:3000
 pnpm namewire --help   # run the CLI from source
 ```
+
+Questions and ideas go in [Discussions](https://github.com/rishicds/namewire/discussions).
 
 ## Roadmap
 
 | Release | Ships |
 | --- | --- |
-| **v0.1** | `core` + `cli` (`login`, `connect`, `status`), Cloudflare + Vercel |
-| v0.2 | Web app beta: Google sign-in, Cloudflare and Vercel OAuth, guided manual mode, paste-records for Lovable and Bolt |
-| v1.0 | Adopt flow, `disconnect`, `doctor`; Porkbun, Spaceship; Netlify, Fly, Render, Railway, servers |
-| v1.1 | `move`, MCP server; GoDaddy, Namecheap, Hostinger, Name.com, NameSilo, DigitalOcean |
-| v1.2 | Route 53, Gandi, IONOS, Dynadot, cloud DNS; plugin template |
+| **0.1** (out now) | CLI and MCP server · `connect`, `status`, `move`, `disconnect`, `undo`, `doctor`, `set-base` · 10 DNS providers · Vercel, Netlify, Fly, Render, Railway, servers · paste-records for site builders |
+| 0.2 | Web app goes live: Google sign-in, Cloudflare and Vercel OAuth, guided manual mode |
+| v1.1 | Name.com, NameSilo, DigitalOcean |
+| v1.2 | Gandi, IONOS, Dynadot; plugin template |
 | v2 | Domain Connect templates with Cloudflare and GoDaddy |
+
+## Support
+
+If namewire saved you a dashboard tab or two, ⭐ [star the repo](https://github.com/rishicds/namewire) so others can find it, or [sponsor the work](https://github.com/sponsors/rishicds).
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE) · Made by [Rishi](https://rishipaul.com)

@@ -1,6 +1,12 @@
+<p align="center"><a href="https://namewire.rishipaul.com"><img src="https://raw.githubusercontent.com/rishicds/namewire/main/docs/media/banner.png" alt="namewire: point any domain at any site" width="720"></a></p>
+
 # namewire
 
 Connect any domain to any website from your terminal. Every change is shown first and needs a yes.
+
+<p align="center"><img src="https://raw.githubusercontent.com/rishicds/namewire/main/docs/media/demo.gif" alt="namewire in a terminal: detect, plan, yes, live" width="720"></p>
+
+**Works with** Cloudflare, AWS Route 53, Google Cloud DNS, Azure DNS, GoDaddy, Namecheap, Hostinger, Porkbun, Spaceship and Namify, pointing at Vercel, Netlify, Fly.io, Render, Railway or your own server. Lovable, Bolt and Framer work through `--records`.
 
 ```bash
 npx namewire login          # Cloudflare / Porkbun / Spaceship / GoDaddy / Namecheap / Hostinger / Namify / Route 53 / Cloud DNS / Azure DNS + Vercel / Netlify / Fly / Render / Railway; keys stay in your OS keychain
@@ -15,4 +21,4 @@ Keys can also come from environment variables (`CLOUDFLARE_API_TOKEN`, `VERCEL_T
 
 Files it writes: `namewire.lock` (records it manages) and `domains.config.ts` (your choices) in the project folder; plans and snapshots in `~/.namewire` (override with `NAMEWIRE_HOME`).
 
-Full docs: [the repository README](../../README.md).
+Full docs: [namewire.rishipaul.com/docs](https://namewire.rishipaul.com/docs) · Source: [github.com/rishicds/namewire](https://github.com/rishicds/namewire) · MIT
