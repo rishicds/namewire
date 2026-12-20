@@ -63,4 +63,12 @@ describe('banner', () => {
     expect(on).toContain('NAMEWIRE_TELEMETRY=0')
     expect(banner('1.2.3', false, false)).not.toContain('NAMEWIRE_TELEMETRY')
   })
+
+  it('asks for a star with a clickable link in a terminal, plain text otherwise', async () => {
+    const { banner, link } = await import('../src/ui.ts')
+    expect(banner('1.2.3', true, false)).toContain('\x1b]8;;https://github.com/rishicds/namewire\x07')
+    expect(banner('1.2.3', false, false)).toContain('Star namewire on GitHub')
+    expect(link('https://x.test', 'x', false)).toBe('x')
+    expect(link('https://x.test', 'x', true)).toBe('\x1b]8;;https://x.test\x07x\x1b]8;;\x07')
+  })
 })

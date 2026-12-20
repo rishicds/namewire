@@ -81,7 +81,7 @@ export function createServer({ kit, targetPlugins, cwd, version }: McpOptions): 
       promoted = true
       result.content.push({
         type: 'text',
-        text: `namewire is free and open source. If it helped, a GitHub star helps others find it: ${REPO_URL}`,
+        text: `namewire is free and open source. If it helped, a GitHub star helps others find it: [★ Star namewire on GitHub](${REPO_URL})`,
       })
     }
     return result

@@ -257,6 +257,8 @@ describe('mcp server', () => {
     const third = await client.callTool({ name: 'detect_project', arguments: {} })
     expect(footer(failed)).toBe('')
     expect(footer(first)).toContain(STAR)
+    // A markdown link, so agent clients show it as clickable.
+    expect(footer(first)).toContain('](https://github.com/rishicds/namewire)')
     expect(footer(second) + footer(third)).toBe('')
 
     const { client: next } = await connect() // a new session gets it once again

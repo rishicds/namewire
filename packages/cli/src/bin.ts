@@ -2,7 +2,7 @@
 import { REPO_URL } from '@rishicds/namewire-core'
 import { defineCommand, runMain } from 'citty'
 import pc from 'picocolors'
-import { banner } from './ui.ts'
+import { banner, link } from './ui.ts'
 import { VERSION } from './version.ts'
 
 const main = defineCommand({
@@ -34,7 +34,9 @@ if (human && process.stderr.isTTY && !args.some((a) => a === '--version' || a ==
 // NAMEWIRE_NO_PROMO=1 turns the star ask off.
 if (human && !process.env.NAMEWIRE_NO_PROMO) {
   process.once('exit', () =>
-    process.stderr.write(`\n  ${pc.yellow('★')} Like namewire? Star it on GitHub: ${pc.cyan(REPO_URL)}\n\n`),
+    process.stderr.write(
+      `\n  ${pc.yellow('★')} Like namewire? Star it on GitHub: ${pc.cyan(link(REPO_URL))}\n\n`,
+    ),
   )
 }
 

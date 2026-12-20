@@ -3,6 +3,7 @@ import {
   describePlan,
   formatChange,
   type Plan,
+  REPO_URL,
   TELEMETRY_NOTICE,
   telemetryEnabled,
   toNamewireError,
@@ -96,7 +97,12 @@ const ART = [
 // One 256-colour shade per row: cyan at the top fading to violet.
 const SHADES = [51, 45, 39, 33, 63, 99]
 
-/** The startup banner: block letters, tagline, and the telemetry notice. */
+/** A clickable terminal hyperlink (OSC 8). Terminals without support print just the text. */
+export function link(url: string, text = url, on = !!process.stderr.isTTY): string {
+  return on ? `\x1b]8;;${url}\x07${text}\x1b]8;;\x07` : text
+}
+
+/** The startup banner: block letters, tagline, star link, and the telemetry notice. */
 export function banner(
   version: string,
   color = pc.isColorSupported,
@@ -108,6 +114,7 @@ export function banner(
     ...ART.map((row, i) => `  ${paint(row, i)}`),
     '',
     `  ${pc.bold('Point any domain at any site.')} ${pc.dim(`v${version} · every change shown first`)}`,
+    `  ${pc.yellow('★')} ${link(REPO_URL, 'Star namewire on GitHub', color)} ${pc.dim(`(${REPO_URL.replace('https://', '')})`)}`,
     ...(telemetry ? [`  ${pc.dim(TELEMETRY_NOTICE)}`] : []),
     '',
   ].join('\n')
