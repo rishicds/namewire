@@ -89,6 +89,8 @@ export function HeroDemo() {
   const reduce = mounted && prefersReduced
   const [frame, setFrame] = useState(0)
   const [paused, setPaused] = useState(false)
+  // Below lg the panels take turns behind a toggle instead of stacking; both share one frame counter.
+  const [view, setView] = useState<'terminal' | 'browser'>('terminal')
   const shown = reduce ? LAST : frame
 
   useEffect(() => {
@@ -99,8 +101,29 @@ export function HeroDemo() {
 
   return (
     <div className="relative grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-      <figure className="min-w-0">
-        <figcaption className="mb-2 font-mono text-xs text-fg-subtle">In your terminal</figcaption>
+      <fieldset className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-bg-subtle p-1 sm:w-80 lg:hidden">
+        <legend className="sr-only">Show the demo</legend>
+        {(['terminal', 'browser'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => setView(v)}
+            className={cn(
+              'h-11 rounded-md border text-sm font-medium transition-colors',
+              view === v
+                ? 'border-border bg-surface-2 text-fg'
+                : 'border-transparent text-fg-subtle hover:text-fg-muted',
+            )}
+          >
+            {v === 'terminal' ? 'In your terminal' : 'In your browser'}
+          </button>
+        ))}
+      </fieldset>
+      <figure className={cn('min-w-0', view !== 'terminal' && 'max-lg:hidden')}>
+        <figcaption className="mb-2 font-mono text-xs text-fg-subtle max-lg:sr-only">
+          In your terminal
+        </figcaption>
         <Terminal
           title="~/code/my-app"
           actions={
@@ -151,8 +174,10 @@ export function HeroDemo() {
         </Terminal>
       </figure>
 
-      <figure className="min-w-0">
-        <figcaption className="mb-2 font-mono text-xs text-fg-subtle">In your browser</figcaption>
+      <figure className={cn('min-w-0', view !== 'browser' && 'max-lg:hidden')}>
+        <figcaption className="mb-2 font-mono text-xs text-fg-subtle max-lg:sr-only">
+          In your browser
+        </figcaption>
         <WebPanel frame={shown} />
       </figure>
     </div>

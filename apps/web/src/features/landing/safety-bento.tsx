@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { cn, Lottie } from '@/design-system'
 import verify from './lottie/verify.lottie.json'
 import { Section } from './section'
+import { SwipeRow } from './swipe-row'
 
 function Tile({
   icon,
@@ -18,7 +19,12 @@ function Tile({
   children?: ReactNode
 }) {
   return (
-    <div className={cn('flex flex-col gap-4 rounded-lg border border-border bg-surface p-6', className)}>
+    <div
+      className={cn(
+        'flex flex-col gap-4 rounded-lg border border-border bg-surface p-6 max-md:p-5',
+        className,
+      )}
+    >
       <span aria-hidden className="text-fg-subtle [&_svg]:size-[18px] [&_svg]:stroke-[1.5]">
         {icon}
       </span>
@@ -50,7 +56,7 @@ export function SafetyBento() {
       title="The one rule: show the plan, then wait for yes"
       lede="Domains carry email, verification records and years of hand-made setup. namewire is designed around never breaking a working site."
     >
-      <div className="grid gap-4 md:grid-cols-3">
+      <SwipeRow label="safety feature" className="grid gap-4 md:grid-cols-3">
         <Tile
           icon={<Eye />}
           title="Shows the plan first"
@@ -94,7 +100,7 @@ export function SafetyBento() {
           body="Verify skips cached resolvers and asks the domain’s own nameservers, checks CAA allows the certificate issuer, then waits for HTTPS to answer 200."
           className="md:col-span-3"
         >
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-md border border-border bg-bg-subtle px-6 py-5">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-md border border-border bg-bg-subtle px-6 py-5 max-md:gap-y-3 max-md:p-4">
             <Lottie data={verify} className="size-14 shrink-0" />
             <ol className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-fg-muted sm:text-sm">
               {['ns1.cloudflare.com answers', 'CAA allows the issuer', 'certificate issued', 'HTTPS 200'].map(
@@ -107,7 +113,7 @@ export function SafetyBento() {
             </ol>
           </div>
         </Tile>
-      </div>
+      </SwipeRow>
     </Section>
   )
 }

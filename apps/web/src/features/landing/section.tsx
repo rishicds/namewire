@@ -36,7 +36,7 @@ export function Section({
         </div>
         {aside}
       </div>
-      <div className="mt-12">{children}</div>
+      <div className="mt-12 max-sm:mt-8">{children}</div>
     </section>
   )
 }

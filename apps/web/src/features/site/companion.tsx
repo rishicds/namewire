@@ -97,6 +97,10 @@ export function Companion() {
     for (const el of document.querySelectorAll('[data-mascot-stage]')) {
       if (!root.current?.contains(el)) stages.observe(el)
     }
+    // Below lg Wire is a corner button over the content; it steps aside for the footer's links,
+    // which also offer "Ask Wire".
+    const footer = document.querySelector('footer')
+    if (footer && matchMedia('(max-width: 1023px)').matches) stages.observe(footer)
     return () => {
       sections.disconnect()
       stages.disconnect()

@@ -440,6 +440,20 @@
   .menu {
     display: inline-flex;
   }
+  /* Touch: the scaled buttons are about 30px tall here. An invisible strip above and below
+     brings each hit area to 44px without changing what you see. */
+  .cta .btn,
+  .actions > .btn,
+  .menu {
+    position: relative;
+  }
+  .cta .btn::after,
+  .actions > .btn::after,
+  .menu::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
 }
 
 @media (max-width: 640px) {

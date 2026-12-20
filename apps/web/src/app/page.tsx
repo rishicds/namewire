@@ -17,7 +17,7 @@ export default function Home() {
       <WorksWith />
       <section
         aria-label="namewire running in a terminal and in a browser"
-        className="mx-auto max-w-6xl px-5 py-16 sm:py-24"
+        className="mx-auto max-w-6xl px-5 py-12 sm:py-16 lg:py-24"
       >
         <HeroDemo />
       </section>

@@ -21,15 +21,15 @@ function Door({
     <article
       id={id}
       aria-labelledby={`${id}-title`}
-      className="grid scroll-mt-8 gap-8 border-t border-border py-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16"
+      className="grid scroll-mt-8 gap-8 border-t border-border py-12 max-lg:gap-6 max-lg:py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16"
     >
       <div>
         <p className="font-mono text-sm text-fg-subtle">{name}</p>
-        <h3 id={`${id}-title`} className="mt-2 text-2xl font-medium">
+        <h3 id={`${id}-title`} className="mt-2 text-2xl font-medium max-sm:text-xl">
           {copy.title}
         </h3>
         <p className="mt-3 text-fg-muted">{copy.body}</p>
-        <ul className="mt-6 grid gap-2 text-sm text-fg-muted">
+        <ul className="mt-6 grid gap-2 text-sm text-fg-muted max-lg:mt-4">
           {copy.points.map((p) => (
             <li key={p} className="flex gap-3">
               <span aria-hidden className="text-fg-subtle">
@@ -45,6 +45,12 @@ function Door({
   )
 }
 
+const DOORS = [
+  ['#web', 'Web app'],
+  ['#cli', 'CLI'],
+  ['#mcp', 'MCP server'],
+] as const
+
 /** The web app, the CLI and the MCP server: three ways into one engine, each with its own anchor. */
 export function ThreeDoors() {
   return (
@@ -54,6 +60,18 @@ export function ThreeDoors() {
       title="Click it, type it, or ask for it"
       lede="The web app, the CLI and the MCP server are thin layers over the same core library, so they plan, explain and verify in exactly the same way."
     >
+      {/* Phones and tablets: the doors stack, so a row of shortcuts jumps straight to one. */}
+      <nav aria-label="Jump to a door" className="mb-6 grid grid-cols-3 gap-2 lg:hidden">
+        {DOORS.map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            className="inline-flex h-11 items-center justify-center rounded-md border border-border bg-surface/40 px-2 text-sm font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
       <Door
         id="web"
         name="Web app"
