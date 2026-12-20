@@ -23,7 +23,7 @@ import discover from '@/features/landing/lottie/discover.lottie.json'
 import plan from '@/features/landing/lottie/plan.lottie.json'
 import plug from '@/features/landing/lottie/plug.lottie.json'
 import verify from '@/features/landing/lottie/verify.lottie.json'
-import { Mascot, type MascotPose } from '@/features/site/mascot'
+import { Mascot, type MascotMood, type MascotPose } from '@/features/site/mascot'
 
 export const metadata: Metadata = {
   title: 'Design system',
@@ -45,6 +45,7 @@ export const metadata: Metadata = {
 }
 
 const POSES: MascotPose[] = ['idle', 'wave', 'type', 'shield', 'star', 'celebrate', 'lost']
+const MOODS: MascotMood[] = ['happy', 'excited', 'curious', 'focused', 'proud', 'worried', 'sleepy', 'love']
 
 const COLOR_TOKENS = [
   ['bg', 'Page background'],
@@ -383,7 +384,8 @@ export default function DesignPage() {
             <figure className="grid gap-3">
               <Mascot scene />
               <figcaption className="text-sm text-fg-subtle">
-                The satellite plugs its wire into the planet, then the port lights up. Poke it.
+                The satellite plugs its wire into the planet, then the port lights up. Poke it, then poke it
+                again.
               </figcaption>
             </figure>
           </div>
@@ -395,6 +397,17 @@ export default function DesignPage() {
               >
                 <Mascot pose={pose} className="w-full max-w-36" />
                 <code className="font-mono text-xs text-fg-subtle">{pose}</code>
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4" aria-label="Moods">
+            {MOODS.map((mood) => (
+              <li
+                key={mood}
+                className="grid justify-items-center gap-3 rounded-lg border border-border bg-surface px-3 pt-10 pb-4"
+              >
+                <Mascot mood={mood} className="w-full max-w-36" />
+                <code className="font-mono text-xs text-fg-subtle">{mood}</code>
               </li>
             ))}
           </ul>

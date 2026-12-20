@@ -112,6 +112,25 @@
   --term-add: oklch(0.9 var(--accent-c) var(--accent-h));
   --term-del: oklch(0.74 0.14 25);
   --term-warn: oklch(0.84 0.11 80);
+
+  /* Mascot (features/site/mascot): a white shell lit from the top left, a dark glass face screen,
+     violet solar panels. Shadows lean violet so the figure sits in the Orbit sky. */
+  --bot-shell: light-dark(oklch(0.97 0.004 var(--accent-2-h)), oklch(0.93 0.008 var(--accent-2-h)));
+  --bot-shell-hi: oklch(1 0 0);
+  --bot-shell-lo: light-dark(
+    oklch(0.78 0.03 var(--accent-2-h)),
+    oklch(0.6 calc(var(--accent-2-c) * 0.35) var(--accent-2-h))
+  );
+  --bot-line: light-dark(oklch(0.22 0.02 var(--accent-2-h)), oklch(0.1 0.01 var(--accent-2-h)));
+  --bot-visor: oklch(0.17 0.025 var(--accent-2-h));
+  --bot-visor-glow: oklch(0.5 calc(var(--accent-2-c) * 0.9) var(--accent-2-h));
+  --bot-eye: oklch(0.985 0 0);
+  --bot-iris: oklch(0.24 calc(var(--accent-2-c) * 0.5) var(--accent-2-h));
+  --bot-pupil: oklch(0.08 0.01 var(--accent-2-h));
+  --bot-mouth: oklch(0.12 0.03 var(--accent-2-h));
+  --bot-panel: oklch(0.46 calc(var(--accent-2-c) * 0.95) var(--accent-2-h));
+  --bot-panel-hi: oklch(0.74 var(--accent-2-c) var(--accent-2-h));
+  --bot-glow: oklch(0.9 var(--accent-c) var(--accent-h));
 }
 
 /* Mono has no hue, so its accents are the ink itself. */

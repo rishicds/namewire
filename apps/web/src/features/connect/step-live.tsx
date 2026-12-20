@@ -86,6 +86,7 @@ export function StepLive({ state, onRestart }: { state: WizardState; onRestart: 
           scene
           connected={live}
           pose={live ? 'celebrate' : 'idle'}
+          mood={live ? 'excited' : 'focused'}
           say={live ? LIVE_SAY : undefined}
           className="max-sm:hidden"
         />

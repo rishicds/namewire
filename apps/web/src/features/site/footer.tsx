@@ -12,6 +12,8 @@ const COLUMNS = [
       { href: '/connect', label: 'Connect a domain' },
       { href: '/#how', label: 'How it works' },
       { href: '/#coverage', label: 'Providers and targets' },
+      // Opens the chat with Wire, the landing companion (also after it was hidden).
+      { href: '/#ask-wire', label: 'Ask Wire' },
     ],
   },
   {
