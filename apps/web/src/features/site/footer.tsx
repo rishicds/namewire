@@ -34,6 +34,9 @@ const COLUMNS = [
       { href: '/design', label: 'Design system' },
       { href: REPO_URL, label: 'Source code' },
       { href: `${REPO_URL}/blob/main/LICENSE`, label: 'MIT license' },
+      { href: '/contact', label: 'Contact' },
+      { href: '/privacy', label: 'Privacy' },
+      { href: '/terms', label: 'Terms' },
     ],
   },
 ]

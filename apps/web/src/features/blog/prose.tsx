@@ -23,3 +23,8 @@ export const A = ({ href, children }: { href: string; children: ReactNode }) => 
     {children}
   </a>
 )
+export const Ul = ({ children }: { children: ReactNode }) => (
+  <ul className="mt-4 grid max-w-[70ch] list-disc gap-2 pl-5 leading-7 text-fg-muted marker:text-fg-subtle">
+    {children}
+  </ul>
+)

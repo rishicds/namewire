@@ -3,6 +3,7 @@ import { Hero } from '@/features/landing/hero'
 import { HeroDemo } from '@/features/landing/hero-demo'
 import { HowItWorks } from '@/features/landing/how-it-works'
 import { LaunchVideo } from '@/features/landing/launch-video'
+import { MobileCta } from '@/features/landing/mobile-cta'
 import { OssCta } from '@/features/landing/oss-cta'
 import { RealStories } from '@/features/landing/real-stories'
 import { SafetyBento } from '@/features/landing/safety-bento'
@@ -32,6 +33,7 @@ export default function Home() {
       <OssCta />
       <StarDrift />
       <Companion />
+      <MobileCta />
     </div>
   )
 }

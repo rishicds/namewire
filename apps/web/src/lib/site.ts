@@ -16,6 +16,16 @@ export const SITE_DESCRIPTION =
   'Connect any domain to any website. Every change is shown to you first, and nothing moves until you say yes. A free CLI, an MCP server for AI agents, and a guided web app.'
 export const AUTHOR = { name: 'Rishi Paul', url: 'https://rishipaul.com' }
 
+/** Where people reach the project. Public questions and bugs go to issues; security reports stay private. */
+export const CONTACT = {
+  issues: `${REPO_URL}/issues/new/choose`,
+  discussions: `${REPO_URL}/discussions`,
+  security: `${REPO_URL}/security/advisories/new`,
+  maintainer: AUTHOR.url,
+}
+/** Last change to the privacy policy or terms. Bump it with any edit to either page. */
+export const LEGAL_UPDATED = '2026-12-20'
+
 /**
  * Real star count from the GitHub API, cached for an hour (ISR). `null` when the API
  * fails or rate-limits: the UI then hides the number rather than inventing one.
