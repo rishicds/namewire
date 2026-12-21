@@ -439,12 +439,13 @@
   gap: calc(8 * var(--u));
   height: calc(26 * var(--u));
   padding: 0 calc(10 * var(--u));
-  border: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: calc(7 * var(--u));
-  background: transparent;
+  background: rgb(18 18 20 / 0.6);
+  backdrop-filter: blur(10px);
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: calc(12.5 * var(--u));
-  color: var(--ink-sub);
+  color: rgb(255 255 255 / 0.8);
   cursor: pointer;
   white-space: nowrap;
   transition:
@@ -454,7 +455,7 @@
 .cmd:hover,
 .cmd:focus-visible {
   color: var(--ink-mark);
-  background: rgb(255 255 255 / 0.06);
+  background: rgb(38 38 42 / 0.8);
 }
 .cmdPrompt {
   opacity: 0.55;
@@ -465,9 +466,16 @@
   opacity: 0.7;
 }
 
-/* fit: "Try for free" (99.6u) → "Copy AI prompt"; "Explore" (96.4u) → "Connect a domain". */
+/* fit: "Try for free" (99.6u) → "Copy prompt"; "Explore" (96.4u) → "Connect a domain". */
 .cta .ghost {
   width: calc(var(--cta-ghost-w) * var(--u));
+  /* The sky art scrolls up behind the buttons on phones: a frosted fill keeps the label readable. */
+  background: rgb(18 18 20 / 0.72);
+  border-color: rgb(255 255 255 / 0.32);
+  backdrop-filter: blur(14px);
+}
+.cta .ghost:hover {
+  background: rgb(38 38 42 / 0.82);
 }
 .cta .solid {
   width: calc(var(--cta-solid-w) * var(--u));
