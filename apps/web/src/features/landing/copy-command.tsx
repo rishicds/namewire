@@ -2,7 +2,7 @@
 
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
-import { buttonStyles, cn } from '@/design-system'
+import { cn } from '@/design-system'
 import s from '@/design-system/orbit.module.css'
 import { AGENT_PROMPT, CONNECT_COMMAND } from './data'
 
@@ -44,17 +44,6 @@ export function CopyCommand() {
       <span className="sr-only" aria-live="polite">
         {copied ? `Copied ${CONNECT_COMMAND}` : 'Copy command'}
       </span>
-    </button>
-  )
-}
-
-/** A labeled button that copies the agent prompt (the prompt card under the hero). */
-export function CopyPromptButton() {
-  const { copied, copy } = useCopy(AGENT_PROMPT)
-  return (
-    <button type="button" className={buttonStyles({ size: 'sm' })} data-cursor="copy" onClick={copy}>
-      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-      <span aria-live="polite">{copied ? 'Copied' : 'Copy prompt'}</span>
     </button>
   )
 }
