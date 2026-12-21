@@ -1,4 +1,4 @@
-import { Lottie } from '@/design-system'
+import { Badge, Lottie } from '@/design-system'
 import { Mascot } from '@/features/site/mascot'
 import { STEPS } from './data'
 import detect from './lottie/detect.lottie.json'
@@ -23,7 +23,7 @@ export function HowItWorks() {
       id="how"
       eyebrow="How it works"
       title="Every command runs the same five steps"
-      lede="New project or a site that has been live for years, it all goes through one code path. Nothing changes until you confirm."
+      lede="New project or a site that has been live for years, it all goes through one code path. Nothing changes until you approve it."
       aside={<Mascot scene className="hidden w-64 md:block lg:w-72" />}
       className="pb-0 sm:pb-0"
     >
@@ -44,6 +44,12 @@ export function HowItWorks() {
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 {step.title}
+                {/* The approval gate: the one step that waits for you. */}
+                {step.title === 'Apply' ? (
+                  <Badge tone="accent" className="self-center">
+                    Needs your yes
+                  </Badge>
+                ) : null}
               </h3>
               <p className="mt-2 text-fg-muted">{step.body}</p>
             </div>

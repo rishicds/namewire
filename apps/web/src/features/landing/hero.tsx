@@ -2,7 +2,7 @@ import { Download } from 'lucide-react'
 import Link from 'next/link'
 import { cn } from '@/design-system'
 import s from '@/design-system/orbit.module.css'
-import { BLOG_URL, CORE_NPM_URL, getDownloadCount } from '@/lib/site'
+import { BLOG_URL, CORE_NPM_URL, DOWNLOADS_NOTE, getDownloadCount } from '@/lib/site'
 import { CopyCommand, CopyPrompt } from './copy-command'
 import { introStartScript } from './intro'
 import { SkyVideo } from './sky-video'
@@ -51,7 +51,7 @@ export async function Hero() {
           {/* One proof point, well below the buttons; stars live in the header, Product Hunt in the footer. */}
           <div className={s.proof} data-intro-last>
             {downloads ? (
-              <a href={CORE_NPM_URL} className={s.stat}>
+              <a href={CORE_NPM_URL} className={s.stat} title={DOWNLOADS_NOTE}>
                 <Download aria-hidden className={s.statIcon} />
                 <b>{downloads.toLocaleString('en-US')}</b> npm downloads
               </a>

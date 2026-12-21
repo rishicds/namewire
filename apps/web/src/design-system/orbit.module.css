@@ -496,6 +496,18 @@
   color: rgb(255 255 255 / 0.68);
 }
 
+/* On a white (solid) button, such as the mobile menu's, the badge goes dark. */
+.solid .beta {
+  color: rgb(0 0 0 / 0.6);
+  border-color: rgb(0 0 0 / 0.25);
+}
+
+/* The beta web app, quieter than the hero's primary "Copy prompt". */
+.bar .beta {
+  margin-left: calc(6 * var(--u));
+  font-size: calc(8.2 * var(--u));
+}
+
 /* Proof under the buttons, with room to breathe: npm downloads only. */
 .proof {
   position: absolute;
@@ -547,7 +559,7 @@
     width: 91.6vw;
   }
   .links,
-  .actions > .solid {
+  .actions > .app {
     display: none;
   }
   .menu {
@@ -628,7 +640,7 @@
     gap: 8px;
   }
   /* No room inline next to the label on a phone: the badge sits on the button's top edge. */
-  .beta {
+  .cta .beta {
     position: absolute;
     top: -8px;
     right: 10px;
@@ -683,6 +695,27 @@
   .menu {
     width: 38px;
     height: 38px;
+  }
+}
+
+/* Phones and tablets: menu rows are scaled down with the bar, so each gets a 44px touch target. */
+@media (max-width: 1023px) {
+  .sheet a:not(.btn) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 0;
+    font-size: 15px;
+  }
+  .bar .sheet .btn {
+    height: 46px;
+    line-height: 46px;
+    font-size: 15px;
+  }
+  .bar .sheet .beta {
+    margin-left: 8px;
+    padding: 3px 5px 2px;
+    font-size: 9.5px;
   }
 }
 

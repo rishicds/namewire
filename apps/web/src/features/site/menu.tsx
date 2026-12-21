@@ -60,7 +60,7 @@ export function MobileMenu() {
           </a>
         ))}
         <Link href="/connect" className={cn(s.btn, s.solid)} onClick={() => setOpen(false)}>
-          Connect a domain
+          Connect a domain <span className={s.beta}>Beta</span>
         </Link>
       </nav>
     </>

@@ -23,5 +23,5 @@ Pre-1.0: only the latest release gets fixes.
 ## How namewire protects keys
 
 - **CLI:** keys live in the OS keychain (`@napi-rs/keyring`), or in `.env` only when you pass `--env`. They are sent only to the provider they belong to.
-- **Web app (planned):** OAuth tokens and pasted keys encrypted at rest with a per-user key, never shown again, revocable from one Connections page.
+- **Web app (beta):** keys you paste are tested, then encrypted at rest (AES-256-GCM) with a key derived per user. They are never sent back to the browser and can be removed from the Connections page.
 - Every plugin documents and requests the narrowest scope its provider offers.

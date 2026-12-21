@@ -1,18 +1,19 @@
 'use client'
 
-import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
+import { Check, Copy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { buttonStyles, cn } from '@/design-system'
+import { AGENT_PROMPT } from './data'
 
 /**
- * Below lg the header scrolls away and hides its "Connect a domain" button, so this one stays at
- * the bottom of the screen once the hero (and its own buttons) is gone. It leaves the right-hand
- * corner to Wire and steps aside for the footer, which has the same links.
+ * Below lg the hero's buttons scroll away, so the primary action, Copy prompt, stays at the bottom
+ * of the screen once the hero is gone. It leaves the right-hand corner to Wire and steps aside for
+ * the footer.
  */
 export function MobileCta() {
   const [past, setPast] = useState(false)
   const [atFooter, setAtFooter] = useState(false)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     const update = () => setPast(scrollY > innerHeight * 0.75)
@@ -27,6 +28,14 @@ export function MobileCta() {
     }
   }, [])
 
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(AGENT_PROMPT)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1600)
+    } catch {}
+  }
+
   const show = past && !atFooter
   return (
     <div
@@ -37,9 +46,14 @@ export function MobileCta() {
       )}
       inert={!show}
     >
-      <Link href="/connect" className={buttonStyles({ size: 'lg', className: 'w-full shadow-lg' })}>
-        Connect a domain <ArrowRight aria-hidden />
-      </Link>
+      <button
+        type="button"
+        onClick={copy}
+        className={buttonStyles({ size: 'lg', className: 'w-full shadow-lg' })}
+      >
+        {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+        <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy prompt'}</span>
+      </button>
     </div>
   )
 }

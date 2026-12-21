@@ -64,7 +64,10 @@ export function StepsDemo() {
     <div className="grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
       <Steps items={ITEMS} current={current} onSelect={setCurrent} />
       <div className="grid content-start gap-6">
-        <Steps items={ITEMS} current={current} orientation="horizontal" />
+        {/* Five labelled steps don't fit a tablet column: they scroll inside their own box. */}
+        <div className="overflow-x-auto pb-1">
+          <Steps items={ITEMS} current={current} orientation="horizontal" className="w-max" />
+        </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setCurrent((c) => Math.max(0, c - 1))}>
             Back

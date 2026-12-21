@@ -81,8 +81,8 @@ export function SafetyBento() {
         </Tile>
         <Tile
           icon={<Waypoints />}
-          title="Never touches records it didn’t create"
-          body="Your MX, verification TXT and other subdomains stay exactly as they are. Only lockfile records are managed."
+          title="Leaves your other records alone"
+          body="Your MX, verification TXT and other subdomains stay as they are. The one exception, an old record already on the name you’re connecting, is flagged in the plan for your yes."
         />
         <Tile
           icon={<History />}
