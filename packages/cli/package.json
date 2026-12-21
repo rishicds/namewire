@@ -1,6 +1,6 @@
 {
   "name": "namewire",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Connect any domain to any website from your terminal. `npx namewire connect`.",
   "license": "MIT",
   "type": "module",

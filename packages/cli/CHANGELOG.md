@@ -1,5 +1,11 @@
 # namewire
 
+## 0.2.2
+
+### Patch Changes
+
+- 918cf1a: The anonymous connect count is no longer lost when verification fails or is interrupted: the CLI finishes sending it (at most 2 seconds) before it exits.
+
 ## 0.2.1
 
 ### Patch Changes
