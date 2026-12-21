@@ -1,3 +1,4 @@
+import { Agents } from '@/features/landing/agents'
 import { Coverage } from '@/features/landing/coverage'
 import { Hero } from '@/features/landing/hero'
 import { HeroDemo } from '@/features/landing/hero-demo'
@@ -17,6 +18,7 @@ export default function Home() {
   return (
     <div data-landing>
       <Hero />
+      <Agents />
       <WorksWith />
       <LaunchVideo />
       <section

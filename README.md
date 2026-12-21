@@ -37,7 +37,31 @@ One engine behind a CLI, an MCP server and a web app.</p>
 npx namewire connect
 ```
 
-That's it. namewire finds your deployment, asks which domain you want, shows you **exactly** what it will change, and does nothing until you say yes. Then it writes the records, attaches the domain on your host and waits until the site answers over HTTPS.
+Or paste this into your coding agent:
+
+```text
+Connect my domain to this project's live site with namewire (https://namewire.rishipaul.com).
+
+1. Run `npx -y namewire@latest connect --domain <my domain> --dry-run` here and show me the plan. Ask me for the domain if you don't know it.
+2. Wait for my yes before anything changes.
+3. Apply it with `npx -y namewire@latest connect --domain <my domain> --yes`, then check it with `npx -y namewire@latest status`.
+
+If an account isn't linked yet, ask me to run `npx namewire login` in my own terminal. Never ask me to paste keys or tokens into this chat.
+```
+
+<div align="center">
+
+<h4>WORKS WITH ANY CODING AGENT</h4>
+
+<p>
+<img src="./apps/web/public/agents/claude-code.svg" alt="Claude Code" title="Claude Code" width="28" height="28">&nbsp;&nbsp;<img src="./apps/web/public/agents/codex.svg" alt="Codex" title="Codex" width="28" height="28">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/cursor-dark.svg"><img src="./apps/web/public/agents/cursor-light.svg" alt="Cursor" title="Cursor" width="28" height="28"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/github-copilot-dark.svg"><img src="./apps/web/public/agents/github-copilot-light.svg" alt="GitHub Copilot" title="GitHub Copilot" width="28" height="28"></picture>&nbsp;&nbsp;<img src="./apps/web/public/agents/gemini-cli.svg" alt="Gemini CLI" title="Gemini CLI" width="28" height="28">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/windsurf-dark.svg"><img src="./apps/web/public/agents/windsurf-light.svg" alt="Windsurf" title="Windsurf" width="28" height="28"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/cline-dark.svg"><img src="./apps/web/public/agents/cline-light.svg" alt="Cline" title="Cline" width="28" height="28"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/roo-code-dark.svg"><img src="./apps/web/public/agents/roo-code-light.svg" alt="Roo Code" title="Roo Code" width="28" height="28"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/kilo-code-dark.svg"><img src="./apps/web/public/agents/kilo-code-light.svg" alt="Kilo Code" title="Kilo Code" width="28" height="28"></picture>&nbsp;&nbsp;<img src="./apps/web/public/agents/kiro.svg" alt="Kiro" title="Kiro" width="28" height="28">&nbsp;&nbsp;<img src="./apps/web/public/agents/amp.svg" alt="Amp" title="Amp" width="28" height="28">&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/opencode-dark.svg"><img src="./apps/web/public/agents/opencode-light.svg" alt="OpenCode" title="OpenCode" width="28" height="28"></picture>&nbsp;&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/agents/goose-dark.svg"><img src="./apps/web/public/agents/goose-light.svg" alt="Goose" title="Goose" width="28" height="28"></picture>&nbsp;&nbsp;<img src="./apps/web/public/agents/trae.svg" alt="Trae" title="Trae" width="28" height="28">&nbsp;&nbsp;<img src="./apps/web/public/agents/antigravity.svg" alt="Antigravity" title="Antigravity" width="28" height="28">&nbsp;&nbsp;<img src="./apps/web/public/agents/junie.svg" alt="Junie" title="Junie" width="28" height="28">&nbsp;&nbsp;<img src="./apps/web/public/agents/qwen-code.svg" alt="Qwen Code" title="Qwen Code" width="28" height="28">
+</p>
+
+<p><sub>Claude Code · Codex · Cursor · GitHub Copilot · Gemini CLI · Windsurf · Cline · Roo Code · Kilo Code · Kiro · Amp · OpenCode · Goose · Trae · Antigravity · Junie · Qwen Code, and any other agent that can run a command or use MCP.</sub></p>
+
+</div>
+
+Either way, namewire finds your deployment, asks which domain you want, shows you **exactly** what it will change, and does nothing until you say yes. Then it writes the records, attaches the domain on your host and waits until the site answers over HTTPS.
 
 ## Watch it
 

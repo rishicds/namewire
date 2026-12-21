@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { cn } from '@/design-system'
 import s from '@/design-system/orbit.module.css'
 import { BLOG_URL, CORE_NPM_URL, formatStars, getDownloadCount, getStarCount, REPO_URL } from '@/lib/site'
-import { CopyCommand } from './copy-command'
+import { CopyCommand, CopyPrompt } from './copy-command'
 import { introStartScript } from './intro'
 import { SkyVideo } from './sky-video'
 
@@ -41,8 +41,9 @@ export async function Hero() {
             No more fiddling with DNS records:{' '}
             <span className="max-sm:block">see the plan, say yes, you&apos;re live</span>
           </p>
+          <CopyCommand />
           <div className={s.cta}>
-            <CopyCommand />
+            <CopyPrompt />
             <Link href="/connect" className={cn(s.btn, s.solid)}>
               Connect a domain
             </Link>

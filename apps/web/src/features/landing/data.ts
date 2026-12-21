@@ -111,3 +111,47 @@ export const MCP_TOOLS = [
   { name: 'check_availability', writes: false },
   { name: 'apply_plan', writes: true },
 ]
+
+/** The one command, for people who'd rather type it themselves. */
+export const CONNECT_COMMAND = 'npx namewire connect'
+
+/**
+ * What "Copy prompt" puts on the clipboard: paste it into any coding agent. Uses flags, because an
+ * agent's shell can't answer the CLI's prompts, and keeps keys out of the chat. The README quotes
+ * this verbatim (site.test.ts checks).
+ */
+export const AGENT_PROMPT = `Connect my domain to this project's live site with namewire (https://namewire.rishipaul.com).
+
+1. Run \`npx -y namewire@latest connect --domain <my domain> --dry-run\` here and show me the plan. Ask me for the domain if you don't know it.
+2. Wait for my yes before anything changes.
+3. Apply it with \`npx -y namewire@latest connect --domain <my domain> --yes\`, then check it with \`npx -y namewire@latest status\`.
+
+If an account isn't linked yet, ask me to run \`npx namewire login\` in my own terminal. Never ask me to paste keys or tokens into this chat.`
+
+/**
+ * Coding agents the prompt (or the MCP server) works in. Logos in public/agents from LobeHub Icons
+ * (MIT); `mono` marks have a -dark (white) and -light (black) file. Trademarks belong to their owners.
+ */
+export const AGENTS: { name: string; slug: string; mono?: boolean }[] = [
+  { name: 'Claude Code', slug: 'claude-code' },
+  { name: 'Codex', slug: 'codex' },
+  { name: 'Cursor', slug: 'cursor', mono: true },
+  { name: 'GitHub Copilot', slug: 'github-copilot', mono: true },
+  { name: 'Gemini CLI', slug: 'gemini-cli' },
+  { name: 'Windsurf', slug: 'windsurf', mono: true },
+  { name: 'Cline', slug: 'cline', mono: true },
+  { name: 'Roo Code', slug: 'roo-code', mono: true },
+  { name: 'Kilo Code', slug: 'kilo-code', mono: true },
+  { name: 'Kiro', slug: 'kiro' },
+  { name: 'Amp', slug: 'amp' },
+  { name: 'OpenCode', slug: 'opencode', mono: true },
+  { name: 'Goose', slug: 'goose', mono: true },
+  { name: 'Trae', slug: 'trae' },
+  { name: 'Antigravity', slug: 'antigravity' },
+  { name: 'Junie', slug: 'junie' },
+  { name: 'Qwen Code', slug: 'qwen-code' },
+]
+
+/** The logo file on a dark background (the landing page is always dark). */
+export const agentLogo = (a: { slug: string; mono?: boolean }) =>
+  `/agents/${a.slug}${a.mono ? '-dark' : ''}.svg`
