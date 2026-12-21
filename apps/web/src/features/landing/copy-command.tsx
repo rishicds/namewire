@@ -23,7 +23,7 @@ export function CopyPrompt({ className }: { className?: string }) {
   const { copied, copy } = useCopy(AGENT_PROMPT)
   return (
     <button type="button" className={cn(s.btn, s.ghost, className)} data-cursor="copy" onClick={copy}>
-      <span aria-hidden>{copied ? 'Copied. Paste it in' : 'Copy AI prompt'}</span>
+      <span aria-hidden>{copied ? 'Copied' : 'Copy prompt'}</span>
       <span className="sr-only" aria-live="polite">
         {copied ? 'Prompt copied. Paste it into your coding agent.' : 'Copy a prompt for your coding agent'}
       </span>
