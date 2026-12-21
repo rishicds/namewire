@@ -414,8 +414,8 @@
   top: calc(378 * var(--u));
   display: flex;
   gap: calc(9.9 * var(--u));
-  --cta-ghost-w: 169;
-  --cta-solid-w: 160.5;
+  --cta-ghost-w: 196;
+  --cta-solid-w: 196;
 }
 
 .cta .btn {
@@ -466,7 +466,8 @@
   opacity: 0.7;
 }
 
-/* fit: "Try for free" (99.6u) → "Copy prompt"; "Explore" (96.4u) → "Connect a domain". */
+/* The solid button is the primary action ("Copy prompt"); the ghost is the beta web app
+   ("Connect a domain" + Beta badge). Same width, so the fill alone sets the order. */
 .cta .ghost {
   width: calc(var(--cta-ghost-w) * var(--u));
   /* The sky art scrolls up behind the buttons on phones: a frosted fill keeps the label readable. */
@@ -480,22 +481,31 @@
 .cta .solid {
   width: calc(var(--cta-solid-w) * var(--u));
 }
+.beta {
+  display: inline-flex;
+  align-items: center;
+  margin-left: calc(7 * var(--u));
+  padding: calc(2.5 * var(--u)) calc(5 * var(--u)) calc(2 * var(--u));
+  border: 1px solid rgb(255 255 255 / 0.26);
+  border-radius: calc(4 * var(--u));
+  font-size: calc(9 * var(--u));
+  font-weight: 560;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.68);
+}
 
-/* Proof under the buttons: Product Hunt's badge, GitHub stars, npm downloads. */
+/* Proof under the buttons, with room to breathe: npm downloads only. */
 .proof {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(429 * var(--u));
+  top: calc(446 * var(--u));
   display: flex;
   align-items: center;
   gap: calc(10 * var(--u));
   white-space: nowrap;
-}
-.ph img {
-  display: block;
-  width: auto;
-  height: calc(40 * var(--u));
 }
 .stat {
   display: inline-flex;
@@ -524,10 +534,6 @@
   width: calc(15 * var(--u));
   height: calc(15 * var(--u));
   color: var(--color-accent);
-}
-.statStar {
-  color: #f5c542;
-  fill: #f5c542;
 }
 .stat:hover {
   border-color: var(--color-accent);
@@ -615,14 +621,22 @@
     gap: 10px;
   }
   .proof {
-    top: calc(292.6 * var(--u) + 158px);
+    top: calc(292.6 * var(--u) + 184px);
     width: 92vw;
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
   }
-  .ph img {
-    height: 40px;
+  /* No room inline next to the label on a phone: the badge sits on the button's top edge. */
+  .beta {
+    position: absolute;
+    top: -8px;
+    right: 10px;
+    margin: 0;
+    padding: 3px 5px 2px;
+    border-radius: 4px;
+    background: #121214;
+    font-size: 9px;
   }
   .stat {
     height: 40px;

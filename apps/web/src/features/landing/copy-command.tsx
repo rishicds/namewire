@@ -18,11 +18,11 @@ function useCopy(text: string) {
   return { copied, copy }
 }
 
-/** The hero's ghost CTA: copies a prompt to paste into any coding agent. */
+/** The hero's primary CTA: copies a prompt to paste into any coding agent. */
 export function CopyPrompt({ className }: { className?: string }) {
   const { copied, copy } = useCopy(AGENT_PROMPT)
   return (
-    <button type="button" className={cn(s.btn, s.ghost, className)} data-cursor="copy" onClick={copy}>
+    <button type="button" className={cn(s.btn, s.solid, className)} data-cursor="copy" onClick={copy}>
       <span aria-hidden>{copied ? 'Copied' : 'Copy prompt'}</span>
       <span className="sr-only" aria-live="polite">
         {copied ? 'Prompt copied. Paste it into your coding agent.' : 'Copy a prompt for your coding agent'}
