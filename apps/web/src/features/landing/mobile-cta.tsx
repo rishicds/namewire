@@ -32,7 +32,7 @@ export function MobileCta() {
     try {
       await navigator.clipboard.writeText(AGENT_PROMPT)
       setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
+      setTimeout(() => setCopied(false), 2500)
     } catch {}
   }
 
@@ -52,7 +52,7 @@ export function MobileCta() {
         className={buttonStyles({ size: 'lg', className: 'w-full shadow-lg' })}
       >
         {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-        <span aria-live="polite">{copied ? 'Copied. Paste it into your agent' : 'Copy prompt'}</span>
+        <span aria-live="polite">{copied ? 'Paste in your agent' : 'Copy prompt'}</span>
       </button>
     </div>
   )
