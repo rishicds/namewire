@@ -81,10 +81,15 @@ export async function confirmAndApply(
     plan = outcome.followUp
   }
 
-  // Not awaited: the ping (≤2s) runs alongside verify instead of before it.
-  if (plan.kind === 'connect') void countConnect('cli', process.env)
-  if (opts.verify === false || plan.kind === 'disconnect') return { plan, applied: true, outcome }
-  return { plan, applied: true, outcome, verify: await verifyLive(rt, io, plan.domain) }
+  // The ping (≤2s) runs alongside verify, and is awaited before returning or throwing: the CLI
+  // exits straight after an error (and Ctrl+C during verify), which would drop it mid-flight.
+  const counted = plan.kind === 'connect' ? countConnect('cli', process.env) : undefined
+  try {
+    if (opts.verify === false || plan.kind === 'disconnect') return { plan, applied: true, outcome }
+    return { plan, applied: true, outcome, verify: await verifyLive(rt, io, plan.domain) }
+  } finally {
+    await counted
+  }
 }
 
 export async function verifyLive(rt: Runtime, io: Io, domain: string): Promise<VerifyResult> {

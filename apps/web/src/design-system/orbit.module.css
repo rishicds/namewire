@@ -411,7 +411,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(342.8 * var(--u));
+  top: calc(378 * var(--u));
   display: flex;
   gap: calc(9.9 * var(--u));
   --cta-ghost-w: 169;
@@ -428,7 +428,44 @@
   letter-spacing: calc(-0.34 * var(--u));
 }
 
-/* fit: "Try for free" (99.6u) → "npx namewire connect"; "Explore" (96.4u) → "Connect a domain". */
+/* The CLI command, small and quiet, between the subtitle and the buttons (the ghost copies a prompt). */
+.cmd {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(340 * var(--u));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  height: calc(26 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border: 0;
+  border-radius: calc(7 * var(--u));
+  background: transparent;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: calc(12.5 * var(--u));
+  color: var(--ink-sub);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.cmd:hover,
+.cmd:focus-visible {
+  color: var(--ink-mark);
+  background: rgb(255 255 255 / 0.06);
+}
+.cmdPrompt {
+  opacity: 0.55;
+}
+.cmdIcon {
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  opacity: 0.7;
+}
+
+/* fit: "Try for free" (99.6u) → "Copy AI prompt"; "Explore" (96.4u) → "Connect a domain". */
 .cta .ghost {
   width: calc(var(--cta-ghost-w) * var(--u));
 }
@@ -441,7 +478,7 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  top: calc(394 * var(--u));
+  top: calc(429 * var(--u));
   display: flex;
   align-items: center;
   gap: calc(10 * var(--u));
@@ -552,13 +589,25 @@
     line-height: 22px;
     letter-spacing: 0;
   }
+  .cmd {
+    top: calc(292.6 * var(--u) + 56px);
+    height: 32px;
+    gap: 8px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .cmdIcon {
+    width: 13px;
+    height: 13px;
+  }
   .cta {
-    top: calc(292.6 * var(--u) + 60px);
+    top: calc(292.6 * var(--u) + 96px);
     width: 89.6vw;
     gap: 10px;
   }
   .proof {
-    top: calc(292.6 * var(--u) + 122px);
+    top: calc(292.6 * var(--u) + 158px);
     width: 92vw;
     flex-wrap: wrap;
     justify-content: center;
@@ -640,6 +689,7 @@
   :root[class~="intro"] .pill,
   :root[class~="intro"] .hero p,
   :root[class~="intro"] .cta .btn,
+  :root[class~="intro"] .cmd,
   :root[class~="intro"] .proof {
     opacity: 0;
   }
@@ -700,6 +750,9 @@
   :root[class~="intro-play"] .cta .btn:nth-child(2) {
     animation: i-btn 0.62s var(--e-soft) 1.07s both;
   }
+  :root[class~="intro-play"] .cmd {
+    animation: i-cmd 0.62s var(--e-soft) 0.94s both;
+  }
   :root[class~="intro-play"] .proof {
     animation: i-sub 0.7s var(--e-soft) 1.14s both;
   }
@@ -746,6 +799,17 @@
   to {
     opacity: 1;
     transform: translateX(calc(-50% + 0.25 * var(--u)));
+  }
+}
+
+@keyframes i-cmd {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translate3d(0, var(--rise-lg), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
   }
 }
 
