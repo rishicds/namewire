@@ -46,19 +46,19 @@ function Door({
 }
 
 const DOORS = [
-  ['#web', 'Web app (beta)'],
   ['#cli', 'CLI'],
   ['#mcp', 'MCP server'],
+  ['#web', 'Web app (beta)'],
 ] as const
 
-/** The web app, the CLI and the MCP server: three ways into one engine, each with its own anchor. */
+/** The CLI (the main way in), the MCP server and the beta web app: one engine, each with its own anchor. */
 export function ThreeDoors() {
   return (
     <Section
       id="doors"
       eyebrow="Three doors, one engine"
-      title="Click it, type it, or ask for it"
-      lede="The web app, the CLI and the MCP server are thin layers over the same core library, so they plan, explain and verify in exactly the same way."
+      title="Type it, ask for it, or click it"
+      lede="The CLI is the main way in. The MCP server lets your coding agent drive it, and the web app (beta) walks you through it in a browser. All three are thin layers over the same core, so they plan, explain and verify in exactly the same way."
     >
       {/* Phones and tablets: the doors stack, so a row of shortcuts jumps straight to one. */}
       <nav aria-label="Jump to a door" className="mb-6 grid grid-cols-3 gap-2 lg:hidden">
@@ -72,6 +72,46 @@ export function ThreeDoors() {
           </a>
         ))}
       </nav>
+      <Door
+        id="cli"
+        name="CLI"
+        copy={{
+          title: 'For developers, in the project folder',
+          body: 'Interactive by default, scriptable when you need it, and no AI required. Your coding agent can run it for you too.',
+          points: [
+            '--yes --json --dry-run for scripts',
+            'Keys in your OS keychain',
+            'Exit code 2 when a dry run has changes',
+          ],
+        }}
+      >
+        <CodeBlock code={CLI_SNIPPET} label="terminal" prompt />
+      </Door>
+      <Door
+        id="mcp"
+        name="MCP server"
+        copy={{
+          title: 'For agents, with a human in the loop',
+          body: 'Claude Code, Cursor and other MCP clients get the same plan and apply tools as the CLI. Applying always needs a plan you approved.',
+          points: [
+            'apply_plan is marked destructive',
+            'Nameserver moves stay CLI-only',
+            'Same error codes and fixes as the CLI',
+          ],
+        }}
+      >
+        <div className="grid gap-4">
+          <CodeBlock code={MCP_SNIPPET} label=".mcp.json" />
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-fg-subtle">
+            {MCP_TOOLS.map((t) => (
+              <li key={t.name} className={t.writes ? 'text-warning' : undefined}>
+                {t.name}
+                {t.writes ? ' · writes' : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Door>
       <Door
         id="web"
         name="Web app · beta"
@@ -94,46 +134,6 @@ export function ThreeDoors() {
           <Link href="/connect" className={buttonStyles({ className: 'w-fit' })}>
             Try the web app <ArrowRight aria-hidden />
           </Link>
-        </div>
-      </Door>
-      <Door
-        id="cli"
-        name="CLI"
-        copy={{
-          title: 'For developers, in the project folder',
-          body: 'Interactive by default, scriptable when you need it. Works fully offline from any AI.',
-          points: [
-            '--yes --json --dry-run for scripts',
-            'Keys in your OS keychain',
-            'Exit code 2 when a dry run has changes',
-          ],
-        }}
-      >
-        <CodeBlock code={CLI_SNIPPET} label="terminal" prompt />
-      </Door>
-      <Door
-        id="mcp"
-        name="MCP server"
-        copy={{
-          title: 'For agents, with a human in the loop',
-          body: 'Claude Code and other MCP clients get the same plan and apply tools. Applying always needs a plan you approved.',
-          points: [
-            'apply_plan is marked destructive',
-            'Nameserver moves stay CLI-only',
-            'Same error codes and fixes as the CLI',
-          ],
-        }}
-      >
-        <div className="grid gap-4">
-          <CodeBlock code={MCP_SNIPPET} label=".mcp.json" />
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-fg-subtle">
-            {MCP_TOOLS.map((t) => (
-              <li key={t.name} className={t.writes ? 'text-warning' : undefined}>
-                {t.name}
-                {t.writes ? ' · writes' : ''}
-              </li>
-            ))}
-          </ul>
         </div>
       </Door>
     </Section>

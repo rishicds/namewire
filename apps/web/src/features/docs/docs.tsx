@@ -2,7 +2,7 @@ import { ERROR_FIXES, type ErrorCode } from '@rishicds/namewire-core'
 import { Link2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Badge, CodeBlock, cn } from '@/design-system'
-import { MCP_SNIPPET } from '@/features/landing/data'
+import { AGENT_PROMPT, MCP_SNIPPET } from '@/features/landing/data'
 import { REPO_URL } from '@/lib/site'
 import {
   COMMANDS,
@@ -173,25 +173,11 @@ function Install() {
         You need <Strong>Node.js 22 or newer</Strong>. Project settings in <C>domains.config.ts</C> are read
         with Node’s built-in TypeScript support, which needs Node 22.18 or newer.
       </P>
-      <Note title="Pre-release: not on npm yet">
-        Until the first release, run it from a clone: <C>pnpm install && pnpm namewire connect</C>. The npm,
-        pnpm and bun commands further down are how it will install once it is published.
-      </Note>
-      <Shell
-        label="from a clone, today"
-        code={`git clone ${REPO_URL}
-cd namewire
-pnpm install
-pnpm namewire --help`}
-      />
-      <P>
-        <C>pnpm namewire</C> works on the clone’s own folder. To use it on one of your projects, run the entry
-        file from that project’s folder:
-      </P>
-      <Shell code="node --conditions=@namewire/source /path/to/namewire/packages/cli/src/bin.ts connect" />
-      <P className="mt-8">Once published, run it without installing:</P>
+      <P>Run it without installing, from your project’s folder:</P>
       <Shell code="npx namewire connect" />
-      <P>Or install it globally with your package manager:</P>
+      <P>
+        Or install it globally, then drop the <C>npx</C> (the rest of these docs do):
+      </P>
       <Shell
         code={`npm install -g namewire
 pnpm add -g namewire
@@ -209,6 +195,11 @@ function Quickstart() {
       lede="Your first domain in about a minute, then the same thing in a script."
     >
       <P>
+        <Strong>With a coding agent.</Strong> Paste this into Claude Code, Cursor, Codex or any agent that can
+        run commands. It shows you the plan and waits for your yes; keys never go through the chat.
+      </P>
+      <CodeBlock code={AGENT_PROMPT} label="prompt" />
+      <P className="mt-8">
         <Strong>Interactive.</Strong> Connect your accounts once per machine. Then run <C>connect</C> in any
         deployed project: it finds where the site runs, suggests a domain, shows the plan and waits for your
         yes.
@@ -642,6 +633,10 @@ function WebApp() {
       title="Web app (beta)"
       lede="A guided flow for people who have never heard of DNS. Sign in with Google or an emailed code."
     >
+      <Note title="Beta">
+        The web app is in beta and covers the main connect flow. The CLI is the full product: <C>move</C>,{' '}
+        <C>disconnect</C>, <C>undo</C>, scripting and the MCP server live there.
+      </Note>
       <P>
         Five plain-language steps: <em>Your site</em>, <em>Your domain</em>, <em>Connect</em>, <em>Review</em>{' '}
         and <em>Go live</em>. Typing a domain looks it up in the public registry, so you see right away

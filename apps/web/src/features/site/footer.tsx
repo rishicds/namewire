@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ThemeSwitcher } from '@/design-system'
-import { BLOG_URL, NPM_URL, REPO_URL } from '@/lib/site'
+import { BLOG_URL, CONTACT, NPM_URL, REPO_URL } from '@/lib/site'
 import { BRAND_LOGOS } from './brand-logos'
 import { GitHubMark } from './github-mark'
 import { LogoMark } from './logo'
@@ -9,9 +9,10 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { href: '/connect', label: 'Web app (beta)' },
       { href: '/#how', label: 'How it works' },
+      { href: '/#agents', label: 'Coding agents' },
       { href: '/#coverage', label: 'Providers and targets' },
+      { href: '/connect', label: 'Web app (beta)' },
       // Opens the chat with Wire, the landing companion (also after it was hidden).
       { href: '/#ask-wire', label: 'Ask Wire' },
     ],
@@ -34,6 +35,7 @@ const COLUMNS = [
       { href: '/design', label: 'Design system' },
       { href: REPO_URL, label: 'Source code' },
       { href: `${REPO_URL}/blob/main/LICENSE`, label: 'MIT license' },
+      { href: CONTACT.issues, label: 'Report an issue' },
       { href: '/contact', label: 'Contact' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },

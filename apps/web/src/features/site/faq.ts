@@ -38,7 +38,7 @@ export const FAQ: Faq[] = [
   {
     id: 'install',
     q: 'How do I install it?',
-    a: 'You don’t have to: `npx namewire connect` runs it, on Node 22.18 or newer. There’s also an MCP server for AI agents (`npx namewire mcp`). There’s also a web app (beta) that walks you through it in five steps.',
+    a: 'You don’t have to: paste the prompt from the top of this page into your coding agent, or run `npx namewire connect` yourself (Node 22.18 or newer). Agents can also use it as an MCP server with `npx namewire mcp`, and the web app is in beta.',
     mood: 'excited',
     links: [
       { label: 'Install guide', href: '/docs#install' },
@@ -48,7 +48,7 @@ export const FAQ: Faq[] = [
   {
     id: 'free',
     q: 'Is it free?',
-    a: 'Yes. It’s free and open source under the MIT license, with no account. The CLI and MCP server talk to your DNS provider and host straight from your machine, with no namewire server in between.',
+    a: 'Yes, all of it, and it’s open source under the MIT license. The CLI and MCP server need no account and talk to your DNS provider and host straight from your machine. The web app (beta) is free too; it needs a sign-in.',
     mood: 'love',
     links: [{ label: 'Source on GitHub', href: REPO_URL }],
   },
@@ -86,9 +86,23 @@ export const FAQ: Faq[] = [
   {
     id: 'keys',
     q: 'Where are my API keys stored?',
-    a: 'In your OS keychain, or in environment variables. With `namewire login --env` they go in your project’s `.env` instead. Never on a namewire server.',
+    a: 'With the CLI and MCP server: in your OS keychain or environment variables (or your project’s `.env` with `namewire login --env`), never on a namewire server. In the web app (beta): encrypted with a key unique to your account, and removable any time.',
     mood: 'focused',
     links: [{ label: 'Configuration', href: '/docs#config-env' }],
+  },
+  {
+    id: 'keys-needed',
+    q: 'Do I need API keys?',
+    a: 'To let namewire make the changes, yes: a token from your DNS provider and, for most hosts, one from your platform. `namewire login` opens the right page and asks only for the narrowest permissions. Where a company has no API, namewire shows the steps instead.',
+    mood: 'focused',
+    links: [{ label: 'Provider setup', href: '/docs#plugins' }],
+  },
+  {
+    id: 'not-live',
+    q: 'What if it isn’t live after applying?',
+    a: 'DNS and certificates can take a few minutes. namewire says which step it’s waiting on; run `namewire status` to check again. If you want the old setup back, `namewire undo` restores the snapshot taken before the change, through the same plan-and-yes flow.',
+    mood: 'curious',
+    links: [{ label: 'Troubleshooting', href: '/docs#troubleshooting' }],
   },
   {
     id: 'contribute',

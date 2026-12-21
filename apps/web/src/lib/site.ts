@@ -5,6 +5,9 @@ export const NPM_URL = 'https://www.npmjs.com/package/namewire'
 /** The engine every surface (CLI, MCP server, web app) installs, so its downloads are the widest count. */
 export const CORE_PACKAGE = '@rishicds/namewire-core'
 export const CORE_NPM_URL = `https://www.npmjs.com/package/${CORE_PACKAGE}`
+/** What the download number means, for its tooltip: downloads, not people. */
+export const DOWNLOADS_NOTE =
+  'npm downloads of the namewire engine since launch. Every install, CI run and mirror counts, so this is not a count of users.'
 /** The launch story: namewire putting its own site on its own domain. */
 export const BLOG_URL = 'https://www.rishipaul.com/blog/namewire-on-its-own-domain'
 
@@ -14,9 +17,9 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://namewire.r
   '',
 )
 export const SITE_NAME = 'namewire'
-export const SITE_TITLE = 'namewire: point any domain at any site'
+export const SITE_TITLE = 'namewire: connect any domain to any website'
 export const SITE_DESCRIPTION =
-  'Connect any domain to any website. Every change is shown to you first, and nothing moves until you say yes. A free CLI, an MCP server for AI agents, and a guided web app.'
+  'Connect a domain to your website from the CLI or your AI coding agent. Preview the DNS changes, approve them, and namewire verifies the result. Free and open source.'
 export const AUTHOR = { name: 'Rishi Paul', url: 'https://rishipaul.com' }
 
 /** Where people reach the project. Public questions and bugs go to issues; security reports stay private. */

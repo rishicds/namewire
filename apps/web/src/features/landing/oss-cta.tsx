@@ -2,7 +2,7 @@ import { BookOpen } from 'lucide-react'
 import { buttonStyles, CopyButton } from '@/design-system'
 import { Mascot } from '@/features/site/mascot'
 import { StarButton } from '@/features/site/star-button'
-import { CORE_NPM_URL, getDownloadCount, REPO_URL } from '@/lib/site'
+import { CORE_NPM_URL, DOWNLOADS_NOTE, getDownloadCount, REPO_URL } from '@/lib/site'
 
 export async function OssCta() {
   const downloads = await getDownloadCount()
@@ -43,7 +43,7 @@ export async function OssCta() {
         </div>
         {downloads ? (
           <p className="mt-4 text-sm text-fg-subtle">
-            <a href={CORE_NPM_URL} className="underline-offset-4 hover:underline">
+            <a href={CORE_NPM_URL} title={DOWNLOADS_NOTE} className="underline-offset-4 hover:underline">
               <span className="font-mono tabular-nums">{downloads.toLocaleString('en-US')}</span> downloads on
               npm
             </a>

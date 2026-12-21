@@ -25,8 +25,8 @@ export function SiteHeader() {
       </nav>
       <div className={s.actions}>
         <StarButton className={cn(s.btn, s.ghost)} countClassName={s.count} iconClassName={s.starIcon} />
-        <Link href="/connect" className={cn(s.btn, s.solid)}>
-          Connect a domain
+        <Link href="/connect" className={cn(s.btn, s.ghost, s.app)}>
+          Connect a domain <span className={s.beta}>Beta</span>
         </Link>
         <MobileMenu />
       </div>
