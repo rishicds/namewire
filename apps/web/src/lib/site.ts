@@ -2,6 +2,9 @@ import { REPO_URL } from '@rishicds/namewire-core'
 
 export { REPO_URL }
 export const NPM_URL = 'https://www.npmjs.com/package/namewire'
+/** The engine every surface (CLI, MCP server, web app) installs, so its downloads are the widest count. */
+export const CORE_PACKAGE = '@rishicds/namewire-core'
+export const CORE_NPM_URL = `https://www.npmjs.com/package/${CORE_PACKAGE}`
 /** The launch story: namewire putting its own site on its own domain. */
 export const BLOG_URL = 'https://www.rishipaul.com/blog/namewire-on-its-own-domain'
 
@@ -46,13 +49,13 @@ export async function getStarCount(): Promise<number | null> {
 }
 
 /**
- * Every npm download of the CLI since it was first published, cached for an hour. npm counts
+ * Every npm download of the engine package since it was first published, cached for an hour. npm counts
  * mirrors and scanners too, and updates once a day. `null` when the API fails.
  */
 export async function getDownloadCount(now = new Date()): Promise<number | null> {
   try {
     const range = `2026-12-01:${now.toISOString().slice(0, 10)}`
-    const res = await fetch(`https://api.npmjs.org/downloads/point/${range}/namewire`, {
+    const res = await fetch(`https://api.npmjs.org/downloads/point/${range}/${CORE_PACKAGE}`, {
       next: { revalidate: 3600 },
       signal: AbortSignal.timeout(5000),
     })
