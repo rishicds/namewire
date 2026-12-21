@@ -18,9 +18,6 @@ export function Agents() {
           </li>
         ))}
       </ul>
-      <p className="mx-auto mt-5 max-w-2xl text-center text-xs leading-5 text-fg-subtle">
-        {AGENTS.map((a) => a.name).join(' · ')}, and any other agent that can run a command or use MCP.
-      </p>
     </section>
   )
 }
