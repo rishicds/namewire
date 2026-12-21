@@ -16,7 +16,9 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     return Response.json({ error: { message: 'Bad plan ID.' } }, { status: 400 })
   try {
     const outcome = await (await kitFor(user)).apply(id, { timeoutMs: 30_000 })
-    if (!outcome.followUp && outcome.plan.kind === 'connect') await bumpCount('web').catch(() => {})
+    // The connect already happened, so a failed count must not fail the request; log it instead.
+    if (!outcome.followUp && outcome.plan.kind === 'connect')
+      await bumpCount('web').catch((e) => console.error('connect count: save failed', e))
     return Response.json({ outcome })
   } catch (e) {
     return errorResponse(e)

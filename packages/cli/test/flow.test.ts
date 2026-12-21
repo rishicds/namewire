@@ -42,6 +42,8 @@ afterEach(() => {
   process.exitCode = undefined
   confirm.mockReset()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('confirmAndApply', () => {
@@ -129,6 +131,22 @@ describe('confirmAndApply', () => {
     verify.mockClear()
     await confirmAndApply(rt, io({ yes: true }), await kit.planDisconnect('app.shop.com'))
     expect(verify).not.toHaveBeenCalled()
+  })
+
+  it('finishes counting the connect before it returns, even when verify fails', async () => {
+    const { rt, kit, plan } = setup()
+    vi.stubEnv('NAMEWIRE_TELEMETRY', '1')
+    vi.stubEnv('DO_NOT_TRACK', '')
+    let delivered = false
+    vi.stubGlobal('fetch', async () => {
+      await new Promise((r) => setTimeout(r, 20))
+      delivered = true
+      return new Response(null, { status: 204 })
+    })
+    vi.spyOn(kit, 'verify').mockRejectedValue(new Error('network down'))
+    await expect(confirmAndApply(rt, io({ yes: true }), await plan())).rejects.toThrow('network down')
+    // The CLI exits right after an error, so a ping still in flight would be lost.
+    expect(delivered).toBe(true)
   })
 
   it('surfaces STALE_PLAN when DNS changed after planning', async () => {

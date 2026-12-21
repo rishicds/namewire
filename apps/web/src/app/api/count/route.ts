@@ -14,12 +14,27 @@ export async function POST(request: Request) {
   if (typeof via !== 'string' || !VIA.has(via)) {
     return Response.json({ error: 'via must be "cli" or "mcp".' }, { status: 400 })
   }
-  await bumpCount(via).catch(() => {})
+  try {
+    await bumpCount(via)
+  } catch (e) {
+    // Logged, so a broken tally shows up in the deploy's logs instead of as a quiet 0.
+    console.error('connect count: save failed', e)
+    return Response.json({ error: 'Couldn’t save the count.' }, { status: 500 })
+  }
   return new Response(null, { status: 204 })
 }
 
 export async function GET() {
-  const counts = await readCounts().catch(() => ({}) as Record<string, number>)
+  let counts: Record<string, number>
+  try {
+    counts = await readCounts()
+  } catch (e) {
+    console.error('connect count: read failed', e)
+    return Response.json(
+      { error: 'The count is unavailable right now.' },
+      { status: 503, headers: { 'cache-control': 'no-store' } },
+    )
+  }
   const connected = Object.values(counts).reduce((a, b) => a + b, 0)
   return Response.json(
     { connected, ...counts },
