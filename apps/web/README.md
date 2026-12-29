@@ -171,17 +171,26 @@ paints with theme tokens, so one file works in every theme and mode. Render with
 5. Export it from `design-system/index.ts`, show every state on `/design`, and add a
    `<name>.stories.tsx` next to it.
 
-## Seams for v0.2 (sign-in, OAuth, encrypted token store)
+## Server seam (Connect API & per-user Kit)
 
-Everything server-side the Connect flow will need goes through **`src/lib/connect-service.ts`**:
+Everything server-side the Connect flow uses goes through **`src/lib/connect-service.ts`**, which
+calls the Next.js route handlers under `src/app/api/`. On the server, **`src/lib/server/kit.ts`**
+exposes `PLUGINS` and builds a per-user `@rishicds/namewire-core` `Kit` (`kitFor(userId)`) backed
+by that user's stored encrypted connections and `pgStore(userId)`:
 
-- `connectAccount()`: OAuth redirect, token test-and-store, or manual. Today: simulated success.
-- `applyPlan()`: apply an approved plan and stream Checking → Securing → Live. Today: timers.
-- `IS_PREVIEW`: while `true`, the UI shows "Preview: accounts aren't connected yet".
+- `connectAccount(pluginId, credentials)`: sends `POST /api/connections`, where the server tests the
+  key with one read call and stores it encrypted.
+- `listConnections()` / `removeConnection(pluginId)`: reads or removes linked accounts via
+  `GET` / `DELETE /api/connections`.
+- `getPlugin(id)`: fetches public plugin metadata (never stored credentials) via
+  `GET /api/plugins/:id`.
+- `planConnect(input)`: builds a real plan from live records via `POST /api/plans`.
+- `applyPlan(plan, onPhase, signal)`: calls `POST /api/plans/:id/apply`, returns a `followUp` plan
+  when the platform asks for an extra ownership record, and otherwise delegates to `waitUntilLive()`
+  to poll `/api/verify` through `checking` → `securing` → `live`.
 
-Two related `TODO(v0.2)` markers: `buildPlan()` in `features/connect/machine.ts` (build the plan
-on the server with live records) and `previewRecords()` in `features/connect/catalog.ts` (real
-records from the platform API for Vercel, Netlify and Fly).
+Note: `TODO(v0.2)` comments still remain on the client-side helpers `buildPlan()` in
+`features/connect/machine.ts` and `previewRecords()` in `features/connect/catalog.ts`.
 
 ## Plain-language rule
 
