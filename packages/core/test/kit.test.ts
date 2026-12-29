@@ -408,3 +408,24 @@ describe('apply that fails part-way', () => {
     expect(err.fix).toMatch(/namewire undo app\.shop\.com/)
   })
 })
+
+describe('locate with partially failing providers', () => {
+  it('still throws ZONE_NOT_FOUND and names the account that could not be checked', async () => {
+    const working = memoryProvider({ 'other.com': [] }, { id: 'porkbun' })
+    const failing = memoryProvider({}, { id: 'cloudflare' })
+    failing.listDomains = async () => {
+      throw new NamewireError('AUTH_FAILED', 'token expired', { fix: 'Run `namewire login cloudflare`.' })
+    }
+    const kit = createKit({
+      providers: [failing, working],
+      store: memoryStore(),
+    })
+
+    const err = await kit.plan({ domain: 'shop.com', records: [] }).catch((e) => e)
+    expect(err).toBeInstanceOf(NamewireError)
+    expect(err.code).toBe('ZONE_NOT_FOUND')
+    expect(err.message).toContain('cloudflare')
+    expect(err.message).toContain('token expired')
+    expect(err.fix).toContain('namewire login cloudflare')
+  })
+})

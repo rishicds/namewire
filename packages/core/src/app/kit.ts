@@ -136,7 +136,7 @@ export function createKit(deps: KitDeps) {
     if (lock && (!providerId || providerId === lock.provider))
       return { provider: providerById(lock.provider), zone: lock.zone }
     const candidates = providerId ? [providerById(providerId)] : deps.providers
-    const errors: unknown[] = []
+    const errors: { id: string; error: NamewireError }[] = []
     for (const provider of candidates) {
       try {
         const zone = zoneFor(
@@ -145,10 +145,20 @@ export function createKit(deps: KitDeps) {
         )
         if (zone) return { provider, zone }
       } catch (e) {
-        errors.push(e)
+        errors.push({ id: provider.id, error: toNamewireError(e) })
       }
     }
-    if (errors.length === candidates.length && errors[0]) throw toNamewireError(errors[0])
+    if (errors.length === candidates.length && errors[0]) throw errors[0].error
+    if (errors.length > 0) {
+      const details = errors.map((entry) => `${entry.id} (${entry.error.message})`).join('; ')
+      throw new NamewireError(
+        'ZONE_NOT_FOUND',
+        `None of your connected accounts manage ${domain}. Could not check: ${details}.`,
+        {
+          fix: errors[0]?.error.fix,
+        },
+      )
+    }
     throw new NamewireError('ZONE_NOT_FOUND', `None of your connected accounts manage ${domain}.`)
   }
 
