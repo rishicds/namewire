@@ -24,6 +24,60 @@ function setup(zone: Parameters<typeof memoryProvider>[0], target = vercelLike()
   return { kit, provider, store, target }
 }
 
+describe('locating a domain across providers', () => {
+  const request = {
+    domain: 'app.example.com',
+    records: [{ name: 'app.example.com', type: 'A' as const, content: '192.0.2.1' }],
+  }
+
+  const failed = (id: string, error: NamewireError) => {
+    const provider = memoryProvider({}, { id })
+    provider.listDomains = async () => {
+      throw error
+    }
+    return provider
+  }
+
+  it('reports unchecked accounts when the checked accounts do not manage the domain', async () => {
+    const expired = failed('cloudflare', new NamewireError('AUTH_FAILED', 'Key expired.'))
+    const offline = failed('route53', new NamewireError('NETWORK', 'Request timed out.'))
+    const empty = memoryProvider({}, { id: 'porkbun' })
+    const kit = createKit({ providers: [expired, empty, offline], store: memoryStore() })
+
+    await expect(kit.plan(request)).rejects.toMatchObject({
+      code: 'ZONE_NOT_FOUND',
+      message: expect.stringContaining('cloudflare: Key expired.; route53: Request timed out.'),
+      fix: expect.stringContaining('namewire login'),
+    })
+  })
+
+  it('still finds the domain when another provider cannot be checked', async () => {
+    const expired = failed('cloudflare', new NamewireError('AUTH_FAILED', 'Key expired.'))
+    const matching = memoryProvider({ 'example.com': [] }, { id: 'porkbun' })
+    const kit = createKit({ providers: [expired, matching], store: memoryStore() })
+
+    expect((await kit.plan(request)).provider).toBe('porkbun')
+    expect(matching.calls).toEqual([])
+  })
+
+  it('keeps the original error when every provider fails', async () => {
+    const expired = failed('cloudflare', new NamewireError('AUTH_FAILED', 'Key expired.'))
+    const offline = failed('route53', new NamewireError('NETWORK', 'Request timed out.'))
+    const kit = createKit({ providers: [expired, offline], store: memoryStore() })
+
+    await expect(kit.plan(request)).rejects.toMatchObject({ code: 'AUTH_FAILED', message: 'Key expired.' })
+  })
+
+  it('keeps the original missing-domain error when all accounts were checked', async () => {
+    const kit = createKit({ providers: [memoryProvider({})], store: memoryStore() })
+
+    await expect(kit.plan(request)).rejects.toMatchObject({
+      code: 'ZONE_NOT_FOUND',
+      message: 'None of your connected accounts manage app.example.com.',
+    })
+  })
+})
+
 describe('connect: plan → apply → verify', () => {
   it('takes a new project live on a subdomain, touching nothing else', async () => {
     const { kit, provider, store, target } = setup({
@@ -408,3 +462,4 @@ describe('apply that fails part-way', () => {
     expect(err.fix).toMatch(/namewire undo app\.shop\.com/)
   })
 })
+
